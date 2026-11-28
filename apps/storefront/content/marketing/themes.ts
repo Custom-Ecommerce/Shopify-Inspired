@@ -20,7 +20,8 @@ export interface ThemeItem {
   id: string;
   name: string;
   description: string;
-  tier: "free" | "premium";
+  /** S11-B1 (owner decision 2026-11-28): every theme is on every plan, so every theme is free to use. */
+  tier: "free";
   screenshot: ThemeScreenshot | null;
   /** Sprint 7 (D-115): not finished. Shown as "Coming soon", with no live demo link. */
   comingSoon: boolean;
@@ -28,12 +29,11 @@ export interface ThemeItem {
 
 /** Builds the marketing view of one manifest entry. Copy is limited to what the manifest states. */
 export function toThemeItem(entry: { slug: string; label: string; tier: string; status?: string }): ThemeItem {
-  const tier = entry.tier === "free" ? "free" : "premium";
   return {
     id: entry.slug,
     name: entry.label,
-    description: entry.status === "coming_soon" ? "Coming soon." : tier === "free" ? "Free default theme for every store." : "Premium theme.",
-    tier,
+    description: entry.status === "coming_soon" ? "Coming soon." : "Included on every plan, the Free plan too.",
+    tier: "free",
     screenshot: SCREENSHOTS[entry.slug] ?? null,
     comingSoon: entry.status === "coming_soon",
   };

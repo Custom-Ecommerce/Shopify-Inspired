@@ -18,7 +18,7 @@ import type { OrderTransport, SubmitOrderPayload } from "../src/transport/types"
 import { WireCartQuote } from "../src/transport/wire";
 import { toCartQuoteVM } from "../src/view-models/cart-quote";
 
-const SITE = "http://mustafa.localhost:3000";
+const SITE = "http://bazaar.localhost:3000";
 const STORED = "+923001234567";
 const good = { customerName: "Ali Raza", phone: "0300 1234567", address: "House 1, Street 2", city: "Karachi" };
 const lines = [{ productId: "65a0000000000000000000aa", qty: 2 }];
@@ -45,10 +45,10 @@ const submit = (routes: ReturnType<typeof bff>, body: unknown) =>
   routes.submit(
     new Request(SITE + "/api/storefront/orders", {
       method: "POST",
-      headers: { "content-type": "application/json", origin: SITE, "x-forwarded-host": "mustafa.localhost:3000", "idempotency-key": "checkout-key-0001" },
+      headers: { "content-type": "application/json", origin: SITE, "x-forwarded-host": "bazaar.localhost:3000", "idempotency-key": "checkout-key-0001" },
       body: JSON.stringify(body),
     }),
-    { tenantKey: "mustafa", clientIp: null },
+    { tenantKey: "bazaar", clientIp: null },
   );
 
 check("the form runs the contract's own schema, not a copy", () => {

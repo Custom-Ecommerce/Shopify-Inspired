@@ -1,7 +1,7 @@
 import { themeFonts, themeHtmlClasses } from "@/lib/theme-fonts";
 import { ThemeScopeApply } from "@/components/theme-scope-apply";
 
-/** Themes whose stylesheet is scoped to html[data-theme="<slug>"]. Mustafa scopes itself with a wrapper element. */
+/** Themes whose stylesheet is scoped to html[data-theme="<slug>"]. */
 export const SCOPED_THEMES: ReadonlySet<string> = new Set(Object.keys(themeFonts));
 
 /**

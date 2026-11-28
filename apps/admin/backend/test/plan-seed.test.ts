@@ -19,9 +19,9 @@ const seed = (key: string): Seed => plan.PLAN_SEEDS.find((candidate) => candidat
 
 test('the seed is the Free plan and the Growth plan of D-118', () => {
   assert.deepEqual(plan.PLAN_SEEDS.map((p) => p.key), ['free', 'growth']);
-  assert.deepEqual(seed('free').limits, { stores: 1, products: 10, staffSeats: 0, apiKeys: 0, customDomain: false, premiumThemes: false });
+  assert.deepEqual(seed('free').limits, { stores: 1, products: 10, staffSeats: 0, apiKeys: 0, customDomain: false });
   assert.equal(seed('free').priceRs, 0);
-  assert.deepEqual(seed('growth').limits, { stores: 3, products: null, staffSeats: 3, apiKeys: 3, customDomain: true, premiumThemes: true });
+  assert.deepEqual(seed('growth').limits, { stores: 3, products: null, staffSeats: 3, apiKeys: 3, customDomain: true });
   assert.equal(seed('growth').priceRs, 2500);
   for (const p of plan.PLAN_SEEDS) {
     assert.equal(p.interval, 'month');
@@ -91,9 +91,10 @@ test('drift: the seeded Free and Growth match apps/storefront/content/marketing/
     // domain: Growth promises a custom domain, Free a Markazify subdomain only
     assert.equal(/custom domain/.test(text), seeded.limits.customDomain, key + ' custom domain');
 
-    // themes: Growth has premium themes, Free standard themes only
-    assert.equal(/premium themes/.test(text), seeded.limits.premiumThemes, key + ' premium themes');
-    assert.equal(/standard themes/.test(text), !seeded.limits.premiumThemes, key + ' standard themes');
+    // themes (S11-B1, owner decision 2026-11-28): every plan has all themes; no plan promises premium or standard themes, and no limit gates them
+    assert.equal(/all themes/.test(text), true, key + ' all themes');
+    assert.equal(/premium themes|standard themes/.test(text), false, key + ' no theme tiers');
+    assert.equal('premiumThemes' in seeded.limits, false, key + ' has no premiumThemes limit');
   }
 });
 

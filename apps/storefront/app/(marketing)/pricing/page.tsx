@@ -8,7 +8,7 @@ import { buildPageMetadata } from "@/lib/seo";
 export const metadata = buildPageMetadata({
   title: "Pricing",
   description:
-    "Simple pricing for Pakistani sellers, in PKR. Start on the Free plan, then move to Growth for unlimited products, premium themes and your own domain.",
+    "Simple pricing for Pakistani sellers, in PKR. Start on the Free plan, then move to Growth for unlimited products, local payment gateways and your own domain. Every plan has all themes.",
   path: "/pricing",
 });
 
@@ -18,7 +18,7 @@ export default function PricingPage() {
       <PageHeader
         eyebrow="Pricing"
         title="Simple pricing"
-        lead="Start free. Upgrade when your store needs more products, premium themes or your own domain. Prices are in Pakistani rupees (PKR)."
+        lead="Start free. Upgrade when your store needs more products or your own domain. Every plan has all themes. Prices are in Pakistani rupees (PKR)."
       />
       <PricingSection withHeading={false} />
       <PlanComparison />

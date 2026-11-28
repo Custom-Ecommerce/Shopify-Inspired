@@ -13,7 +13,7 @@ import { failingPaths } from './helpers';
 
 // Sprint 6 EP-14 (D-118): the plan contracts. Whole rupees only, strict objects, one named field per problem.
 
-const limits = { stores: 3, products: null, staffSeats: 3, apiKeys: 3, customDomain: true, premiumThemes: true };
+const limits = { stores: 3, products: null, staffSeats: 3, apiKeys: 3, customDomain: true };
 const create = { key: 'growth', name: 'Growth', priceRs: 2500, limits, features: ['Unlimited products'], sortOrder: 2, reason: 'Launch plan' };
 
 test('a valid create passes, takes its defaults, and keeps null as unlimited', () => {
@@ -59,11 +59,12 @@ test('limits: whole numbers of 0 or more (stores 1 or more) or null; the switche
     ['staffSeats', '3'],
     ['apiKeys', 1_000_001],
     ['customDomain', 'yes'],
-    ['premiumThemes', null],
   ] as const) {
     assert.deepEqual(failingPaths(planLimitsSchema.safeParse({ ...limits, [field]: value })), [field], field + '=' + String(value));
   }
   assert.equal(planLimitsSchema.safeParse({ ...limits, seats: 9 }).success, false);
+  // S11-B1 (owner decision 2026-11-28): premiumThemes is no longer a limit, so a write that sends it is refused like any unknown limit.
+  assert.equal(planLimitsSchema.safeParse({ ...limits, premiumThemes: true }).success, false);
   assert.equal(planLimitsSchema.safeParse({ stores: 1 }).success, false, 'every limit is stated');
   const nested = createPlanRequestSchema.safeParse({ ...create, limits: { ...limits, stores: 0 } });
   assert.deepEqual(failingPaths(nested), ['limits.stores']);

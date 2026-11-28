@@ -193,10 +193,6 @@ export function PlanDialog({ plan, onClose, onDone }: { plan: AdminSubscriptionP
             <input type="checkbox" checked={values.customDomain} onChange={(event) => change("customDomain", event.target.checked)} />
             Custom domain
           </label>
-          <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" checked={values.premiumThemes} onChange={(event) => change("premiumThemes", event.target.checked)} />
-            Premium themes
-          </label>
         </fieldset>
 
         <div className="flex flex-col gap-1.5">

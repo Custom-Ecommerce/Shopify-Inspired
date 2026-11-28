@@ -91,8 +91,8 @@ const growth = {
   key: 'growth',
   name: 'Growth',
   priceRs: 2500,
-  limits: { stores: 3, products: null, staffSeats: 3, apiKeys: 3, customDomain: true, premiumThemes: true },
-  features: ['Unlimited products', 'Premium themes'],
+  limits: { stores: 3, products: null, staffSeats: 3, apiKeys: 3, customDomain: true },
+  features: ['Unlimited products', 'All themes'],
 };
 
 test('Sprint 6: a new plan validates and takes its defaults (month, active, sort order 0, revision 0, not archived)', () => {
@@ -110,7 +110,7 @@ test('Sprint 6: a new plan validates and takes its defaults (month, active, sort
 });
 
 test('Sprint 6: a plan with a price of 0 is valid (Free), and the price is whole rupees', () => {
-  const free = { key: 'free', name: 'Free', priceRs: 0, limits: { stores: 1, products: 10, staffSeats: 0, apiKeys: 0, customDomain: false, premiumThemes: false } };
+  const free = { key: 'free', name: 'Free', priceRs: 0, limits: { stores: 1, products: 10, staffSeats: 0, apiKeys: 0, customDomain: false } };
   assert.equal(new SubscriptionPlanModel(free).validateSync(), undefined);
   assert.notEqual(new SubscriptionPlanModel({ ...free, priceRs: 2500.5 }).validateSync(), undefined);
   assert.notEqual(new SubscriptionPlanModel({ ...free, priceRs: -1 }).validateSync(), undefined);
@@ -124,8 +124,15 @@ test('Sprint 6: limits are whole numbers of 0 or more, or null; the two switches
   assert.notEqual(make({ apiKeys: -3 }), undefined);
   const defaulted = new SubscriptionPlanModel({ ...growth, limits: {} });
   assert.equal(defaulted.limits?.customDomain, false);
-  assert.equal(defaulted.limits?.premiumThemes, false);
   assert.equal(defaulted.limits?.stores, null);
+});
+
+test('S11-B1: an old plan document that still carries premiumThemes validates, and the field is not part of the plan any more', () => {
+  const old = new SubscriptionPlanModel({ ...growth, limits: { ...growth.limits, premiumThemes: true } });
+  assert.equal(old.validateSync(), undefined);
+  const limits = old.toObject().limits as Record<string, unknown> | undefined;
+  assert.equal(limits?.customDomain, true);
+  assert.equal(limits && 'premiumThemes' in limits, false);
 });
 
 test('Sprint 6: the key is a slug; anything else is refused', () => {

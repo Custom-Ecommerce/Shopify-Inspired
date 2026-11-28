@@ -15,7 +15,7 @@ import { failingPaths } from './helpers';
 
 const NOW = '2026-11-20T10:00:00.000Z';
 const OID = '65a000000000000000000001';
-const limits = { stores: 3, products: null, staffSeats: 3, apiKeys: 3, customDomain: true, premiumThemes: true };
+const limits = { stores: 3, products: null, staffSeats: 3, apiKeys: 3, customDomain: true };
 const used = { stores: 1, products: 12, staffSeats: 0, apiKeys: 0 };
 const usage = {
   plan: { key: 'growth', name: 'Growth' },

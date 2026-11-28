@@ -57,7 +57,7 @@ export interface PlanData {
   key: string;
   name: string;
   priceRs: number;
-  limits: { stores: number | null; products: number | null; staffSeats: number | null; apiKeys: number | null; customDomain: boolean; premiumThemes: boolean };
+  limits: { stores: number | null; products: number | null; staffSeats: number | null; apiKeys: number | null; customDomain: boolean };
   features: string[];
   sortOrder: number;
 }
@@ -136,7 +136,7 @@ export function readPlans(body: unknown): PlanData[] {
       key: raw.key,
       name: raw.name,
       priceRs: raw.priceRs,
-      limits: { stores: l.stores, products: l.products, staffSeats: l.staffSeats, apiKeys: l.apiKeys, customDomain: l.customDomain === true, premiumThemes: l.premiumThemes === true },
+      limits: { stores: l.stores, products: l.products, staffSeats: l.staffSeats, apiKeys: l.apiKeys, customDomain: l.customDomain === true },
       features: Array.isArray(raw.features) ? raw.features.filter((feature: unknown): feature is string => typeof feature === "string") : [],
       sortOrder: isWhole(raw.sortOrder) ? raw.sortOrder : 0,
     });
@@ -173,8 +173,8 @@ export function planFeatureLines(plan: Pick<PlanData, "limits">): string[] {
   const lines = [limitText(l.stores === 1 ? "store" : "stores", l.stores), limitText("products per store", l.products)];
   if (l.staffSeats !== null && l.staffSeats > 0) lines.push(l.staffSeats + " staff seats");
   if (l.staffSeats === null) lines.push("Unlimited staff seats");
+  // S11-B1 (owner decision 2026-11-28): no theme line from the limits; every theme is on every plan and the plan's own features say so.
   if (l.customDomain) lines.push("Custom domain");
-  if (l.premiumThemes) lines.push("Premium themes");
   return lines;
 }
 

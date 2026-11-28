@@ -50,7 +50,7 @@ test("the payment instructions are read as plain text, and blanks are null", () 
 });
 
 test("the plans are read cheapest first; a plan with fractional money or no limits is left out", () => {
-  const limits = { stores: 3, products: null, staffSeats: 3, apiKeys: 3, customDomain: true, premiumThemes: false };
+  const limits = { stores: 3, products: null, staffSeats: 3, apiKeys: 3, customDomain: true };
   const plans = readPlans({
     plans: [
       { key: "growth", name: "Growth", priceRs: 2500, limits, features: ["Priority support", 5], sortOrder: 2 },
@@ -73,9 +73,10 @@ test("dates are UTC days, money is whole rupees, limits say unlimited for null",
   assert.equal(priceText(0), "Free");
   assert.equal(limitText("products", null), "Unlimited products");
   assert.equal(limitText("stores", 3), "3 stores");
-  const lines = planFeatureLines({ limits: { stores: 1, products: 10, staffSeats: 0, apiKeys: 0, customDomain: false, premiumThemes: false } });
+  const lines = planFeatureLines({ limits: { stores: 1, products: 10, staffSeats: 0, apiKeys: 0, customDomain: false } });
   assert.deepEqual(lines, ["1 store", "10 products per store"]);
-  assert.deepEqual(planFeatureLines({ limits: { stores: null, products: null, staffSeats: null, apiKeys: 0, customDomain: true, premiumThemes: true } }), ["Unlimited stores", "Unlimited products per store", "Unlimited staff seats", "Custom domain", "Premium themes"]);
+  // S11-B1: no premium themes line any more, even from an old plan document that still carries the field.
+  assert.deepEqual(planFeatureLines({ limits: { stores: null, products: null, staffSeats: null, apiKeys: 0, customDomain: true } }), ["Unlimited stores", "Unlimited products per store", "Unlimited staff seats", "Custom domain"]);
 });
 
 test("the plan in force: none and expired are Free; trial, active and grace are the plan; cancelled only until its end", () => {

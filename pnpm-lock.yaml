@@ -605,9 +605,6 @@ importers:
       '@markaz/storefront-theme-kit':
         specifier: workspace:*
         version: link:../../packages/storefront-theme-kit
-      '@markaz/theme-mustafa':
-        specifier: workspace:*
-        version: link:../../themes/mustafa
       '@markaz/theme-stiletto':
         specifier: workspace:*
         version: link:../../themes/stiletto
@@ -1010,28 +1007,6 @@ importers:
         version: 4.23.12
       typescript:
         specifier: ^5.0.0
-        version: 5.9.3
-
-  themes/mustafa:
-    dependencies:
-      '@markaz/storefront-data':
-        specifier: workspace:*
-        version: link:../../packages/storefront-data
-      '@markaz/storefront-theme-kit':
-        specifier: workspace:*
-        version: link:../../packages/storefront-theme-kit
-    devDependencies:
-      '@types/react':
-        specifier: ^19
-        version: 19.2.18
-      next:
-        specifier: ^15.5.27
-        version: 15.5.27(babel-plugin-react-compiler@1.0.0)(react-dom@19.2.8(react@19.0.1))(react@19.0.1)(sass@1.77.4)
-      react:
-        specifier: 19.0.1
-        version: 19.0.1
-      typescript:
-        specifier: ^5
         version: 5.9.3
 
   themes/stiletto:

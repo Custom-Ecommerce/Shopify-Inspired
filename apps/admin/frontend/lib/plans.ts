@@ -34,7 +34,6 @@ export interface PlanFormValues {
   staffSeats: string;
   apiKeys: string;
   customDomain: boolean;
-  premiumThemes: boolean;
   /** One feature per line. */
   features: string;
   sortOrder: string;
@@ -46,7 +45,7 @@ export type PlanFormField = keyof PlanFormValues;
 export type PlanFormErrors = Partial<Record<PlanFormField, string>>;
 
 export function emptyPlanForm(): PlanFormValues {
-  return { key: "", name: "", priceRs: "", stores: "1", products: "", staffSeats: "0", apiKeys: "0", customDomain: false, premiumThemes: false, features: "", sortOrder: "0", stripePriceId: "", reason: "" };
+  return { key: "", name: "", priceRs: "", stores: "1", products: "", staffSeats: "0", apiKeys: "0", customDomain: false, features: "", sortOrder: "0", stripePriceId: "", reason: "" };
 }
 
 const limitText = (value: number | null | undefined): string => (typeof value === "number" ? String(value) : "");
@@ -62,7 +61,6 @@ export function formFromPlan(plan: AdminSubscriptionPlan): PlanFormValues {
     staffSeats: plan.limits ? limitText(plan.limits.staffSeats) : "0",
     apiKeys: plan.limits ? limitText(plan.limits.apiKeys) : "0",
     customDomain: plan.limits?.customDomain === true,
-    premiumThemes: plan.limits?.premiumThemes === true,
     features: plan.features.join("\n"),
     sortOrder: String(plan.sortOrder),
     stripePriceId: plan.stripePriceId ?? "",
@@ -148,7 +146,6 @@ export function limitsOf(values: PlanFormValues) {
     staffSeats: parseLimit(values.staffSeats, 0) ?? null,
     apiKeys: parseLimit(values.apiKeys, 0) ?? null,
     customDomain: values.customDomain,
-    premiumThemes: values.premiumThemes,
   };
 }
 
@@ -169,7 +166,7 @@ export function toCreateRequest(values: PlanFormValues) {
 type LimitsWire = ReturnType<typeof limitsOf>;
 
 const sameLimits = (a: LimitsWire, b: AdminSubscriptionPlan["limits"]): boolean =>
-  b !== null && LIMIT_FIELDS.every((field) => a[field] === b[field]) && a.customDomain === b.customDomain && a.premiumThemes === b.premiumThemes;
+  b !== null && LIMIT_FIELDS.every((field) => a[field] === b[field]) && a.customDomain === b.customDomain;
 
 /** The fields whose value in the form differs from the plan as loaded, in form order. */
 export function changedPlanFields(values: PlanFormValues, plan: AdminSubscriptionPlan): Array<"name" | "priceRs" | "limits" | "features" | "sortOrder" | "stripePriceId"> {
@@ -233,7 +230,6 @@ export function limitsSummary(limits: AdminSubscriptionPlan["limits"]): string {
     limitLabel(limits.apiKeys) + " API keys",
   ];
   if (limits.customDomain) parts.push("custom domain");
-  if (limits.premiumThemes) parts.push("premium themes");
   return parts.join(", ");
 }
 

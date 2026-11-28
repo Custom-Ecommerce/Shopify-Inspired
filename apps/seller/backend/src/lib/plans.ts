@@ -34,7 +34,6 @@ export function toPublicPlan(doc: Doc): PublicPlan | null {
       staffSeats: limitOf(l.staffSeats),
       apiKeys: limitOf(l.apiKeys),
       customDomain: l.customDomain === true,
-      premiumThemes: l.premiumThemes === true,
     },
     features: Array.isArray(doc.features) ? doc.features.filter((feature): feature is string => typeof feature === 'string') : [],
     sortOrder: typeof doc.sortOrder === 'number' && Number.isInteger(doc.sortOrder) ? doc.sortOrder : 0,

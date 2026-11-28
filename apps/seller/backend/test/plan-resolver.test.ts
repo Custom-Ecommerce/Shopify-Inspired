@@ -30,8 +30,8 @@ const NOW = new Date('2026-11-20T10:00:00.000Z');
 const DAY = 86_400_000;
 const at = (days: number): Date => new Date(NOW.getTime() + days * DAY);
 
-const FREE: PlanDoc = { key: 'free', name: 'Free', limits: { stores: 1, products: 10, staffSeats: 0, apiKeys: 0, customDomain: false, premiumThemes: false } };
-const GROWTH: PlanDoc = { key: 'growth', name: 'Growth', limits: { stores: 3, products: null, staffSeats: 3, apiKeys: 3, customDomain: true, premiumThemes: true } };
+const FREE: PlanDoc = { key: 'free', name: 'Free', limits: { stores: 1, products: 10, staffSeats: 0, apiKeys: 0, customDomain: false } };
+const GROWTH: PlanDoc = { key: 'growth', name: 'Growth', limits: { stores: 3, products: null, staffSeats: 3, apiKeys: 3, customDomain: true } };
 const plans = { free: FREE, growth: GROWTH };
 
 const resolve = (subscription: SubscriptionLike | null, extra: { plans?: Record<string, PlanDoc | undefined>; graceDays?: number; now?: Date } = {}): EffectivePlan =>
@@ -39,8 +39,8 @@ const resolve = (subscription: SubscriptionLike | null, extra: { plans?: Record<
 
 const sub = (status: string, extra: Partial<SubscriptionLike> = {}): SubscriptionLike => ({ planKey: 'growth', status, ...extra });
 
-const GROWTH_LIMITS = { stores: 3, products: null, staffSeats: 3, apiKeys: 3, customDomain: true, premiumThemes: true };
-const FREE_LIMITS = { stores: 1, products: 10, staffSeats: 0, apiKeys: 0, customDomain: false, premiumThemes: false };
+const GROWTH_LIMITS = { stores: 3, products: null, staffSeats: 3, apiKeys: 3, customDomain: true };
+const FREE_LIMITS = { stores: 1, products: 10, staffSeats: 0, apiKeys: 0, customDomain: false };
 
 // ------------------------------------------------------------------------------------------------------------- the resolver
 
@@ -158,14 +158,20 @@ test('the Free plan document missing: the built-in Free limits (1 store, 10 prod
   assert.deepEqual([paid.key, paid.fallbackLimits], ['growth', false], 'a paying seller is not touched by a missing Free plan');
 });
 
+test('S11-B1: an old plan document that still carries premiumThemes keeps loading, and the field is ignored', () => {
+  const oldLimits: Record<string, unknown> = { stores: 3, products: null, staffSeats: 3, apiKeys: 3, customDomain: true, premiumThemes: true };
+  const limits = limitsOfPlan({ key: 'growth', name: 'Growth', limits: oldLimits });
+  assert.deepEqual(limits, { stores: 3, products: null, staffSeats: 3, apiKeys: 3, customDomain: true });
+  assert.equal('premiumThemes' in (limits ?? {}), false);
+});
+
 test('a plan\'s limits: junk becomes unlimited or false, an object that is not one is not a plan', () => {
-  assert.deepEqual(limitsOfPlan({ key: 'x', name: 'X', limits: { stores: -1, products: 2.5, staffSeats: '3', apiKeys: 4, customDomain: 'yes', premiumThemes: 1 } }), {
+  assert.deepEqual(limitsOfPlan({ key: 'x', name: 'X', limits: { stores: -1, products: 2.5, staffSeats: '3', apiKeys: 4, customDomain: 'yes' } }), {
     stores: null,
     products: null,
     staffSeats: null,
     apiKeys: 4,
     customDomain: false,
-    premiumThemes: false,
   });
   assert.equal(limitsOfPlan({ key: 'x', name: 'X' }), undefined);
   assert.equal(limitsOfPlan(null), undefined);
@@ -222,7 +228,7 @@ const planOf = (products: number | null, stores: number | null = 3, key = 'free'
   name: key === 'free' ? 'Free' : 'Growth',
   status: 'none',
   subscribedPlanKey: null,
-  limits: { stores, products, staffSeats: 0, apiKeys: 0, customDomain: false, premiumThemes: false },
+  limits: { stores, products, staffSeats: 0, apiKeys: 0, customDomain: false },
   periodEnd: null,
   graceUntil: null,
   daysLeft: null,

@@ -9,7 +9,6 @@ type Loader = () => Promise<{ default: ThemeModule }>;
 
 /** Themes that have a package on disk. A slug in the platform manifest without an entry here falls back to the default. */
 const LOADERS: Record<string, Loader> = {
-  mustafa: () => import("@markaz/theme-mustafa"),
   stiletto: () => import("@markaz/theme-stiletto"),
 };
 
@@ -27,7 +26,7 @@ export interface EffectiveTheme {
   slug: string;
   source: "store" | "default";
   fallbackReason?: string;
-  /** The theme the store chose but cannot render (mola, gani, mustafa, unknown ...), so a notice can say it is not available yet. */
+  /** The theme the store chose but cannot render (a removed, coming soon or unknown slug), so a notice can say it is not available yet. */
   unavailableTheme: string | null;
 }
 

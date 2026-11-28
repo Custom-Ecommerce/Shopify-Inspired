@@ -25,7 +25,7 @@ const limitsSchema = new Schema(
     staffSeats: limit,
     apiKeys: limit,
     customDomain: { type: Boolean, default: false },
-    premiumThemes: { type: Boolean, default: false },
+    // S11-B1 (owner decision 2026-11-28): premiumThemes was removed (every theme is on every plan). Strict mode ignores it on an old document.
   },
   { _id: false },
 );

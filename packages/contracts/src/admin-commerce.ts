@@ -84,7 +84,6 @@ const adminPlanLimitsSchema = z.object({
   staffSeats: z.number().int().min(0).nullable(),
   apiKeys: z.number().int().min(0).nullable(),
   customDomain: z.boolean(),
-  premiumThemes: z.boolean(),
 });
 
 /**

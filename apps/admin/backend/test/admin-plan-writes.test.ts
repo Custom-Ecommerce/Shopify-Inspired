@@ -25,9 +25,9 @@ const PlanModel = SubscriptionPlanModel as any;
 const UserModel = User as any;
 const AuditModel = AuditLog as any;
 
-const limits = { stores: 3, products: null, staffSeats: 3, apiKeys: 3, customDomain: true, premiumThemes: true };
-const growth = { _id: PLAN_ID, key: 'growth', name: 'Growth', priceRs: 2500, interval: 'month', limits, features: ['Premium themes'], sortOrder: 2, isActive: true, archivedAt: null, revision: 2, createdAt: T1, updatedAt: T1 };
-const free = { _id: FREE_ID, key: 'free', name: 'Free', priceRs: 0, interval: 'month', limits: { ...limits, stores: 1, products: 10, staffSeats: 0, apiKeys: 0, customDomain: false, premiumThemes: false }, features: [], sortOrder: 1, isActive: true, archivedAt: null, revision: 0, createdAt: T1, updatedAt: T1 };
+const limits = { stores: 3, products: null, staffSeats: 3, apiKeys: 3, customDomain: true };
+const growth = { _id: PLAN_ID, key: 'growth', name: 'Growth', priceRs: 2500, interval: 'month', limits, features: ['All themes'], sortOrder: 2, isActive: true, archivedAt: null, revision: 2, createdAt: T1, updatedAt: T1 };
+const free = { _id: FREE_ID, key: 'free', name: 'Free', priceRs: 0, interval: 'month', limits: { ...limits, stores: 1, products: 10, staffSeats: 0, apiKeys: 0, customDomain: false }, features: [], sortOrder: 1, isActive: true, archivedAt: null, revision: 0, createdAt: T1, updatedAt: T1 };
 
 let plans: Record<string, Record<string, any>>;
 let created: Array<Record<string, any>>;

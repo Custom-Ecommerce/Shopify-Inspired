@@ -16,7 +16,7 @@ import { createRemoteTransport, toOrderRejection } from "../src/transport/remote
 import type { CartQuoteInput, OrderTransport, SubmitOrderPayload } from "../src/transport/types";
 import { toCartQuoteVM } from "../src/view-models/cart-quote";
 
-const SITE = "http://mustafa.localhost:3000";
+const SITE = "http://bazaar.localhost:3000";
 const good = { customerName: "Ali Raza", phone: "0300 1234567", address: "House 1, Street 2", city: "Karachi" };
 const lines = [{ productId: "65a0000000000000000000aa", qty: 2 }];
 const QUOTE = { lines: [], subtotal: 2000, deliveryCharges: 250, discount: 200, total: 2050, canCheckout: true, discountCode: "EID10", discountError: null };
@@ -46,10 +46,10 @@ function bff(seen: { quote?: CartQuoteInput; order?: SubmitOrderPayload }, rejec
 const send = (path: string, body: unknown) =>
   new Request(SITE + path, {
     method: "POST",
-    headers: { "content-type": "application/json", origin: SITE, "x-forwarded-host": "mustafa.localhost:3000", "idempotency-key": "checkout-key-0001" },
+    headers: { "content-type": "application/json", origin: SITE, "x-forwarded-host": "bazaar.localhost:3000", "idempotency-key": "checkout-key-0001" },
     body: JSON.stringify(body),
   });
-const context = { tenantKey: "mustafa", clientIp: null };
+const context = { tenantKey: "bazaar", clientIp: null };
 
 check("the BFF passes the code on a quote, in capitals", async () => {
   const seen: { quote?: CartQuoteInput } = {};

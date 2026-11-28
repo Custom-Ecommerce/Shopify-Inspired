@@ -31,8 +31,8 @@ const growth = {
   name: "Growth",
   priceRs: 2500,
   interval: "month" as const,
-  limits: { stores: 3, products: null, staffSeats: 3, apiKeys: 3, customDomain: true, premiumThemes: true },
-  features: ["Unlimited products", "Premium themes"],
+  limits: { stores: 3, products: null, staffSeats: 3, apiKeys: 3, customDomain: true },
+  features: ["Unlimited products", "All themes"],
   isActive: true,
   sortOrder: 2,
   stripePriceId: null,
@@ -63,13 +63,14 @@ test("a limit is empty for unlimited, or a whole number of the minimum or more",
 });
 
 test("features are one per line, trimmed, with blank lines dropped", () => {
-  assert.deepEqual(parseFeatures(" Premium themes \r\n\n  Custom domain\n"), ["Premium themes", "Custom domain"]);
+  assert.deepEqual(parseFeatures(" All themes \r\n\n  Custom domain\n"), ["All themes", "Custom domain"]);
   assert.deepEqual(parseFeatures(""), []);
 });
 
 test("a new plan form starts with 1 store and no seats or keys, a valid form has no errors", () => {
   const empty = emptyPlanForm();
-  assert.deepEqual([empty.stores, empty.products, empty.staffSeats, empty.apiKeys, empty.customDomain, empty.premiumThemes], ["1", "", "0", "0", false, false]);
+  assert.deepEqual([empty.stores, empty.products, empty.staffSeats, empty.apiKeys, empty.customDomain], ["1", "", "0", "0", false]);
+  assert.equal("premiumThemes" in empty, false, "S11-B1: the plan form has no premium themes field");
   assert.deepEqual(validatePlanForm(filled, "create"), {});
 });
 
@@ -100,7 +101,7 @@ test("the form names each bad field with the backend's rules", () => {
 
 test("the create request passes the shared contract, sends null for an empty limit, and leaves out an empty Stripe price", () => {
   const request = toCreateRequest({ ...filled, products: "", features: " One \n\n Two ", customDomain: true });
-  assert.deepEqual(request.limits, { stores: 10, products: null, staffSeats: 0, apiKeys: 0, customDomain: true, premiumThemes: false });
+  assert.deepEqual(request.limits, { stores: 10, products: null, staffSeats: 0, apiKeys: 0, customDomain: true });
   assert.deepEqual(request.features, ["One", "Two"]);
   assert.equal(request.priceRs, 5000);
   assert.equal("stripePriceId" in request, false);
@@ -111,7 +112,7 @@ test("the create request passes the shared contract, sends null for an empty lim
 
 test("the edit form starts from the plan as loaded, and an old plan gets plain defaults for what it lacks", () => {
   const form = formFromPlan(growth);
-  assert.deepEqual([form.key, form.name, form.priceRs, form.stores, form.products, form.staffSeats, form.customDomain, form.features, form.sortOrder, form.reason], ["growth", "Growth", "2500", "3", "", "3", true, "Unlimited products\nPremium themes", "2", ""]);
+  assert.deepEqual([form.key, form.name, form.priceRs, form.stores, form.products, form.staffSeats, form.customDomain, form.features, form.sortOrder, form.reason], ["growth", "Growth", "2500", "3", "", "3", true, "Unlimited products\nAll themes", "2", ""]);
   const old = formFromPlan(oldPlan);
   assert.deepEqual([old.key, old.priceRs, old.stores, old.products, old.staffSeats, old.stripePriceId], ["", "", "1", "", "0", "price_123"]);
 });
@@ -122,14 +123,14 @@ test("only a value that differs counts as a change; the same number written diff
   assert.deepEqual(changedPlanFields({ ...base, priceRs: "2,500", name: " Growth " }, growth), []);
   assert.deepEqual(changedPlanFields({ ...base, priceRs: "3000" }, growth), ["priceRs"]);
   assert.deepEqual(changedPlanFields({ ...base, products: "500" }, growth), ["limits"]);
-  assert.deepEqual(changedPlanFields({ ...base, premiumThemes: false }, growth), ["limits"]);
+  assert.deepEqual(changedPlanFields({ ...base, customDomain: false }, growth), ["limits"]);
   assert.deepEqual(changedPlanFields({ ...base, features: "One" }, growth), ["features"]);
   assert.deepEqual(changedPlanFields({ ...base, stripePriceId: "price_1ABCdef", sortOrder: "5", name: "Growth+" }, growth), ["name", "sortOrder", "stripePriceId"]);
 });
 
 test("the update sends the revision, only what changed, the whole limits when one changed, and the trimmed reason; the key never goes", () => {
   const request = toUpdateRequest({ ...formFromPlan(growth), priceRs: "3000", products: "500", reason: "  Price and limits  " }, growth);
-  assert.deepEqual(request, { revision: 4, priceRs: 3000, limits: { stores: 3, products: 500, staffSeats: 3, apiKeys: 3, customDomain: true, premiumThemes: true }, reason: "Price and limits" });
+  assert.deepEqual(request, { revision: 4, priceRs: 3000, limits: { stores: 3, products: 500, staffSeats: 3, apiKeys: 3, customDomain: true }, reason: "Price and limits" });
   assert.equal("key" in request, false);
   assert.equal(updatePlanRequestSchema.safeParse(request).success, true);
 });
@@ -157,8 +158,8 @@ test("labels: unlimited, the price, the limits line and the status", () => {
   assert.equal(priceLabel(0), "Free");
   assert.equal(priceLabel(2500), "Rs. 2,500 / month");
   assert.equal(priceLabel(null), "-");
-  assert.equal(limitsSummary(growth.limits), "3 stores, Unlimited products, 3 staff, 3 API keys, custom domain, premium themes");
-  assert.equal(limitsSummary({ stores: 1, products: 10, staffSeats: 0, apiKeys: 0, customDomain: false, premiumThemes: false }), "1 store, 10 products, 0 staff, 0 API keys");
+  assert.equal(limitsSummary(growth.limits), "3 stores, Unlimited products, 3 staff, 3 API keys, custom domain");
+  assert.equal(limitsSummary({ stores: 1, products: 10, staffSeats: 0, apiKeys: 0, customDomain: false }), "1 store, 10 products, 0 staff, 0 API keys");
   assert.equal(limitsSummary(null), "Old plan: no limits set");
   assert.equal(planStatus(growth), "active");
   assert.equal(planStatus({ ...growth, isActive: false }), "archived");

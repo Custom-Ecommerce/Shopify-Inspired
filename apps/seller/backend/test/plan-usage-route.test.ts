@@ -26,8 +26,8 @@ const NOW = new Date('2026-11-20T10:00:00.000Z');
 const DAY = 86_400_000;
 const at = (days: number): Date => new Date(NOW.getTime() + days * DAY);
 
-const FREE: PlanDoc = { key: 'free', name: 'Free', limits: { stores: 1, products: 10, staffSeats: 0, apiKeys: 0, customDomain: false, premiumThemes: false } };
-const GROWTH: PlanDoc = { key: 'growth', name: 'Growth', limits: { stores: 3, products: null, staffSeats: 3, apiKeys: 3, customDomain: true, premiumThemes: true } };
+const FREE: PlanDoc = { key: 'free', name: 'Free', limits: { stores: 1, products: 10, staffSeats: 0, apiKeys: 0, customDomain: false } };
+const GROWTH: PlanDoc = { key: 'growth', name: 'Growth', limits: { stores: 3, products: null, staffSeats: 3, apiKeys: 3, customDomain: true } };
 
 const ProductModel = Product as any;
 const StoreModel = Store as any;
@@ -207,7 +207,7 @@ test('a seller with no subscription is on Free: its limits, status none, and wha
   const body = (await res.json()) as Usage;
   assert.equal(planUsageSchema.safeParse(body).success, true);
   assert.deepEqual([body.plan.key, body.plan.name, body.status, body.subscribedPlanKey], ['free', 'Free', 'none', null]);
-  assert.deepEqual(body.limits, { stores: 1, products: 10, staffSeats: 0, apiKeys: 0, customDomain: false, premiumThemes: false });
+  assert.deepEqual(body.limits, { stores: 1, products: 10, staffSeats: 0, apiKeys: 0, customDomain: false });
   assert.deepEqual(body.used, { stores: 2, products: 7, staffSeats: 0, apiKeys: 0 });
   assert.deepEqual([body.periodEnd, body.daysLeft, body.storeLimitOverridden, body.fallbackLimits], [null, null, false, false]);
 });
@@ -223,7 +223,7 @@ test('an active Growth seller: the plan\'s limits (null is unlimited), the perio
   realResolverFor();
   const body = (await (await get(STORE_A, tokenA)).json()) as Usage;
   assert.deepEqual([body.plan.key, body.status, body.subscribedPlanKey, body.daysLeft], ['growth', 'active', 'growth', 12]);
-  assert.deepEqual(body.limits, { stores: 3, products: null, staffSeats: 3, apiKeys: 3, customDomain: true, premiumThemes: true });
+  assert.deepEqual(body.limits, { stores: 3, products: null, staffSeats: 3, apiKeys: 3, customDomain: true });
   assert.equal(body.periodEnd, at(12).toISOString());
 });
 

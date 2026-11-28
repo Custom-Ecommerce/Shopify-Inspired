@@ -24,14 +24,14 @@ describe("allowed revalidation tags", () => {
       storeTags.categories(STORE_ID),
       storeTags.products(STORE_ID),
       storeTags.product(STORE_ID, PRODUCT_ID),
-      storeResolveTag("molahassan"),
+      storeResolveTag("alihassan"),
     ]) {
       assert.equal(isAllowedRevalidateTag(tag), true, tag);
     }
   });
 
   it("accepts the legacy tags the backends currently emit", () => {
-    assert.equal(isAllowedRevalidateTag("stores-molahassan"), true);
+    assert.equal(isAllowedRevalidateTag("stores-alihassan"), true);
     assert.equal(isAllowedRevalidateTag(`products-${STORE_ID}`), true);
   });
 

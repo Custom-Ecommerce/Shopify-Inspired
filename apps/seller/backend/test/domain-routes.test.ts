@@ -70,7 +70,7 @@ const planOf = (customDomain: boolean): EffectivePlan => ({
   name: customDomain ? 'Growth' : 'Free',
   status: 'active',
   subscribedPlanKey: customDomain ? 'growth' : null,
-  limits: { stores: 1, products: 10, staffSeats: 0, apiKeys: 0, customDomain, premiumThemes: false },
+  limits: { stores: 1, products: 10, staffSeats: 0, apiKeys: 0, customDomain },
   periodEnd: null,
   graceUntil: null,
   daysLeft: null,

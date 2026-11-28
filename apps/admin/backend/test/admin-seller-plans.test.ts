@@ -27,7 +27,7 @@ const answer = (ids: string[]) => ({
     status: 'none',
     periodEnd: null,
     daysLeft: null,
-    limits: { stores: 1, products: 10, staffSeats: 0, apiKeys: 0, customDomain: false, premiumThemes: false },
+    limits: { stores: 1, products: 10, staffSeats: 0, apiKeys: 0, customDomain: false },
     used: { stores: 1, products: 4, staffSeats: 0, apiKeys: 0 },
   })),
 });

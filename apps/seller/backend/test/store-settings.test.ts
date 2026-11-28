@@ -214,16 +214,16 @@ test('the last payment method cannot be switched off', async () => {
 
 type Body = { code?: string; field?: string; error?: string; errors?: Array<{ message: string }> };
 
-test('Sprint 7 (D-115): a store with no theme, or on Mustafa, renders Stiletto, so COD may go off while card is available (no theme blocks card)', async () => {
+test('Sprint 7 (D-115), S11-B1: a store with no theme, or on a removed theme, renders Stiletto, so COD may go off while card is available (no theme blocks card)', async () => {
   // STORE_A has no theme set: it renders with the fallback, Stiletto, which takes card.
   await withCardEnv(CARD_ON, async () => {
     const res = await save({ payments: { codEnabled: false, cardEnabled: true } });
     assert.equal(res.status, 200);
     assert.equal(stores[STORE_A]!.paymentSettings.codEnabled, false);
   });
-  // A store still holding the hidden Mustafa renders Stiletto as well.
+  // A store still holding a removed theme (an unknown slug, S11-B1) renders Stiletto as well.
   stores[STORE_A]!.paymentSettings = {};
-  stores[STORE_A]!.storefront.activeTheme = 'mustafa';
+  stores[STORE_A]!.storefront.activeTheme = 'retired-theme';
   await withCardEnv(CARD_ON, async () => assert.equal((await save({ payments: { codEnabled: false, cardEnabled: true } })).status, 200));
 });
 
@@ -232,9 +232,9 @@ test('SB-11: COD stays switchable and card can be added on any theme', async () 
   assert.equal((await save({ payments: { codEnabled: true, cardEnabled: true } })).status, 200);
 });
 
-test('Sprint 7 (D-115): a switch to a hidden or coming soon theme is refused 422 THEME_NOT_AVAILABLE (theme.activeTheme), and nothing is written', async () => {
+test('Sprint 7 (D-115): a switch to a coming soon or archived theme is refused 422 THEME_NOT_AVAILABLE (theme.activeTheme), and nothing is written', async () => {
   stores[STORE_A]!.storefront.activeTheme = 'stiletto';
-  for (const slug of ['mustafa', 'mola', 'gani', 'perfecto']) {
+  for (const slug of ['farooq', 'perfecto', 'minimal']) {
     const res = await save({ theme: { activeTheme: slug } });
     assert.equal(res.status, 422, slug);
     const body = (await res.json()) as Body;
@@ -244,7 +244,7 @@ test('Sprint 7 (D-115): a switch to a hidden or coming soon theme is refused 422
     assert.equal(stores[STORE_A]!.storefront.activeTheme, 'stiletto', 'the theme is unchanged');
   }
   assert.equal(audits.length, 0);
-  // A slug nobody has heard of is still a 400 (the form is wrong, not the theme).
+  // A slug nobody has heard of (also a removed theme, S11-B1) is still a 400 (the form is wrong, not the theme).
   const unknown = await save({ theme: { activeTheme: 'no-such-theme' } });
   assert.equal(unknown.status, 400);
   assert.equal(await fieldOf(unknown), 'theme.activeTheme');
@@ -252,20 +252,20 @@ test('Sprint 7 (D-115): a switch to a hidden or coming soon theme is refused 422
   assert.equal((await save({ theme: { activeTheme: 'stiletto' } })).status, 200);
 });
 
-test('Sprint 7 (D-115): a store already on Mustafa can still save its other settings, and its settings say it renders Stiletto', async () => {
-  stores[STORE_A]!.storefront.activeTheme = 'mustafa';
+test('S11-B1: a store still on a removed theme can save its other settings, and its settings say it renders Stiletto', async () => {
+  stores[STORE_A]!.storefront.activeTheme = 'retired-theme';
   stores[STORE_A]!.paymentSettings = { codEnabled: false, cardEnabled: true };
   assert.equal((await save({ delivery: { defaultRate: 100 } })).status, 200);
-  assert.equal(stores[STORE_A]!.storefront.activeTheme, 'mustafa', 'saving something else never rewrites the theme');
+  assert.equal(stores[STORE_A]!.storefront.activeTheme, 'retired-theme', 'saving something else never rewrites the theme');
   const read = await settingsGET(req(STORE_A, tokenA, undefined, 'GET'), params(STORE_A));
   const { settings } = (await read.json()) as { settings: any };
   assert.equal(settings.theme.activeTheme, 'stiletto');
-  assert.equal(settings.theme.unavailableTheme, 'mustafa');
+  assert.equal(settings.theme.unavailableTheme, 'retired-theme');
   assert.equal(settings.theme.supportsCardCheckout, true);
 });
 
-test('Sprint 7 (D-115): mola and gani read as not available too; a store with no theme or a working one has no notice', async () => {
-  for (const slug of ['mola', 'gani']) {
+test('Sprint 7 (D-115): a coming soon or unknown theme reads as not available too; a store with no theme or a working one has no notice', async () => {
+  for (const slug of ['farooq', 'no-such-theme']) {
     stores[STORE_A]!.storefront.activeTheme = slug;
     const { settings } = (await (await settingsGET(req(STORE_A, tokenA, undefined, 'GET'), params(STORE_A))).json()) as { settings: any };
     assert.equal(settings.theme.activeTheme, 'stiletto', slug);
@@ -280,7 +280,7 @@ test('Sprint 7 (D-115): mola and gani read as not available too; a store with no
   assert.equal(ok.settings.theme.unavailableTheme, null);
 });
 
-test('Sprint 7 (D-115, CO-81): GET /api/themes lists only Stiletto, with its preview image and the card flag; Mustafa is hidden', async () => {
+test('Sprint 7 (D-115, CO-81): GET /api/themes lists only Stiletto, with its preview image and the card flag; nothing is premium or locked (S11-B1)', async () => {
   const list = await (await import('../src/app/api/themes/route')).GET(
     new NextRequest('http://seller.test/api/themes', { headers: { authorization: 'Bearer ' + tokenA } }),
   );
@@ -291,7 +291,8 @@ test('Sprint 7 (D-115, CO-81): GET /api/themes lists only Stiletto, with its pre
   assert.equal(themes[0]!.supportsCardCheckout, true);
   assert.equal(themes[0]!.isDefaultForNewStores, true);
   assert.equal(themes[0]!.previewImage, 'https://markazify.com/theme-previews/stiletto.svg');
-  for (const hidden of ['mustafa', 'mola', 'gani', 'farooq', 'perfecto', 'minimal']) assert.ok(!themes.some((t) => t.slug === hidden), hidden);
+  for (const hidden of ['farooq', 'perfecto', 'minimal']) assert.ok(!themes.some((t) => t.slug === hidden), hidden);
+  for (const theme of themes as Array<Record<string, unknown>>) assert.equal('locked' in theme || 'premium' in theme, false, 'S11-B1: no plan lock on any theme');
 });
 
 test('Sprint 7 (CO-81): the preview image falls back to its plain path without a usable STOREFRONT_URL, and a theme without one has null', async () => {
@@ -334,8 +335,28 @@ test('a wallet payout can be sent without a bank name (found by the Sprint 4 ver
   assert.equal(settings.payout.accountNumberMasked, '••••4567');
 });
 
+test('S11-B1 (owner decision 2026-11-28): a Free seller can pick any theme; a theme change never reads the plan', async () => {
+  const { setPlanLoader } = await import('../src/lib/plan');
+  setPlanLoader(async () => {
+    throw new Error('a theme change must not read the plan');
+  });
+  try {
+    stores[STORE_A]!.storefront.activeTheme = 'retired-theme';
+    const { unwrapCjs } = await import('../src/lib/cjs');
+    const themesNs = await import('@markaz/platform-kit/themes');
+    const themes: typeof themesNs = unwrapCjs(themesNs);
+    for (const theme of themes.listSellerThemes()) {
+      const res = await save({ theme: { activeTheme: theme.slug } });
+      assert.equal(res.status, 200, theme.slug);
+      assert.equal(stores[STORE_A]!.storefront.activeTheme, theme.slug);
+    }
+  } finally {
+    setPlanLoader(null);
+  }
+});
+
 test('only an available theme can be chosen; media must belong to the store', async () => {
-  const coming = await save({ theme: { activeTheme: 'mola' } });
+  const coming = await save({ theme: { activeTheme: 'farooq' } });
   assert.equal(coming.status, 422);
   assert.equal(await fieldOf(coming), 'theme.activeTheme');
   assert.equal((await save({ theme: { activeTheme: 'stiletto' } })).status, 200);

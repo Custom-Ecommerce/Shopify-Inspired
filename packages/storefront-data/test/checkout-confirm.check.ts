@@ -129,7 +129,7 @@ check("placement has its own timeout, separate from reads", async () => {
   assert.ok(Date.now() - startedRead < 5000, "reads keep their own timeout");
 });
 
-const SITE = "http://mustafa.localhost:3000";
+const SITE = "http://bazaar.localhost:3000";
 
 function bffWith(error: Error) {
   const transport = {
@@ -146,10 +146,10 @@ const submitThroughBff = (error: Error) =>
   bffWith(error).submit(
     new Request(SITE + "/api/storefront/orders", {
       method: "POST",
-      headers: { "content-type": "application/json", origin: SITE, "x-forwarded-host": "mustafa.localhost:3000", "idempotency-key": payload.idempotencyKey },
+      headers: { "content-type": "application/json", origin: SITE, "x-forwarded-host": "bazaar.localhost:3000", "idempotency-key": payload.idempotencyKey },
       body: JSON.stringify({ customer: payload.customer, lines: payload.lines }),
     }),
-    { tenantKey: "mustafa", clientIp: "203.0.113.5" },
+    { tenantKey: "bazaar", clientIp: "203.0.113.5" },
   );
 
 check("the BFF reports a backend that never answered a placement as unknown, and other failures as before", async () => {

@@ -11,7 +11,7 @@ A pnpm + turbo monorepo: five Next.js apps, shared packages and two storefront t
 | Admin frontend (operator console) | `apps/admin/frontend` | `@markaz/admin-frontend` | 4020 |
 
 Shared code is in `packages/*` (auth, contracts, db-schemas, billing, platform-kit, storefront-data, sync-core and others).
-The themes are in `themes/stiletto` and `themes/mustafa`.
+The theme is in `themes/stiletto` (Sprint 11, D-127: the three old themes were removed; every theme is on every plan).
 
 ## 1. Install
 
@@ -75,12 +75,13 @@ console under Subscriptions. Money is whole rupees; a limit left empty is unlimi
 **Seed.** `pnpm bootstrap:admin -- --apply` (see the bootstrap section above) creates two plans, each only when no plan has its key, and never
 touches a plan that exists, so an edit made in the console survives every later run:
 
-| Key | Price | Stores | Products | Staff seats | API keys | Custom domain | Premium themes |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| `free` | Rs 0 | 1 | 10 | 0 | 0 | no | no |
-| `growth` | Rs 2500 / month | 3 | unlimited | 3 | 3 | yes | yes |
+| Key | Price | Stores | Products | Staff seats | API keys | Custom domain |
+| --- | --- | --- | --- | --- | --- | --- |
+| `free` | Rs 0 | 1 | 10 | 0 | 0 | no |
+| `growth` | Rs 2500 / month | 3 | unlimited | 3 | 3 | yes |
 
-The Free and Growth price, product limit, custom domain and themes must match `apps/storefront/content/marketing/pricing.ts`; a test fails if
+Every plan has all themes (Sprint 11, owner decision 2026-11-28): the D-118 "premium themes" limit was removed and both plans list "All themes".
+The Free and Growth price, product limit, custom domain and themes line must match `apps/storefront/content/marketing/pricing.ts`; a test fails if
 they drift. Change the marketing file only with the owner's approval.
 
 **Index.** The plan key is unique (index `plan_key_unique`, partial: plans from before Sprint 6 have no key). The seller and admin backends
@@ -200,7 +201,8 @@ domain that is already verified (a live shop is never switched off silently); th
 ### Themes (Sprint 7, S7-B7)
 
 **What a seller sees.** Only Stiletto (D-115). The Theme tab lists the themes in `listSellerThemes()` (installed, available, not hidden), a preview button for the saved
-look, and a "Customise the look" editor for Stiletto. Mustafa stays in the repository but is hidden; mola, gani and farooq are "coming soon".
+look, and a "Customise the look" editor for Stiletto. farooq is "coming soon". Sprint 11 (D-127) removed the three old themes completely; a store that still holds one of
+their slugs is an unknown theme: the storefront and the theme API render it with Stiletto (never a 500 or a blank page) until the migration in section 5 moves it.
 
 **What a seller may change in Stiletto** (store settings group `themeConfig`, stored in `store.storefront.themeConfig`, one live version, saved with one PATCH):
 
@@ -219,18 +221,19 @@ defaults, and colours and the font reach the page only as CSS custom properties 
 **Draft and preview.** The store settings have one live version of the config (there is no saved draft), so the editor has a small "preview before saving" drawing of the
 Stiletto header and hero that updates as you type, and after saving the existing preview button shows the real store through the preview token (D-019).
 
-**Plans.** Stiletto is free. A theme on the paid tier is PREMIUM and needs a plan with `limits.premiumThemes` (Growth): choosing it on Free is a 403 `PLAN_LIMIT_REACHED`
-with `limitKind: "premiumThemes"`, and `GET /api/themes` reports `premium` and `locked` for each theme. No installed theme is premium today (mola and gani are paid but not finished).
+**Plans.** Every theme is on every plan (owner decision 2026-11-28, Sprint 11 S11-B1). The D-118 "premium themes" plan feature no longer applies: there is no
+`limits.premiumThemes`, no plan check when a theme is chosen, and `GET /api/themes` reports no `premium` or `locked` flag. A Free seller can pick any theme. A plan
+document written before Sprint 11 may still carry `limits.premiumThemes`; it keeps loading and the field is ignored. No other plan limit changed.
 
 **Adding a theme later: checklist.**
-1. Manifest entry in `packages/platform-kit/src/themes/manifest.ts` (slug, label, `tier`: `free` or `paid`, `status`, `installed: true`, `supportsCardCheckout`, `previewImage`). Paid tier makes it premium.
+1. Manifest entry in `packages/platform-kit/src/themes/manifest.ts` (slug, label, `tier: "free"`, `status`, `installed: true`, `supportsCardCheckout`, `previewImage`). The tier is not a plan gate.
 2. The theme package `themes/<slug>` (contract `@markaz/storefront-theme-kit`), listed in `apps/storefront/package.json` and the loader map in `apps/storefront/lib/themes.ts`. Give the package a
    `test` script (see `themes/stiletto/test/run-checks.mjs`) so its checks run in `pnpm test` (CO-101).
 3. Its config schema: add the fields it lets sellers change to `packages/contracts/src/theme-config.ts` (or a sibling file) with the same rules: hex colours, font NAMES from a whitelist,
    plain text, safe links, media ids of the store; keep the update schema strict; add the group to `SETTINGS_GROUPS` (`apps/seller/frontend/lib/settings-groups.ts`) and the writer
    in `apps/seller/backend/src/lib/store-settings.ts`. Register any image the config holds in `lib/media-usage.ts`.
 4. A preview image `public/theme-previews/<slug>.svg` and the gallery data; check `/demo/<slug>` renders with the DEFAULT config (a demo has no config).
-5. Tests: contracts (valid, invalid, injection), the theme's `*.check.ts`, the seller route test, and the plan gate if the theme is premium.
+5. Tests: contracts (valid, invalid, injection), the theme's `*.check.ts` and the seller route test.
 
 ### Removed in Sprint 4
 
@@ -280,6 +283,20 @@ dummy URL. To build without calling the backend at all, also set `STOREFRONT_REM
 4. **Seller frontend** and **admin frontend**: last; they only call the backends.
 
 5. **Admin data bootstrap**: once, after the first deploy to a database (see "One shared database" below).
+6. **Sprint 11: old themes to Stiletto** (once per database, after the storefront and the seller backend are deployed). It moves every store
+   whose theme is one of the removed themes to Stiletto, keeps its content and settings, keeps each theme config value that still passes its
+   rule and resets the others to the Stiletto defaults. It prints counts only, sets nothing but the theme fields, never touches `updatedAt`
+   and is safe to repeat (a second run finds nothing). Dry run first; a database whose name does not contain `throwaway` also needs
+   `--i-know-this-is-real`, for the dry run too:
+
+   ```bash
+   pnpm --filter @markaz/contracts exec node --env-file=../../apps/seller/backend/.env --import tsx ../../scripts/migrate-old-themes.mjs --i-know-this-is-real
+   pnpm --filter @markaz/contracts exec node --env-file=../../apps/seller/backend/.env --import tsx ../../scripts/migrate-old-themes.mjs --i-know-this-is-real --apply
+   ```
+
+   (`pnpm migrate:old-themes -- --apply` runs the same script with `SELLER_MONGODB_URI` exported in the shell.) Until it runs nothing breaks:
+   such a store already renders with Stiletto. Then, in the admin console under Subscriptions, edit the Free and Growth plans once so their
+   feature lists say "All themes" instead of the old theme lines (the bootstrap never changes a plan that exists).
 
 After a deploy that adds variables, set them on the platform first, then redeploy.
 

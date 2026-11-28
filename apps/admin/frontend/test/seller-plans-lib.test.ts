@@ -17,7 +17,7 @@ import {
 
 // Sprint 6 EP-14.US02.T08 (D-118): the wording of the sellers page's plan column. Pure functions.
 
-const limits = { stores: 3, products: null, staffSeats: 3, apiKeys: 3, customDomain: true, premiumThemes: true };
+const limits = { stores: 3, products: null, staffSeats: 3, apiKeys: 3, customDomain: true };
 const used = { stores: 1, products: 12, staffSeats: 0, apiKeys: 0 };
 const row = (sellerId: string, status: "trial" | "active" | "grace" | "expired" | "cancelled" | "none", daysLeft: number | null) => ({
   sellerId,

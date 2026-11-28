@@ -92,7 +92,7 @@ beforeEach(() => {
   (mongoose as any).connect = async () => mongoose;
   setSessionUserLoader(async (id: string) => ({ role: id === ADMIN ? 'admin' : 'seller', accountStatus: 'active', tokenVersion: 0, emailVerifiedAt: new Date() }) as never);
   setMembershipLoader(async (storeId, userId) => (storeId === STORE_A && members[userId] ? { role: members[userId] } : null));
-  setPlanLoader(async () => ({ key: 'growth', name: 'Growth', status: 'active', limits: { stores: 3, products: null, staffSeats: 3, apiKeys: keyLimit, customDomain: true, premiumThemes: true } }) as never);
+  setPlanLoader(async () => ({ key: 'growth', name: 'Growth', status: 'active', limits: { stores: 3, products: null, staffSeats: 3, apiKeys: keyLimit, customDomain: true } }) as never);
   PlanModel.find = () => query(() => []);
   StoreModel.exists = async (filter: any) => (owners[String(filter._id)] === String(filter.owner) ? { _id: filter._id } : null);
   StoreModel.findById = (id: unknown) => ({ select: () => ({ lean: async () => (owners[String(id)] ? { owner: owners[String(id)] } : null) }) });

@@ -2,8 +2,8 @@ import { storefrontCheckoutCustomerSchema } from "@markaz/contracts/checkout";
 
 /*
  * Sprint 5 EP-28.US01.T03 (D-107): the abandoned cart consent. A cart is kept for the seller to follow up only after the shopper typed a valid
- * phone number AND was shown this line next to the phone field. Both themes show this exact line (the Stiletto checkout section and the Mustafa
- * checkout page), and useCheckout is the one place that makes the one debounced call.
+ * phone number AND was shown this line next to the phone field. Every theme shows this exact line (the Stiletto checkout section today), and
+ * useCheckout is the one place that makes the one debounced call.
  */
 
 /** The words shown next to the phone field. Mirrors ABANDONED_CART_CONSENT_LINE in @markaz/contracts. */

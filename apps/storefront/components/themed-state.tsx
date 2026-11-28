@@ -3,15 +3,12 @@
 import dynamic from "next/dynamic";
 import type { ComponentType } from "react";
 import type { NotFoundPageProps, UnavailablePageProps } from "@markaz/storefront-data";
+import { DEFAULT_THEME_SLUG } from "@markaz/platform-kit/themes";
 
 type States = { Unavailable: ComponentType<UnavailablePageProps>; NotFound: ComponentType<NotFoundPageProps> };
 
 // Error and not-found boundaries are client components, so they cannot await the server registry. Each theme's states load on demand.
 const STATES: Record<string, States> = {
-  mustafa: {
-    Unavailable: dynamic(() => import("@markaz/theme-mustafa").then((m) => m.UnavailablePage)),
-    NotFound: dynamic(() => import("@markaz/theme-mustafa").then((m) => m.NotFoundPage)),
-  },
   stiletto: {
     Unavailable: dynamic(() => import("@markaz/theme-stiletto").then((m) => m.UnavailablePage)),
     NotFound: dynamic(() => import("@markaz/theme-stiletto").then((m) => m.NotFoundPage)),
@@ -19,7 +16,8 @@ const STATES: Record<string, States> = {
 };
 
 function statesFor(slug: string): States {
-  return STATES[slug] ?? STATES.mustafa;
+  // S11-B1: an unknown or removed slug gets the fallback theme's states (Stiletto), never a blank boundary.
+  return STATES[slug] ?? STATES[DEFAULT_THEME_SLUG]!;
 }
 
 export function ThemedUnavailable({ slug, ...props }: UnavailablePageProps & { slug: string }) {

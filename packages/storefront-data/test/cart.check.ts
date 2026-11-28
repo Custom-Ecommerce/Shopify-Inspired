@@ -57,7 +57,7 @@ check("the key names the store, and preview and each demo are kept apart", () =>
   assert.equal(cartStorageKey({ storeKey: "store-b" }), "markaz-cart:store-b");
   assert.equal(cartStorageKey({ storeKey: "store-a", preview: true }), "markaz-cart:preview:store-a");
   assert.equal(cartStorageKey({ demoScope: "stiletto" }), DEMO_CART_KEY + ":stiletto");
-  assert.notEqual(cartStorageKey({ demoScope: "stiletto" }), cartStorageKey({ demoScope: "mustafa" }));
+  assert.notEqual(cartStorageKey({ demoScope: "stiletto" }), cartStorageKey({ demoScope: "bazaar" }));
   assert.equal(cartStorageKey({}), DEMO_CART_KEY);
 });
 

@@ -26,7 +26,7 @@ export function ThemeCard({
   headingTag?: "h2" | "h3";
 }) {
   const demoUrl = getThemeDemoUrl(theme.id);
-  const tierLabel = theme.tier === "free" ? "Free" : "Premium";
+  const tierLabel = "Free";
   const Heading = headingTag;
 
   return (

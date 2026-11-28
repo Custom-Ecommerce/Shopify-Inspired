@@ -45,10 +45,10 @@ describe("reserved registry invariants", () => {
     }
   });
 
-  it("keeps mola and gani (coming soon, D-115) and the hidden mustafa reserved: a status change never frees a slug", () => {
-    assert.equal(getThemeEntry("mola")?.status, "coming_soon");
-    assert.equal(getThemeEntry("gani")?.status, "coming_soon");
-    for (const slug of ["mola", "gani", "mustafa", "stiletto"]) {
+  it("keeps a coming soon and an archived theme reserved: a status change never frees a slug", () => {
+    assert.equal(getThemeEntry("farooq")?.status, "coming_soon");
+    assert.equal(getThemeEntry("perfecto")?.status, "archived");
+    for (const slug of ["farooq", "perfecto", "stiletto"]) {
       assert.deepEqual(getReservedDisposition(slug), { kind: "theme-name", themeSlug: slug }, slug);
       assert.equal(checkStoreSlug(slug).ok, false, slug);
       assert.deepEqual(checkStoreSlug(slug, { allowReserved: true }), { ok: true }, slug);
@@ -81,13 +81,13 @@ describe("reserved dispositions", () => {
   });
 
   it("returns undefined for an unreserved label", () => {
-    assert.equal(getReservedDisposition("molahassan"), undefined);
+    assert.equal(getReservedDisposition("alihassan"), undefined);
   });
 });
 
 describe("checkStoreSlug", () => {
   it("accepts a well-formed unreserved slug", () => {
-    assert.deepEqual(checkStoreSlug("molahassan"), { ok: true });
+    assert.deepEqual(checkStoreSlug("alihassan"), { ok: true });
   });
 
   it("rejects slugs that are too short, too long, or malformed", () => {
@@ -105,7 +105,7 @@ describe("checkStoreSlug", () => {
   });
 
   it("allows a theme name only when the caller opts in (theme-demo stores)", () => {
-    assert.equal(checkStoreSlug("mustafa").ok, false);
-    assert.deepEqual(checkStoreSlug("mustafa", { allowReserved: true }), { ok: true });
+    assert.equal(checkStoreSlug("stiletto").ok, false);
+    assert.deepEqual(checkStoreSlug("stiletto", { allowReserved: true }), { ok: true });
   });
 });

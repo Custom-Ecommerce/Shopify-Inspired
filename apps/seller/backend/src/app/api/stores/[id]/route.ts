@@ -11,8 +11,7 @@ import { readAccountBody } from '@/lib/account-support';
 import { storeSettingsUpdateSchema } from '@/lib/contracts';
 import { loadStoreFor, requireSellerActor, SETTINGS_SELECT } from '@/lib/owned-store';
 import { revalidateStore } from '@/lib/revalidate';
-import { assertThemeAllowedByPlan } from '@/lib/theme-plan';
-import { buildSettingsWrite, effectiveTheme, referencedMedia, settingsFieldsOf, settingsForRole, SETTINGS_ERROR_CODE, storeDocForRole, toStoreSettings } from '@/lib/store-settings';
+import { buildSettingsWrite, referencedMedia, settingsFieldsOf, settingsForRole, SETTINGS_ERROR_CODE, storeDocForRole, toStoreSettings } from '@/lib/store-settings';
 import { resolveStoreAccess } from '@/lib/data-plane';
 
 export const runtime = 'nodejs';
@@ -82,11 +81,7 @@ export async function PATCH(request: NextRequest, context: { params: Promise<{ i
     // the other groups: owner and manager). Staff and support have none. Anyone else is 403.
     const { doc: current, role } = await loadStoreFor(request, ctx, id, SETTINGS_SELECT, settingsGroupCapabilities(Object.keys(update)));
     const storeId = String(current._id);
-    // The plan is the OWNER's, whoever saves.
-    const ownerId = current.owner ? String(current.owner) : ctx.userId;
-
-    // S7-B7 (D-118): a premium theme needs a plan with premium themes (after the ownership checks, only when the theme CHANGES).
-    if (update.theme && update.theme.activeTheme !== effectiveTheme(current.storefront)) await assertThemeAllowedByPlan(ownerId, update.theme.activeTheme);
+    // S11-B1 (owner decision 2026-11-28): every theme is on every plan, so a theme change has no plan gate.
 
     const write = buildSettingsWrite(current, update);
     if (write.fields.length === 0) throw new HttpError(400, 'Change at least one setting.', SETTINGS_ERROR_CODE, 'body');

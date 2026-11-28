@@ -128,14 +128,14 @@ check("the BFF passes the quote's tax fields through to the browser", async () =
     confirmOrder: async () => null,
   } as unknown as OrderTransport;
   const routes = createBffRoutes({ lookupStore: async () => ({ outcome: "ok", transport }) });
-  const SITE = "http://mustafa.localhost:3000";
+  const SITE = "http://bazaar.localhost:3000";
   const response = await routes.quote(
     new Request(SITE + "/api/storefront/cart/quote", {
       method: "POST",
-      headers: { "content-type": "application/json", origin: SITE, "x-forwarded-host": "mustafa.localhost:3000" },
+      headers: { "content-type": "application/json", origin: SITE, "x-forwarded-host": "bazaar.localhost:3000" },
       body: JSON.stringify({ lines: [{ productId: "65a0000000000000000000aa", qty: 2 }] }),
     }),
-    { tenantKey: "mustafa", clientIp: null },
+    { tenantKey: "bazaar", clientIp: null },
   );
   assert.equal(response.status, 200);
   const body = (await response.json()) as { data: typeof quote };

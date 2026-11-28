@@ -230,7 +230,7 @@ export function effectiveTheme(storefront: unknown): string {
   return themes.resolveRenderTheme(text(record(storefront).activeTheme)).slug;
 }
 
-/** The theme the store chose that it cannot render (mola, gani, mustafa ...), or null: the Theme tab shows a notice for it. */
+/** The theme the store chose that it cannot render (a removed, coming soon or unknown slug), or null: the Theme tab shows a notice for it. */
 export function unavailableTheme(storefront: unknown): string | null {
   return themes.resolveRenderTheme(text(record(storefront).activeTheme)).unavailableTheme;
 }

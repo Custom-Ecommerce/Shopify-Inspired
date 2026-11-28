@@ -804,7 +804,7 @@ const planWith = (productLimit: number | null): EffectivePlan => ({
   name: 'Free',
   status: 'none',
   subscribedPlanKey: null,
-  limits: { stores: 1, products: productLimit, staffSeats: 0, apiKeys: 0, customDomain: false, premiumThemes: false },
+  limits: { stores: 1, products: productLimit, staffSeats: 0, apiKeys: 0, customDomain: false },
   periodEnd: null,
   graceUntil: null,
   daysLeft: null,

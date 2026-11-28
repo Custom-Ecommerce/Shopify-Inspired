@@ -21,7 +21,7 @@ const body = {
   plan: { key: "growth", name: "Growth" },
   status: "active",
   subscribedPlanKey: "growth",
-  limits: { stores: 3, products: null, staffSeats: 3, apiKeys: 3, customDomain: true, premiumThemes: true },
+  limits: { stores: 3, products: null, staffSeats: 3, apiKeys: 3, customDomain: true },
   used: { stores: 1, products: 12, staffSeats: 0, apiKeys: 0 },
   periodEnd: "2026-12-01T00:00:00.000Z",
   graceUntil: null,

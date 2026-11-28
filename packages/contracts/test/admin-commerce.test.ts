@@ -75,7 +75,7 @@ test('Sprint 6: a new plan row has no tier and no Stripe price, and keeps its li
     name: 'Growth',
     key: 'growth',
     priceRs: 2500,
-    limits: { stores: 3, products: null, staffSeats: 3, apiKeys: 3, customDomain: true, premiumThemes: true },
+    limits: { stores: 3, products: null, staffSeats: 3, apiKeys: 3, customDomain: true },
     features: ['Unlimited products'],
     isActive: true,
     sortOrder: 2,

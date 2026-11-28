@@ -33,7 +33,7 @@ export default async function ThemeDetailPage({ params }: { params: Promise<{ sl
   if (!entry || entry.status === "archived" || entry.hiddenFromSellers === true) notFound();
 
   const theme = toThemeItem(entry);
-  const tierLabel = theme.comingSoon ? "Coming soon" : theme.tier === "free" ? "Free" : "Premium";
+  const tierLabel = theme.comingSoon ? "Coming soon" : "Free";
 
   return (
     <Container className="grid items-center gap-12 pb-(--section-y) pt-12 md:pt-16 lg:grid-cols-2 lg:gap-16">

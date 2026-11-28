@@ -23,15 +23,15 @@ test('the theme list answer carries supportsCardCheckout for every theme', () =>
   });
   assert.equal(ok.success, true);
   const missing = themeListResponseSchema.safeParse({
-    themes: [{ slug: 'mustafa', name: 'Mustafa', tier: 'free', previewImage: null, isDefaultForNewStores: false }],
+    themes: [{ slug: 'farooq', name: 'Farooq', tier: 'free', previewImage: null, isDefaultForNewStores: false }],
   });
   assert.equal(missing.success, false);
 });
 
 test('the settings answer carries the active theme and whether it supports card checkout', () => {
   const shape = storeSettingsSchema.shape.theme;
-  assert.equal(shape.safeParse({ activeTheme: 'mustafa', supportsCardCheckout: false }).success, true);
-  assert.equal(shape.safeParse({ activeTheme: 'mustafa' }).success, false);
+  assert.equal(shape.safeParse({ activeTheme: 'farooq', supportsCardCheckout: false }).success, true);
+  assert.equal(shape.safeParse({ activeTheme: 'farooq' }).success, false);
 });
 
 test('a PATCH body may still send the theme and the payments switches together', () => {
@@ -48,7 +48,7 @@ test('THEME_NOT_AVAILABLE is the code of a refused hidden or coming soon theme',
 
 test('the settings answer may carry the theme the store chose but cannot render (unavailableTheme), and stays valid without it', () => {
   const shape = storeSettingsSchema.shape.theme;
-  assert.equal(shape.safeParse({ activeTheme: 'stiletto', supportsCardCheckout: true, unavailableTheme: 'mustafa' }).success, true);
+  assert.equal(shape.safeParse({ activeTheme: 'stiletto', supportsCardCheckout: true, unavailableTheme: 'retired-theme' }).success, true);
   assert.equal(shape.safeParse({ activeTheme: 'stiletto', supportsCardCheckout: true, unavailableTheme: null }).success, true);
   assert.equal(shape.safeParse({ activeTheme: 'stiletto', supportsCardCheckout: true }).success, true);
   assert.equal(shape.safeParse({ activeTheme: 'stiletto', supportsCardCheckout: true, unavailableTheme: 5 }).success, false);

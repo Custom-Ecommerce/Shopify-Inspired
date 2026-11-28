@@ -47,8 +47,8 @@ function req(method: string, path: string, body?: unknown, cookie = "markaz-admi
   });
 }
 
-const limits = { stores: 3, products: null, staffSeats: 3, apiKeys: 3, customDomain: true, premiumThemes: true };
-const create = { key: "growth", name: "Growth", priceRs: 2500, limits, features: ["Premium themes"], sortOrder: 2, reason: "Launch plan" };
+const limits = { stores: 3, products: null, staffSeats: 3, apiKeys: 3, customDomain: true };
+const create = { key: "growth", name: "Growth", priceRs: 2500, limits, features: ["All themes"], sortOrder: 2, reason: "Launch plan" };
 const planRow = { id: ID, key: "growth", name: "Growth", priceRs: 2500, interval: "month", limits, features: [], isActive: true, sortOrder: 2, stripePriceId: null, tier: null, revision: 0, archivedAt: null, createdAt: NOW, updatedAt: NOW };
 
 test("POST create forwards the checked body with the session; a fractional price, no reason or an unknown field never reach the backend", async () => {

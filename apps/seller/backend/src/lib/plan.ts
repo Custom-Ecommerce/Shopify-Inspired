@@ -34,7 +34,6 @@ export const FALLBACK_FREE_LIMITS: Readonly<EffectivePlanLimits> = Object.freeze
   staffSeats: 0,
   apiKeys: 0,
   customDomain: false,
-  premiumThemes: false,
 });
 
 const DAY_MS = 86_400_000;
@@ -88,8 +87,8 @@ export function limitsOfPlan(plan: PlanDoc | null | undefined): EffectivePlanLim
     products: limitOf(l.products),
     staffSeats: limitOf(l.staffSeats),
     apiKeys: limitOf(l.apiKeys),
+    // S11-B1: an old plan document may still carry premiumThemes; it is ignored (every theme is on every plan).
     customDomain: l.customDomain === true,
-    premiumThemes: l.premiumThemes === true,
   };
 }
 
@@ -409,12 +408,6 @@ export async function assertCustomDomainAllowed(ownerId: string, now: Date = new
     { code: 'PLAN_LIMIT_REACHED', limitKind: 'customDomain', limit: 0, used: 0, plan: plan.key, upgradeHint },
     'Your ' + plan.name + ' plan does not include a custom domain. ' + upgradeHint,
   );
-}
-
-/** S7-B7 (D-118): whether the seller's effective plan includes premium themes. True where plans cannot be checked (a unit test with no connection). */
-export async function planAllowsPremiumThemes(ownerId: string, now: Date = new Date()): Promise<boolean> {
-  if (!canCheckPlans()) return true;
-  return (await loadEffectivePlan(ownerId, now)).limits.premiumThemes === true;
 }
 
 /** The store's owner, then assertWithinPlan for products. A store with no owner is not limited here (it cannot be a seller's). */

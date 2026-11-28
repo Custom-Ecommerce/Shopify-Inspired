@@ -50,7 +50,7 @@ export type { TaxLineInput, TaxLineVM, TaxMode } from "./view-models/tax-line";
 export type { CartLineNotice, CartQuoteChanges } from "./view-models/cart-quote";
 export type { CheckoutValues, CheckoutFieldErrors } from "./domain/checkout";
 export type { ProductQuery, ProductListPage, ProductSort, StorefrontCategory, StorefrontProductDetail, StorefrontProductSummary } from "./transport/types";
-// Re-exported so a theme that imports the hook from the package root works (Mustafa's product card does).
+// Re-exported so a theme that imports the hook from the package root works.
 export { useCart } from "./client/use-cart";
 export type {
   CartQuote,

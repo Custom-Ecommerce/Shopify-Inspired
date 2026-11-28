@@ -11,7 +11,7 @@ export const PLANS = [
     monthlyPrice: 0,
     features: [
       "Up to 10 products",
-      "Standard themes",
+      "All themes",
       "Cash on Delivery",
       "Community support",
       "Markazify subdomain",
@@ -22,11 +22,11 @@ export const PLANS = [
   {
     id: "growth",
     name: "Growth",
-    description: "More products, premium themes and your own domain for a growing store.",
+    description: "More products, local payment gateways and your own domain for a growing store.",
     monthlyPrice: 2500,
     features: [
       "Unlimited products",
-      "Premium themes",
+      "All themes",
       "Custom domain support",
       "Local payment gateways",
       "Priority WhatsApp support",
@@ -42,7 +42,8 @@ export const PLANS = [
  */
 export const COMPARISON_ROWS: readonly { label: string; values: Record<string, string> }[] = [
   { label: "Products", values: { free: "Up to 10", growth: "Unlimited" } },
-  { label: "Themes", values: { free: "Standard themes", growth: "Premium themes" } },
+  // S11-B1 (owner decision 2026-11-28): every theme is on every plan.
+  { label: "Themes", values: { free: "All themes", growth: "All themes" } },
   { label: "Payments", values: { free: "Cash on Delivery", growth: "Local payment gateways" } },
   { label: "Domain", values: { free: "Markazify subdomain", growth: "Custom domain support" } },
   { label: "Support", values: { free: "Community support", growth: "Priority WhatsApp support" } },

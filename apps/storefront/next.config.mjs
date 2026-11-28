@@ -1,6 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  allowedDevOrigins: ["theme.mustafa.localhost", "*.localhost", "localhost"],
+  allowedDevOrigins: ["*.localhost", "localhost"],
   // The shared workspace package ships TypeScript source (see its package.json `exports`).
   transpilePackages: [
     "@markaz/contracts",
@@ -8,7 +8,6 @@ const nextConfig = {
     "@markaz/platform-kit",
     "@markaz/storefront-data",
     "@markaz/storefront-theme-kit",
-    "@markaz/theme-mustafa",
     "@markaz/theme-stiletto",
   ],
   images: {

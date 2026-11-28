@@ -9,7 +9,7 @@ afterEach(() => {
   globalThis.fetch = realFetch;
 });
 
-const plan = { key: "free", name: "Free", priceRs: 0, interval: "month", limits: { stores: 1, products: 10, staffSeats: 0, apiKeys: 0, customDomain: false, premiumThemes: false }, features: [], sortOrder: 1 };
+const plan = { key: "free", name: "Free", priceRs: 0, interval: "month", limits: { stores: 1, products: 10, staffSeats: 0, apiKeys: 0, customDomain: false }, features: [], sortOrder: 1 };
 
 function stub(status: number, payload: unknown): Array<{ url: string; headers: Record<string, string> }> {
   const seen: Array<{ url: string; headers: Record<string, string> }> = [];

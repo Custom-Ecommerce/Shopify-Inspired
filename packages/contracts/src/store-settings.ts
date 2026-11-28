@@ -479,7 +479,7 @@ export const storeSettingsSchema = z.object({
   theme: z.object({
     activeTheme: z.string(),
     supportsCardCheckout: z.boolean(),
-    /** Sprint 7 (D-115): the theme the store chose earlier but that is not available (mola, gani, mustafa). The store renders activeTheme instead; the Theme tab says so. */
+    /** Sprint 7 (D-115): the theme the store chose earlier but that is not available (removed, coming soon or unknown). The store renders activeTheme instead; the Theme tab says so. */
     unavailableTheme: z.string().nullable().optional(),
   }),
   messages: z.object({ whatsappTemplate: z.string().nullable(), emailFooter: z.string().nullable(), abandonedCartEmail: z.boolean() }),

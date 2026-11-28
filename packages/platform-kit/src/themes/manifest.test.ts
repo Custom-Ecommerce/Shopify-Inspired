@@ -1,5 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
+import * as manifest from "./manifest";
 import {
   DEFAULT_THEME_SLUG,
   NEW_STORE_THEME_SLUG,
@@ -7,9 +8,7 @@ import {
   THEME_OPTIONS,
   THEME_SLUGS,
   getThemeEntry,
-  isPremiumTheme,
   isSellerThemeSlug,
-  themePlanGate,
   isThemeSlug,
   listGalleryThemes,
   listInstalledThemes,
@@ -20,10 +19,10 @@ import {
 import { checkStoreSlug } from "../reservation";
 
 describe("theme manifest", () => {
-  it("contains the four Phase 1 themes (slugs stay reserved whatever their status)", () => {
-    for (const slug of ["mustafa", "mola", "gani", "farooq"]) {
-      assert.ok(isThemeSlug(slug), slug);
-    }
+  it("S11-B1 (D-127): holds exactly Stiletto, farooq (coming soon) and the two archived legacy slugs; the removed themes are gone", () => {
+    assert.deepEqual([...THEME_SLUGS].sort(), ["farooq", "minimal", "perfecto", "stiletto"]);
+    assert.deepEqual(THEME_OPTIONS.map((option) => option.value).sort(), ["farooq", "minimal", "perfecto", "stiletto"]);
+    assert.deepEqual(listGalleryThemes().map((entry) => entry.slug).sort(), ["farooq", "stiletto"]);
   });
 
   it("has unique slugs, each a valid store slug", () => {
@@ -48,34 +47,16 @@ describe("theme manifest", () => {
     assert.ok(listInstalledThemes().some((entry) => entry.slug === DEFAULT_THEME_SLUG));
   });
 
-  it("makes mola and gani coming_soon with their slugs still reserved (D-115)", () => {
-    for (const slug of ["mola", "gani"]) {
-      assert.equal(getThemeEntry(slug)?.status, "coming_soon", slug);
-      assert.ok(isThemeSlug(slug), slug);
-      assert.ok(!isSellerThemeSlug(slug), slug);
-      assert.ok(!listInstalledThemes().some((entry) => entry.slug === slug), slug);
-    }
-  });
-
-  it("keeps Mustafa in the manifest but hidden from sellers and from the gallery (D-115)", () => {
-    const mustafa = getThemeEntry("mustafa");
-    assert.equal(mustafa?.hiddenFromSellers, true);
-    assert.equal(mustafa?.isDefault, false);
-    assert.ok(isThemeSlug("mustafa"));
-    assert.ok(!isSellerThemeSlug("mustafa"));
-    assert.ok(!listGalleryThemes().some((entry) => entry.slug === "mustafa"));
-  });
-
   it("lists only Stiletto for sellers", () => {
     assert.deepEqual(listSellerThemes().map((entry) => entry.slug), ["stiletto"]);
     assert.ok(!isSellerThemeSlug("not-a-theme"));
     assert.ok(!isSellerThemeSlug(undefined));
   });
 
-  it("shows Stiletto as available and mola, gani and farooq as coming soon only, in the gallery", () => {
+  it("shows Stiletto as available and farooq as coming soon only, in the gallery", () => {
     const gallery = listGalleryThemes();
     assert.equal(gallery.find((entry) => entry.slug === "stiletto")?.status, "available");
-    for (const slug of ["mola", "gani", "farooq"]) assert.equal(gallery.find((entry) => entry.slug === slug)?.status, "coming_soon", slug);
+    assert.equal(gallery.find((entry) => entry.slug === "farooq")?.status, "coming_soon");
     assert.deepEqual(gallery.filter((entry) => entry.status === "available").map((entry) => entry.slug), ["stiletto"]);
   });
 
@@ -83,15 +64,18 @@ describe("theme manifest", () => {
     assert.equal(getThemeEntry("stiletto")?.previewImage, "/theme-previews/stiletto.svg");
   });
 
-  it("renders Stiletto for a store whose theme is mola, gani, mustafa, archived, unknown or unset, and says so (D-115)", () => {
-    for (const slug of ["mola", "gani", "mustafa"]) {
+  it("S11-B1: renders Stiletto for a store whose theme was removed, is coming soon, archived, unknown or unset, and says so", () => {
+    for (const slug of ["no-such-theme", "an-old-removed-theme"]) {
       const result = resolveRenderTheme(slug);
       assert.equal(result.slug, "stiletto", slug);
       assert.equal(result.source, "default", slug);
       assert.equal(result.unavailableTheme, slug, slug);
-      assert.match(result.fallbackReason ?? "", /not available yet/, slug);
+      assert.match(result.fallbackReason ?? "", /unknown theme/, slug);
     }
-    for (const slug of ["perfecto", "no-such-theme"]) {
+    const coming = resolveRenderTheme("farooq");
+    assert.equal(coming.slug, "stiletto");
+    assert.match(coming.fallbackReason ?? "", /not available yet/);
+    for (const slug of ["perfecto", "minimal"]) {
       const result = resolveRenderTheme(slug);
       assert.equal(result.slug, "stiletto", slug);
       assert.equal(result.unavailableTheme, slug, slug);
@@ -129,8 +113,6 @@ describe("theme manifest", () => {
     const labels = Object.fromEntries(THEME_OPTIONS.map((option) => [option.value, option.label]));
     assert.equal(labels.perfecto, "Perfecto (archived)");
     assert.equal(labels.farooq, "Farooq (coming soon)");
-    assert.equal(labels.mola, "Mola (coming soon)");
-    assert.equal(labels.gani, "Gani (coming soon)");
     assert.equal(labels.stiletto, "Stiletto");
   });
 
@@ -139,10 +121,8 @@ describe("theme manifest", () => {
     assert.equal(isThemeSlug(42), false);
   });
 
-  it("flags card checkout support: Stiletto yes, Mustafa no, anything without the flag or unknown no (SB-11)", () => {
+  it("flags card checkout support: Stiletto yes, anything without the flag or unknown no (SB-11)", () => {
     assert.equal(themeSupportsCardCheckout("stiletto"), true);
-    assert.equal(themeSupportsCardCheckout("mustafa"), false);
-    assert.equal(themeSupportsCardCheckout("mola"), false);
     assert.equal(themeSupportsCardCheckout("not-a-theme"), false);
     assert.equal(themeSupportsCardCheckout(undefined), false);
     for (const entry of THEME_MANIFEST) {
@@ -153,24 +133,10 @@ describe("theme manifest", () => {
   });
 });
 
-describe("the premium theme gate (S7-B7, D-118)", () => {
-  const FAKE = [
-    { slug: "stiletto", tier: "free" },
-    { slug: "lux", tier: "paid" },
-  ] as const;
-  it("a theme on the paid tier is premium, a free one is not, and an unknown slug is not", () => {
-    assert.equal(isPremiumTheme("lux", FAKE), true);
-    assert.equal(isPremiumTheme("stiletto", FAKE), false);
-    assert.equal(isPremiumTheme("nope", FAKE), false);
-    assert.equal(isPremiumTheme(undefined, FAKE), false);
-  });
-  it("a premium theme is locked on a plan without premium themes and open on one with them; a free theme is never locked", () => {
-    assert.deepEqual(themePlanGate("lux", false, FAKE), { premium: true, locked: true });
-    assert.deepEqual(themePlanGate("lux", true, FAKE), { premium: true, locked: false });
-    assert.deepEqual(themePlanGate("stiletto", false, FAKE), { premium: false, locked: false });
-  });
-  it("Stiletto, the theme sellers can choose today, is free: nothing is locked on the Free plan", () => {
-    assert.equal(isPremiumTheme("stiletto"), false);
-    for (const entry of listSellerThemes()) assert.equal(themePlanGate(entry.slug, false).locked, false, entry.slug);
+describe("all themes on all plans (S11-B1, owner decision 2026-11-28)", () => {
+  it("the manifest no longer exports a premium theme gate", () => {
+    const exported = manifest as Record<string, unknown>;
+    assert.equal(exported.isPremiumTheme, undefined);
+    assert.equal(exported.themePlanGate, undefined);
   });
 });

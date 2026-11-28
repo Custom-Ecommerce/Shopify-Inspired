@@ -98,8 +98,8 @@ test("a refused delete (409 MEDIA_IN_USE) carries the usage list from the proxy'
 });
 
 test("the Theme tab notice names the theme that is not available and the one the store is shown with", () => {
-  assert.equal(unavailableThemeNotice("mustafa", "Stiletto"), "The Mustafa theme is not available yet, so your store is shown with Stiletto. Choose Stiletto and save to keep it.");
-  assert.match(unavailableThemeNotice("mola", "Stiletto")!, /^The Mola theme is not available yet/);
+  assert.equal(unavailableThemeNotice("farooq", "Stiletto"), "The Farooq theme is not available yet, so your store is shown with Stiletto. Choose Stiletto and save to keep it.");
+  assert.match(unavailableThemeNotice("retired", "Stiletto")!, /^The Retired theme is not available yet/);
   assert.equal(unavailableThemeNotice(null, "Stiletto"), null);
   assert.equal(unavailableThemeNotice(undefined, "Stiletto"), null);
   assert.equal(unavailableThemeNotice("", "Stiletto"), null);

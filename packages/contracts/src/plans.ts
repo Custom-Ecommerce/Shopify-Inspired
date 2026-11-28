@@ -57,7 +57,7 @@ export const planLimitsSchema = z
     staffSeats: limitOf('staff seat', 0),
     apiKeys: limitOf('API key', 0),
     customDomain: z.boolean({ error: 'Choose yes or no for the custom domain.' }),
-    premiumThemes: z.boolean({ error: 'Choose yes or no for the premium themes.' }),
+    // S11-B1 (owner decision 2026-11-28): no premiumThemes limit any more; every theme is on every plan.
   })
   .strict();
 export type PlanLimits = z.output<typeof planLimitsSchema>;

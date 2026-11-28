@@ -61,8 +61,8 @@ function toLimits(value: unknown) {
     products: limitOf(limits.products),
     staffSeats: limitOf(limits.staffSeats),
     apiKeys: limitOf(limits.apiKeys),
+    // S11-B1: an old plan document may still carry premiumThemes; it is ignored (every theme is on every plan).
     customDomain: limits.customDomain === true,
-    premiumThemes: limits.premiumThemes === true,
   };
 }
 

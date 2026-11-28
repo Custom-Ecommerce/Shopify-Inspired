@@ -138,7 +138,7 @@ beforeEach(() => {
   // An open connection: the outbox and the plan checks run. Every model the routes touch is stubbed below.
   Object.defineProperty(mongoose.connection, 'readyState', { value: 1, configurable: true });
   setSessionUserLoader(async (id: string) => ({ role: id === ADMIN ? 'admin' : 'seller', accountStatus: 'active', tokenVersion: 0, emailVerifiedAt: T0 }) as never);
-  setPlanLoader(async () => ({ key: 'growth', name: 'Growth', status: 'active', limits: { stores: 3, products: null, staffSeats: seatLimit, apiKeys: 1, customDomain: true, premiumThemes: true } }) as never);
+  setPlanLoader(async () => ({ key: 'growth', name: 'Growth', status: 'active', limits: { stores: 3, products: null, staffSeats: seatLimit, apiKeys: 1, customDomain: true } }) as never);
   // The member row is read from the live array on every request (never cached): the seam of data-plane.ts.
   setMembershipLoader(async (storeId, userId) => members.find((m) => String(m.store) === storeId && String(m.user) === userId && m.status === 'active') ?? null);
   setMembershipListLoader(async (userId) => members.filter((m) => String(m.user) === userId && m.status === 'active').map((m) => ({ store: m.store, role: m.role })));

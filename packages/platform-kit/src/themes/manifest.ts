@@ -53,17 +53,11 @@ export interface ThemeManifestEntry {
   readonly supportsCardCheckout?: boolean;
 }
 
+/**
+ * Sprint 11 (D-127): three old themes were removed completely; a store that still holds one of their slugs is an unknown theme and
+ * renders the fallback (Stiletto) until scripts/migrate-old-themes.mjs moves it. Every theme is on every plan (no premium gate).
+ */
 export const THEME_MANIFEST = [
-  {
-    slug: "mustafa",
-    label: "Mustafa",
-    tier: "free",
-    status: "available",
-    isDefault: false,
-    installed: true,
-    hiddenFromSellers: true,
-    note: "Sprint 7 (D-115): kept in the repository, hidden from sellers. A store that still has it renders Stiletto.",
-  },
   {
     slug: "stiletto",
     label: "Stiletto",
@@ -73,22 +67,6 @@ export const THEME_MANIFEST = [
     installed: true,
     supportsCardCheckout: true,
     previewImage: "/theme-previews/stiletto.svg",
-  },
-  {
-    slug: "mola",
-    label: "Mola",
-    tier: "paid",
-    status: "coming_soon",
-    isDefault: false,
-    note: "Sprint 7 (D-115): not finished. The slug stays reserved.",
-  },
-  {
-    slug: "gani",
-    label: "Gani",
-    tier: "paid",
-    status: "coming_soon",
-    isDefault: false,
-    note: "Sprint 7 (D-115): not finished. The slug stays reserved.",
   },
   {
     slug: "farooq",
@@ -130,8 +108,7 @@ export const DEFAULT_THEME_SLUG: ThemeSlug = "stiletto";
 
 /**
  * The theme a NEW store is created with (D-059): written to `storefront.activeTheme` when the store is provisioned. All
- * EP-01 theme work (variant selector, gallery video, favourites, preview banner) is in Stiletto, and Mustafa shows a
- * multi-variant product as sold out. Must be an `available` entry with an installed package.
+ * EP-01 theme work (variant selector, gallery video, favourites, preview banner) is in Stiletto. Must be an `available` entry with an installed package.
  */
 export const NEW_STORE_THEME_SLUG: ThemeSlug = "stiletto";
 
@@ -159,7 +136,7 @@ export function isInstalledThemeSlug(value: unknown): boolean {
 }
 
 /**
- * SB-11 (V-06): whether a theme's checkout can take a card payment. Stiletto yes; Mustafa has no payment choice, so no.
+ * SB-11 (V-06): whether a theme's checkout can take a card payment. Stiletto yes.
  * Default false for a theme without the flag, and for an unknown slug.
  */
 export function themeSupportsCardCheckout(slug: unknown): boolean {
@@ -178,26 +155,6 @@ export function listSellerThemes(): readonly ThemeManifestEntry[] {
 
 export function isSellerThemeSlug(value: unknown): boolean {
   return typeof value === "string" && listSellerThemes().some((entry) => entry.slug === value);
-}
-
-/**
- * Sprint 7 (S7-B7, D-118): a PREMIUM theme is one on the paid tier. Choosing it needs a plan with limits.premiumThemes (Growth). Stiletto is free. Today no
- * installed theme is premium (mola and gani are paid but coming soon), so the rule is built and tested against a fake entry. `entries` defaults to the manifest.
- */
-export function isPremiumTheme(slug: unknown, entries: readonly Pick<ThemeManifestEntry, "slug" | "tier">[] = THEME_MANIFEST): boolean {
-  return typeof slug === "string" && entries.some((entry) => entry.slug === slug && entry.tier === "paid");
-}
-
-/**
- * The plan gate for a theme: allowed unless the theme is premium and the plan has no premium themes. `locked` is what the theme list reports.
- */
-export function themePlanGate(
-  slug: unknown,
-  premiumThemesAllowed: boolean,
-  entries: readonly Pick<ThemeManifestEntry, "slug" | "tier">[] = THEME_MANIFEST,
-): { premium: boolean; locked: boolean } {
-  const premium = isPremiumTheme(slug, entries);
-  return { premium, locked: premium && !premiumThemesAllowed };
 }
 
 /**
@@ -221,8 +178,8 @@ export interface RenderTheme {
 }
 
 /**
- * Sprint 7 (D-115, D-118): the one place that decides what a store renders with. A store whose activeTheme is mola, gani or mustafa (or
- * anything unknown) renders DEFAULT_THEME_SLUG (Stiletto). `isLoadable` is the caller's loader map (the storefront knows which packages
+ * Sprint 7 (D-115, D-118): the one place that decides what a store renders with. A store whose activeTheme is a removed or unknown slug
+ * renders DEFAULT_THEME_SLUG (Stiletto). `isLoadable` is the caller's loader map (the storefront knows which packages
  * are bundled); it defaults to the manifest's `installed` flag.
  */
 export function resolveRenderTheme(

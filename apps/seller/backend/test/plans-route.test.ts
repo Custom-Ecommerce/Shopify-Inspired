@@ -28,7 +28,7 @@ const free = {
   name: 'Free',
   priceRs: 0,
   interval: 'month',
-  limits: { stores: 1, products: 10, staffSeats: 0, apiKeys: 0, customDomain: false, premiumThemes: false },
+  limits: { stores: 1, products: 10, staffSeats: 0, apiKeys: 0, customDomain: false },
   features: ['Up to 10 products'],
   isActive: true,
   sortOrder: 1,
@@ -37,7 +37,7 @@ const free = {
   archivedAt: null,
   tier: 'basic',
 };
-const growth = { ...free, _id: 'a2', key: 'growth', name: 'Growth', priceRs: 2500, limits: { stores: 3, products: null, staffSeats: 3, apiKeys: 3, customDomain: true, premiumThemes: true }, sortOrder: 2 };
+const growth = { ...free, _id: 'a2', key: 'growth', name: 'Growth', priceRs: 2500, limits: { stores: 3, products: null, staffSeats: 3, apiKeys: 3, customDomain: true }, sortOrder: 2 };
 
 before(async () => {
   process.env.SELLER_AUTH_SECRET = AUTH_SECRET;
@@ -132,5 +132,7 @@ test('toPublicPlan: a complete plan maps, a fractional price or missing limits d
   assert.equal(toPublicPlan({ ...free, limits: undefined }), null);
   assert.equal(toPublicPlan({ ...free, key: '' }), null);
   const junk = toPublicPlan({ ...free, limits: { stores: -1, products: 2.5, staffSeats: 'x', apiKeys: 4, customDomain: 'yes', premiumThemes: 1 } })!;
-  assert.deepEqual(junk.limits, { stores: null, products: null, staffSeats: null, apiKeys: 4, customDomain: false, premiumThemes: false });
+  assert.deepEqual(junk.limits, { stores: null, products: null, staffSeats: null, apiKeys: 4, customDomain: false });
+  // S11-B1: an old plan document's premiumThemes is ignored, never passed on.
+  assert.equal('premiumThemes' in junk.limits, false);
 });

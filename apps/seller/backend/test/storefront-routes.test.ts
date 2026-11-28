@@ -125,7 +125,7 @@ function activeStore(overrides: Record<string, any> = {}) {
       whatsappNumber: '+923001234567',
       deliveryRate: 250,
       freeDeliveryThreshold: 5000,
-      activeTheme: 'mustafa',
+      activeTheme: 'stiletto',
       logo: LOGO_ID,
     },
     paymentSettings: { codEnabled: true, cardEnabled: false },
@@ -144,7 +144,7 @@ test('by-key resolves an active store by slug and matches the contract', async (
   assert.equal(body.data.id, STORE_ID);
   assert.equal(body.data.branding.logoUrl, 'https://res.cloudinary.com/demo/logo.png');
   assert.equal(body.data.commerce.deliveryRate, 250);
-  assert.equal(body.data.theme.activeTheme, 'mustafa');
+  assert.equal(body.data.theme.activeTheme, 'stiletto');
   assert.deepEqual(calls.storeFindOne, [{ slug: 'acme' }]);
 });
 

@@ -205,7 +205,7 @@ beforeEach(() => {
   ];
   (Category as any).find = (filter: Row) => query('category', () => categories.filter((row) => matches(row, filter)));
   (Media as any).find = (filter: Row) => query('media', () => media.filter((row) => matches(row, filter)));
-  setPlanLoader(async () => ({ key: 'growth', name: 'Growth', status: 'active', limits: { stores: 3, products: null, staffSeats: 3, apiKeys: keyLimit, customDomain: true, premiumThemes: true } }) as never);
+  setPlanLoader(async () => ({ key: 'growth', name: 'Growth', status: 'active', limits: { stores: 3, products: null, staffSeats: 3, apiKeys: keyLimit, customDomain: true } }) as never);
   restore = () => {
     (mongoose as any).connect = connect;
     for (const { model, ...methods } of saved) Object.assign(model, methods);

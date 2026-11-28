@@ -11,7 +11,6 @@ export interface PlanUsageLimits {
   staffSeats: number | null;
   apiKeys: number | null;
   customDomain: boolean;
-  premiumThemes: boolean;
 }
 
 export interface PlanUsageData {
@@ -44,7 +43,7 @@ export function readPlanUsage(body: unknown): PlanUsageData | null {
     plan: { key: r.plan.key, name: r.plan.name },
     status: r.status,
     subscribedPlanKey: typeof r.subscribedPlanKey === "string" ? r.subscribedPlanKey : null,
-    limits: { stores: l.stores, products: l.products, staffSeats: l.staffSeats, apiKeys: l.apiKeys, customDomain: l.customDomain === true, premiumThemes: l.premiumThemes === true },
+    limits: { stores: l.stores, products: l.products, staffSeats: l.staffSeats, apiKeys: l.apiKeys, customDomain: l.customDomain === true },
     used: { stores: u.stores, products: u.products, staffSeats: u.staffSeats, apiKeys: u.apiKeys },
     periodEnd: typeof r.periodEnd === "string" ? r.periodEnd : null,
     graceUntil: typeof r.graceUntil === "string" ? r.graceUntil : null,

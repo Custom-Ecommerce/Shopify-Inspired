@@ -19,10 +19,10 @@ interface ThemeOption {
   previewImage: string | null;
   isDefaultForNewStores: boolean;
   supportsCardCheckout?: boolean;
-  /** S7-B7 (D-118): a premium theme (paid tier) and whether this seller plan locks it. No theme is premium today; Stiletto is free. */
-  premium?: boolean;
-  locked?: boolean;
 }
+
+/** S11-B1 (owner decision 2026-11-28): every theme is on every plan, so no theme is ever locked; the line under each theme says so. */
+export const THEME_PLAN_LINE = "Included on every plan";
 
 /** Sprint 7 (CO-81): a theme's static preview image. A file that does not load is left out, so a broken picture never shows. */
 function ThemePreviewImage({ src }: { src: string }) {
@@ -116,14 +116,13 @@ export function ThemeTab({ settings, save, onDirty }: TabProps) {
               const selected = active === theme.slug;
               return (
                 <label key={theme.slug} className={cn("flex min-h-11 cursor-pointer flex-col gap-2 rounded-xl border p-3", selected ? "border-primary bg-primary/5" : "hover:bg-muted/40")}>
-                  <input type="radio" name="theme" className="sr-only" checked={selected} disabled={theme.locked === true} onChange={() => setActive(theme.slug)} />
+                  <input type="radio" name="theme" className="sr-only" checked={selected} onChange={() => setActive(theme.slug)} />
                   {theme.previewImage ? <ThemePreviewImage src={theme.previewImage} /> : null}
                   <span className="flex items-center justify-between gap-2">
                     <span className="font-medium">{theme.name}</span>
                     {selected ? <Check className="size-4 text-primary" aria-label="Selected" /> : null}
                   </span>
-                  <span className="text-xs capitalize text-muted-foreground">{theme.tier}{theme.isDefaultForNewStores ? " · default for new stores" : ""}</span>
-                {theme.locked ? <span className="text-xs text-muted-foreground">Needs the Growth plan.</span> : null}
+                  <span className="text-xs text-muted-foreground">{THEME_PLAN_LINE}{theme.isDefaultForNewStores ? ", default for new stores" : ""}</span>
                 </label>
               );
             })}

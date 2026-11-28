@@ -1304,7 +1304,7 @@ const planOf = (products: number | null, stores: number | null = 3, key = 'free'
   name: key === 'free' ? 'Free' : 'Growth',
   status: 'none',
   subscribedPlanKey: null,
-  limits: { stores, products, staffSeats: 0, apiKeys: 0, customDomain: false, premiumThemes: false },
+  limits: { stores, products, staffSeats: 0, apiKeys: 0, customDomain: false },
   periodEnd: null,
   graceUntil: null,
   daysLeft: null,
