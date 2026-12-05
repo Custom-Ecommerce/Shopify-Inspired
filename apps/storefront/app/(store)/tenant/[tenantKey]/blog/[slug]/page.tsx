@@ -6,6 +6,7 @@ import { loadArticlePage } from "@markaz/storefront-data/server";
 import { resolveStore } from "@/lib/tenancy/resolve-store";
 import { resolveTransport } from "@/lib/sources";
 import { getTenantTheme } from "@/lib/themes";
+import { NoIndex } from "@/components/no-index";
 
 type Params = { params: Promise<{ tenantKey: string; slug: string }> };
 
@@ -52,7 +53,12 @@ export default async function TenantArticlePage({ params }: Params) {
   const outcome = await loadArticle(tenantKey, slug);
   if (!outcome || outcome.status === "not-found") notFound();
   if (outcome.status === "unavailable") {
-    return <Unavailable message="We could not load this article just now. Please try again in a moment." retryHref={storePaths.article(slug)} />;
+    return (
+      <>
+        <NoIndex />
+        <Unavailable message="We could not load this article just now. Please try again in a moment." retryHref={storePaths.article(slug)} />
+      </>
+    );
   }
   return <BlogPost article={outcome.article} />;
 }

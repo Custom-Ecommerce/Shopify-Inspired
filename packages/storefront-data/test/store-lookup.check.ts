@@ -100,6 +100,21 @@ check("all four checkouts switch the button off, hide the total and offer a retr
   assert.match(stiletto, /onClick=\{retryDelivery\}/);
 });
 
+check("S11-VERIFY: every store page that can only say 'temporarily unavailable' asks search engines not to index it", () => {
+  assert.match(text("apps", "storefront", "components", "no-index.tsx"), /<meta name="robots" content="noindex, nofollow" \/>/);
+  const tenant = ["apps", "storefront", "app", "(store)", "tenant", "[tenantKey]"];
+  const pages = ["page.tsx", "collections/[handle]/page.tsx", "products/[slug]/page.tsx", "pages/[slug]/page.tsx", "blog/page.tsx", "blog/[slug]/page.tsx", "search/page.tsx"];
+  for (const page of pages) {
+    const source = text(...tenant, ...page.split("/"));
+    const renders = source.split("<Unavailable").length - 1;
+    assert.ok(renders > 0, page + " renders the unavailable page");
+    // Each <Unavailable is directly after a <NoIndex />.
+    assert.equal(source.split(/<NoIndex \/>\s*<Unavailable/).length - 1, renders, page + ": every unavailable render carries <NoIndex />");
+    assert.match(source, /import \{ NoIndex \} from "@\/components\/no-index";/);
+  }
+  assert.match(text("apps", "storefront", "components", "themed-state.tsx"), /<NoIndex \/>\s*<Unavailable \{\.\.\.props\} \/>/, "the error boundary's unavailable page too");
+});
+
 (async () => {
   for (const [name, run] of checks) {
     await run();

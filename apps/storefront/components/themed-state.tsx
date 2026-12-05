@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import type { ComponentType } from "react";
 import type { NotFoundPageProps, UnavailablePageProps } from "@markaz/storefront-data";
 import { DEFAULT_THEME_SLUG } from "@markaz/platform-kit/themes";
+import { NoIndex } from "./no-index";
 
 type States = { Unavailable: ComponentType<UnavailablePageProps>; NotFound: ComponentType<NotFoundPageProps> };
 
@@ -34,7 +35,12 @@ function statesFor(slug: string): States {
 
 export function ThemedUnavailable({ slug, ...props }: UnavailablePageProps & { slug: string }) {
   const { Unavailable } = statesFor(slug);
-  return <Unavailable {...props} />;
+  return (
+    <>
+      <NoIndex />
+      <Unavailable {...props} />
+    </>
+  );
 }
 
 export function ThemedNotFound({ slug }: { slug: string }) {

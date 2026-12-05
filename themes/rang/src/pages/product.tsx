@@ -323,7 +323,7 @@ function ProductView({ product, reviews }: { product: ProductDetailVM; reviews?:
           </div>
           {/* WhatsApp has its own button above, so the facts leave it out. */}
           <TrustCues cues={cues.filter((cue) => cue.id !== "whatsapp")} layout="list" />
-          <Accordion idBase="details" items={details} defaultOpen={["details"]} className="shrink-0" />
+          <Accordion idBase="details" headingLevel={2} items={details} defaultOpen={["details"]} className="shrink-0" />
         </div>
       </div>
       {showReviews ? <Reviews slug={product.slug} initial={reviews} /> : null}

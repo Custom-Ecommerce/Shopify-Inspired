@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { loadHomePage } from "@markaz/storefront-data/server";
 import { resolveTransport } from "@/lib/sources";
 import { getTenantTheme } from "@/lib/themes";
+import { NoIndex } from "@/components/no-index";
 
 /** The home page is the store's canonical address; the layout's metadataBase makes it absolute. */
 export const metadata: Metadata = { alternates: { canonical: "/" } };
@@ -20,7 +21,12 @@ export default async function TenantPage({
   const { Home, Unavailable } = theme.pages;
   const outcome = await loadHomePage(transport);
   if (outcome.status === "unavailable") {
-    return <Unavailable message="We could not load this store just now. Please try again in a moment." retryHref="/" />;
+    return (
+      <>
+        <NoIndex />
+        <Unavailable message="We could not load this store just now. Please try again in a moment." retryHref="/" />
+      </>
+    );
   }
   return <Home {...outcome.data} />;
 }

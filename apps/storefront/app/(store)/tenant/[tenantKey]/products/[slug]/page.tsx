@@ -5,6 +5,7 @@ import { storePaths } from "@markaz/storefront-data";
 import { loadProductPage } from "@markaz/storefront-data/server";
 import { resolveTransport } from "@/lib/sources";
 import { getTenantTheme } from "@/lib/themes";
+import { NoIndex } from "@/components/no-index";
 
 type Params = { params: Promise<{ tenantKey: string; slug: string }> };
 
@@ -45,10 +46,13 @@ export default async function TenantProductPage({
   if (outcome.status === "not-found") notFound();
   if (outcome.status === "unavailable") {
     return (
-      <Unavailable
-        message="We could not load this product just now. Please try again in a moment."
-        retryHref={storePaths.product(slug)}
-      />
+      <>
+        <NoIndex />
+        <Unavailable
+          message="We could not load this product just now. Please try again in a moment."
+          retryHref={storePaths.product(slug)}
+        />
+      </>
     );
   }
   return <Product slug={slug} product={outcome.product} reviews={outcome.reviews ?? null} />;

@@ -25,6 +25,7 @@ import {
 } from "../components";
 import { productMatchesCategory } from "../shared/lib/productCategoryMatch";
 import { paths } from "../adapters/paths";
+import { EmptyShelves } from "../components/misc/EmptyShelves";
 
 // ============================================================================
 // HomePage — Stiletto theme's home page composition.
@@ -80,6 +81,11 @@ export function HomePage({
   picks = [],
 }: HomePageProps) {
   const { hero, marquee, philosophy, videoStory } = homeConfig;
+  // Only tabs with something in them; a category with no product of its own gets no tab.
+  const featuredTabs = [
+    ...(picks.length > 0 ? [{ label: "Featured", products: picks }] : []),
+    ...categories.map((cat) => ({ label: cat.title, products: products.filter((p) => productMatchesCategory(p, cat)) })),
+  ].filter((tab) => tab.products.length > 0);
   const show = { featured: true, categories: true, reviews: true, ...sections };
 
   return (
@@ -101,25 +107,22 @@ export function HomePage({
 
         <div className="w-full h-4 md:h-5 bg-[var(--separator-bg)] border-t border-[var(--separator-border)]" />
 
-        {show.categories && <CategoryCarousel title="Shop by Category" items={categories} />}
+        {/* S11-VERIFY: a section with nothing to show is left out (D-130), and a store with no products says so plainly. */}
+        {products.length === 0 ? <EmptyShelves /> : null}
 
-        <ProductShowcase banner={productShowcase.banner} products={products} />
+        {show.categories && categories.length > 0 && <CategoryCarousel title="Shop by Category" items={categories} />}
+
+        {productShowcase.banner || products.length > 0 ? <ProductShowcase banner={productShowcase.banner} products={products} /> : null}
 
         <div className="w-full h-4 md:h-5 bg-[var(--separator-bg)] border-t border-[var(--separator-border)]" />
 
-        {show.featured && (
+        {show.featured && featuredTabs.length > 0 && (
           <>
           <FeaturedEdit
             title="Featured Products"
             buttonText="View All"
             buttonLink={paths.catalog}
-            tabs={[
-              ...(picks.length > 0 ? [{ label: "Featured", products: picks }] : []),
-              ...categories.map((cat) => ({
-                label: cat.title,
-                products: products.filter((p) => productMatchesCategory(p, cat)),
-              })),
-            ]}
+            tabs={featuredTabs}
           />
 
           <div className="w-full h-4 md:h-5 bg-[var(--separator-bg)] border-t border-[var(--separator-border)]" />

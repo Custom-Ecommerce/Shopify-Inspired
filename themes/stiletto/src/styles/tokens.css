@@ -151,7 +151,7 @@
 
   /* ---- Status --------------------------------------------------------------------- */
   --status-positive-bg: oklch(0.979 0.021 166.1);
-  --status-positive-text: oklch(0.596 0.1274 163.23);
+  --status-positive-text: oklch(0.5 0.105 163.23); /* S11-VERIFY: was 0.596 (3.6:1 on its badge); now AA, 5.4:1 */
   --status-warning-bg: oklch(0.987 0.021 95.3);
   --status-warning-text: oklch(0.5553 0.1455 49);
   --status-neutral-bg: oklch(0.985 0.002 247.8);

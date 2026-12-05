@@ -4,6 +4,7 @@ import { loadSearchPage } from "@markaz/storefront-data/server";
 import { resolveTransport } from "@/lib/sources";
 import { queryParam } from "@/lib/query-param";
 import { getTenantTheme } from "@/lib/themes";
+import { NoIndex } from "@/components/no-index";
 
 /** Product search for a live store. The query comes from the q parameter that the header search form submits. */
 export default async function TenantSearchPage({
@@ -22,10 +23,13 @@ export default async function TenantSearchPage({
   const outcome = await loadSearchPage(transport, query);
   if (outcome.status === "unavailable") {
     return (
-      <Unavailable
-        message="Search is not available right now. Please try again in a moment."
-        retryHref={query ? storePaths.searchFor(query) : storePaths.search}
-      />
+      <>
+        <NoIndex />
+        <Unavailable
+          message="Search is not available right now. Please try again in a moment."
+          retryHref={query ? storePaths.searchFor(query) : storePaths.search}
+        />
+      </>
     );
   }
   return <Search query={query} results={outcome.results} />;

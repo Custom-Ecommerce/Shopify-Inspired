@@ -279,7 +279,7 @@ function ProductView({ product, reviews }: { product: ProductDetailVM; reviews?:
             <FavouriteButton product={product} label />
           </div>
           <TrustCues cues={cues} layout="grid" />
-          <Accordion idBase="details" items={details} defaultOpen={["details"]} className="shrink-0" />
+          <Accordion idBase="details" headingLevel={2} items={details} defaultOpen={["details"]} className="shrink-0" />
           {product.videos.map((video) => (
             <video key={video.id} src={video.url} poster={video.posterUrl ?? undefined} controls preload="none" className="w-full bg-media" />
           ))}

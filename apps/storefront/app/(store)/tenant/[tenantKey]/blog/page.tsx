@@ -6,6 +6,7 @@ import { loadBlogList } from "@markaz/storefront-data/server";
 import { resolveStore } from "@/lib/tenancy/resolve-store";
 import { resolveTransport } from "@/lib/sources";
 import { getTenantTheme } from "@/lib/themes";
+import { NoIndex } from "@/components/no-index";
 
 type Props = { params: Promise<{ tenantKey: string }>; searchParams: Promise<{ page?: string | string[] }> };
 
@@ -45,7 +46,12 @@ export default async function TenantBlogPage({ params, searchParams }: Props) {
   const outcome = await loadList(tenantKey, page);
   if (!outcome) notFound();
   if (outcome.status === "unavailable") {
-    return <Unavailable message="We could not load the journal just now. Please try again in a moment." retryHref={storePaths.blog} />;
+    return (
+      <>
+        <NoIndex />
+        <Unavailable message="We could not load the journal just now. Please try again in a moment." retryHref={storePaths.blog} />
+      </>
+    );
   }
   return <Blog articles={outcome.articles} page={outcome.page} totalPages={outcome.totalPages} />;
 }

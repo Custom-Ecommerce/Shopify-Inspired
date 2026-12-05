@@ -7,6 +7,7 @@ import { contentToPlainText } from "@markaz/platform-kit/content-markdown";
 import { resolveStore } from "@/lib/tenancy/resolve-store";
 import { resolveTransport } from "@/lib/sources";
 import { getTenantTheme } from "@/lib/themes";
+import { NoIndex } from "@/components/no-index";
 
 type Params = { params: Promise<{ tenantKey: string; slug: string }> };
 
@@ -51,7 +52,12 @@ export default async function TenantContentPage({ params }: Params) {
   const made = outcome.status === "none" || slug === "contact" ? await settingsPage(tenantKey, slug) : null;
   if (made) return <Content title={made.title} body={made.body} imageUrl={made.imageUrl} slug={slug} />;
   if (outcome.status === "unavailable") {
-    return <Unavailable message="We could not load this page just now. Please try again in a moment." retryHref={storePaths.page(slug)} />;
+    return (
+      <>
+        <NoIndex />
+        <Unavailable message="We could not load this page just now. Please try again in a moment." retryHref={storePaths.page(slug)} />
+      </>
+    );
   }
   notFound();
 }
