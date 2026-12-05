@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { normalizePhoneE164 } from './checkout';
+import { storePosSettingsSchema, storePosUpdateSchema } from './pos';
 import { storeTaxReadSchema, storeTaxUpdateSchema } from './tax';
 import { storeThemeConfigUpdateSchema } from './theme-config';
 
@@ -437,6 +438,8 @@ export const storeSettingsUpdateSchema = z
     tax: storeTaxUpdateSchema,
     // S11-B9a (D-130): tagline, favicon, About, opening hours and footer note. Owner and manager. Strict.
     content: storeContentUpdateSchema,
+    // Sprint 10 (EP-34.US02.T03, D-124): the cashier settings (discount limit, receipt texts). Owner and manager. Strict (pos.ts).
+    pos: storePosUpdateSchema,
   })
   .partial()
   .strict()
@@ -545,6 +548,8 @@ export const storeSettingsSchema = z.object({
   tax: storeTaxReadSchema.optional(),
   /** S11-B9a. Optional so an older backend still parses. */
   content: storeContentReadSchema.optional(),
+  /** Sprint 10 (D-124): the cashier settings. Optional so an older backend still parses. */
+  pos: storePosSettingsSchema.optional(),
   updatedAt: z.string().nullable(),
 });
 export type StoreSettings = z.output<typeof storeSettingsSchema>;

@@ -215,6 +215,7 @@ test('an audit entry of a member action carries the member user id AND role; the
     assert.equal(auditActorOf(ctx), 'seller:' + id + ':' + name);
   }
   assert.equal(auditActorOf({ userId: 'u1', storeRole: null }), 'seller:u1', 'an admin session names no role');
+  assert.equal(auditActorOf({ userId: 'u2', storeRole: 'cashier' }), 'seller:u2:cashier', 'Sprint 10: a cashier is named like the other members');
   assert.equal(auditActorOf({ userId: 'u1', storeRole: 'owner' }), 'seller:u1');
 });
 

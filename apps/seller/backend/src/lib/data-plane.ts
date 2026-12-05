@@ -2,7 +2,7 @@
 import mongoose from 'mongoose';
 import type { NextRequest } from 'next/server';
 import { HttpError } from '@/lib/http';
-import type { AuthContext } from '@/lib/auth';
+import { mobileSessionOf, type AuthContext } from '@/lib/auth';
 import type { SellerCapability, SellerRole } from '@markaz/auth';
 import { TEAM_ERROR_CODES } from '@/lib/contracts';
 import { isStaffRole, sellerCan, Store, StoreMember } from '@/lib/services';
@@ -10,6 +10,9 @@ import { storeEqualsOf, type FieldKind } from '@/lib/where';
 
 /** The code of a request that must name its store and did not (CO-72). */
 export const STORE_ID_REQUIRED = 'STORE_ID_REQUIRED';
+
+/** Sprint 10 (D-124): the POS is web only. A cashier signed in on a Sprint 9 phone app is refused with this code, before any capability check. */
+export const CASHIER_WEB_ONLY = 'CASHIER_WEB_ONLY';
 
 /** Order fields a dashboard filter may use. */
 export const ORDER_FIELDS: Record<string, FieldKind> = {
@@ -163,6 +166,10 @@ export async function resolveStoreAccess(
   // A row whose role is not a staff role (a corrupt row, or an "owner" row, which never exists) is no member at all: fail closed.
   const role = isStaffRole(member.role) ? (member.role as SellerRole) : null;
   if (role === null) throw notYours();
+  // Sprint 10 (D-124): the phone apps of Sprint 9 have no cashier screens; the counter is the web POS. One clear refusal, for every route.
+  if (role === 'cashier' && mobileSessionOf(ctx) !== undefined) {
+    throw new HttpError(403, 'The cashier role works in the web POS only. Open the seller portal in a browser.', CASHIER_WEB_ONLY);
+  }
   if (options.capability === undefined) {
     throw new HttpError(403, 'This area is only available to the store owner for now.', TEAM_ERROR_CODES.NOT_OWNER_YET);
   }

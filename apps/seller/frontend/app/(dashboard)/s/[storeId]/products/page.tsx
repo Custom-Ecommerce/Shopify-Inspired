@@ -5,6 +5,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { resolveStorePage } from "@/lib/resolve-store-page";
+import { roleCan } from "@/lib/role-access";
 import { storeHref } from "@/lib/store-routes";
 
 import { ProductsTable } from "@/components/dashboard/ProductsTable";
@@ -41,6 +42,10 @@ export default async function DashboardProductsPage({
   const resolved = await resolveStorePage(storeId);
   if (!resolved.ok) return resolved.view;
   const { token } = resolved.ctx;
+  // Sprint 10 (D-124): a cashier reads products at the counter; the buttons follow the role (the backend still decides).
+  const role = resolved.ctx.store.role;
+  const canWrite = roleCan(role, "products.write");
+  const canExport = roleCan(role, "products.export");
 
   const search = await searchParams;
   const q = single(search.q);
@@ -60,9 +65,9 @@ export default async function DashboardProductsPage({
   return (
     <div className="p-6 sm:p-8">
       <PageHeader title="Products">
-        <Button variant="clay-soft" render={<Link href={storeHref(storeId, "/products/import")} />}>Import CSV</Button>
-        <Button variant="clay-soft" render={<a href={`/api/dashboard/products/export?storeId=${encodeURIComponent(storeId)}`} />}>Export CSV</Button>
-        <Button variant="clay" render={<Link href={storeHref(storeId, "/products/new")} />}>Add Product</Button>
+        {canWrite ? <Button variant="clay-soft" render={<Link href={storeHref(storeId, "/products/import")} />}>Import CSV</Button> : null}
+        {canExport ? <Button variant="clay-soft" render={<a href={`/api/dashboard/products/export?storeId=${encodeURIComponent(storeId)}`} />}>Export CSV</Button> : null}
+        {canWrite ? <Button variant="clay" render={<Link href={storeHref(storeId, "/products/new")} />}>Add Product</Button> : null}
       </PageHeader>
 
       {list?.hasDemoProduct ? (

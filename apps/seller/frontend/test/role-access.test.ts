@@ -112,3 +112,15 @@ test("SB-F1: only the store owner is asked to verify their email for going live 
   const layout = readFileSync(join(process.cwd(), "app", "(dashboard)", "s", "[storeId]", "layout.tsx"), "utf8");
   assert.match(layout, /showsVerifyEmailBanner\(activeStore\.role, user\.emailVerified\) \? <VerifyEmailBanner/);
 });
+
+test("Sprint 10: a cashier reads products and stock but cannot add, import or export products; the products page hides those buttons by role", () => {
+  assert.equal(roleCan("cashier", "products.read"), true);
+  assert.equal(roleCan("cashier", "inventory.read"), true);
+  assert.equal(roleCan("cashier", "products.write"), false);
+  assert.equal(roleCan("cashier", "products.export"), false);
+  assert.equal(roleCan("cashier", "customers.read"), false);
+  for (const role of ["owner", "manager", "staff"]) assert.equal(roleCan(role, "products.export"), true, role);
+  const page = readFileSync(join(process.cwd(), "app", "(dashboard)", "s", "[storeId]", "products", "page.tsx"), "utf8");
+  assert.match(page, /canExport \? <Button/);
+  assert.match(page, /canWrite \? <Button variant="clay" /);
+});

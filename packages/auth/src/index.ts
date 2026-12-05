@@ -15,6 +15,7 @@ export * from './account-flows';
 export * from './admin-levels';
 // Sprint 8 (S8-B2, D-118): seller staff roles and the seller capability matrix.
 export * from './seller-capabilities';
+export * from './manager-pin';
 // Sprint 9 (EP-31.US01): the access and refresh tokens and devices of the phone apps.
 export * from './mobile-sessions';
 

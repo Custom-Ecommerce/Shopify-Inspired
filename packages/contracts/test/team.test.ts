@@ -20,8 +20,8 @@ import { failingPaths } from './helpers';
 
 const ID = '65a000000000000000000011';
 
-test('the roles are manager, staff and support; an invite lasts 7 days', () => {
-  assert.deepEqual([...TEAM_ROLES], ['manager', 'staff', 'support']);
+test('the roles are manager, staff, support and (Sprint 10) cashier; an invite lasts 7 days', () => {
+  assert.deepEqual([...TEAM_ROLES], ['manager', 'staff', 'support', 'cashier']);
   assert.equal(TEAM_INVITE_TTL_DAYS, 7);
 });
 

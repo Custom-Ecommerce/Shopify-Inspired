@@ -97,11 +97,13 @@ test("after sign in the page returns to the invite, and an open redirect is impo
 });
 
 test("the roles are named and described in plain words, the manager's blurb says what stays with the owner", () => {
-  assert.deepEqual(Object.keys(ROLE_NAMES).sort(), ["manager", "staff", "support"]);
+  assert.deepEqual(Object.keys(ROLE_NAMES).sort(), ["cashier", "manager", "staff", "support"]);
+  assert.equal(ROLE_NAMES.cashier, "Cashier");
+  assert.match(ROLE_BLURBS.cashier, /POS/);
   assert.equal(roleName("manager"), "Manager");
   assert.equal(roleName("owner"), "Team member");
   assert.equal(roleName(undefined), "Team member");
-  for (const role of ["manager", "staff", "support"] as const) assert.ok(ROLE_BLURBS[role].startsWith(ROLE_NAMES[role]), role);
+  for (const role of ["manager", "staff", "support", "cashier"] as const) assert.ok(ROLE_BLURBS[role].startsWith(ROLE_NAMES[role]), role);
   assert.match(ROLE_BLURBS.manager, /payments/);
   assert.match(ROLE_BLURBS.manager, /team/);
 });

@@ -32,6 +32,7 @@ import {
   MEMBER_ROLES,
   actionsFor,
   hasFreeSeat,
+  cashierSeatText,
   inviteProblems,
   memberTitle,
   refusalFrom,
@@ -156,7 +157,10 @@ export default function TeamPage() {
       <PageHeader title="Team" description="People who can work in this store with you. Each has their own sign-in." className="mb-0" />
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-sm font-medium">{data ? seatText(data.seats) : " "}</p>
+        <div>
+          <p className="text-sm font-medium">{data ? seatText(data.seats) : " "}</p>
+          {data?.cashierSeats ? <p className="text-xs text-muted-foreground">{cashierSeatText(data.cashierSeats)}</p> : null}
+        </div>
         <Button
           className="min-h-11 w-full sm:w-auto"
           onClick={() => {

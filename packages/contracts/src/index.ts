@@ -3,6 +3,9 @@ export * from './store';
 export * from './user';
 export * from './money';
 export * from './product';
+// Sprint 10 (EP-34, D-121): sales channels of products and orders, POS payment methods.
+export * from './sales-channel';
+export * from './pos';
 export * from './order';
 // EP-02 OB-2: the order status workflow.
 export * from './order-flow';

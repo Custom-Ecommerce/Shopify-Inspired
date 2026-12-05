@@ -55,7 +55,7 @@ export function extractAccessibleStoreIds(user: Pick<DashboardUser, "stores" | "
 }
 
 /** The role of the user in one store, or null when they have none there. A store they own is "owner". */
-export function storeRoleOf(user: Pick<DashboardUser, "stores" | "storeAccess"> | null | undefined, storeId: string): "owner" | "manager" | "staff" | "support" | null {
+export function storeRoleOf(user: Pick<DashboardUser, "stores" | "storeAccess"> | null | undefined, storeId: string): "owner" | "manager" | "staff" | "support" | "cashier" | null {
   if (extractStoreIds(user).includes(storeId)) return "owner";
   const entry = Array.isArray(user?.storeAccess) ? user!.storeAccess.find((item) => item && String(item.id) === storeId) : undefined;
   return entry?.role ?? null;

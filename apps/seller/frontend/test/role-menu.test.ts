@@ -39,7 +39,7 @@ const MENU_CAPABILITY: Record<string, string> = {
   "/api-keys": "api_keys.manage",
 };
 
-const ROLES: StoreRole[] = ["owner", "manager", "staff", "support"];
+const ROLES: StoreRole[] = ["owner", "manager", "staff", "support", "cashier"];
 
 test("every menu item with a capability shows to exactly the roles that have that capability in the matrix (the table and the matrix cannot drift)", () => {
   for (const [href, capability] of Object.entries(MENU_CAPABILITY)) {
@@ -64,6 +64,11 @@ test("the owner sees every item; a manager every item but the owner-only ones (e
   assert.deepEqual(all.filter((href) => !roleSeesMenu("manager", href)).sort(), ["/api-keys", "/billing", "/domain", "/earnings", "/referrals", "/team"]);
   assert.deepEqual(all.filter((href) => roleSeesMenu("staff", href)).sort(), ["/", "/account", "/categories", "/inventory", "/media", "/orders", "/products", "/support"]);
   assert.deepEqual(all.filter((href) => roleSeesMenu("support", href)).sort(), ["/", "/account", "/customers", "/inbox", "/orders", "/returns", "/reviews", "/support"]);
+});
+
+test("Sprint 10: a cashier sees only the home, products and stock items plus the account pages (no orders, customers, settings, earnings, team or API keys)", () => {
+  const all = Object.keys(MENU_ROLES);
+  assert.deepEqual(all.filter((href) => roleSeesMenu("cashier", href)).sort(), ["/", "/account", "/inventory", "/products", "/support"]);
 });
 
 test("a store without a role (an older backend) is the owner's; an unknown role, and an href nobody listed, see nothing", () => {

@@ -27,7 +27,9 @@
     "./admin-overview": "./src/admin-overview.ts",
     "./subscription-payments": "./src/subscription-payments.ts",
     "./support": "./src/support.ts",
-    "./platform-banner": "./src/platform-banner.ts"
+    "./platform-banner": "./src/platform-banner.ts",
+    "./sales-channel": "./src/sales-channel.ts",
+    "./pos": "./src/pos.ts"
   },
   "scripts": {
     "build": "tsc",

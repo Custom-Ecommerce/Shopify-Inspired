@@ -28,13 +28,16 @@ const OWNER_ONLY: readonly SellerCapability[] = [
 const EXPECTED: Record<SellerRole, readonly SellerCapability[]> = {
   owner: [...SELLER_CAPABILITIES],
   manager: SELLER_CAPABILITIES.filter((capability) => !OWNER_ONLY.includes(capability)),
-  staff: ['alerts.read', 'store.view', 'orders.read', 'orders.write', 'orders.notes', 'products.read', 'products.write', 'categories.read', 'categories.write', 'media.read', 'media.write', 'inventory.read', 'inventory.write'],
+  staff: ['alerts.read', 'store.view', 'orders.read', 'orders.write', 'orders.notes', 'products.read', 'products.write', 'products.export', 'categories.read', 'categories.write', 'media.read', 'media.write', 'inventory.read', 'inventory.write'],
   support: ['alerts.read', 'store.view', 'orders.read', 'orders.notes', 'returns.read', 'returns.write', 'customers.read', 'customers.write', 'reviews.read', 'reviews.reply', 'contact.read', 'contact.write', 'tickets.read', 'tickets.write'],
+  // Sprint 10 (D-124): the counter only.
+  cashier: ['alerts.read', 'store.view', 'products.read', 'inventory.read', 'pos.sell', 'pos.shift', 'pos.receipts'],
 };
 
-test('the roles are owner and the three staff roles; a member row can only be a staff role', () => {
-  assert.deepEqual([...SELLER_ROLES], ['owner', 'manager', 'staff', 'support']);
-  assert.deepEqual([...STAFF_ROLES], ['manager', 'staff', 'support']);
+test('the roles are owner and the four staff roles (Sprint 10 adds cashier); a member row can only be a staff role', () => {
+  assert.deepEqual([...SELLER_ROLES], ['owner', 'manager', 'staff', 'support', 'cashier']);
+  assert.deepEqual([...STAFF_ROLES], ['manager', 'staff', 'support', 'cashier']);
+  assert.equal(isStaffRole('cashier'), true);
   assert.equal(isStaffRole('owner'), false);
   assert.equal(isStaffRole('manager'), true);
   assert.equal(isSellerRole('owner'), true);
@@ -54,7 +57,7 @@ test('the owner has every capability; the manager has every one except the owner
   assert.deepEqual([...OWNER_ONLY_CAPABILITIES].sort(), [...OWNER_ONLY].sort());
   for (const capability of OWNER_ONLY) {
     assert.equal(sellerCan('owner', capability), true, capability);
-    for (const role of ['manager', 'staff', 'support'] as const) assert.equal(sellerCan(role, capability), false, role + ' ' + capability);
+    for (const role of ['manager', 'staff', 'support', 'cashier'] as const) assert.equal(sellerCan(role, capability), false, role + ' ' + capability);
   }
   assert.equal(SELLER_CAPABILITY_MATRIX.manager.length, SELLER_CAPABILITIES.length - OWNER_ONLY.length);
 });

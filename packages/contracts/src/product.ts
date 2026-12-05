@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { compareAtPriceProblem, rupeesInputSchema, wholeRupeesSchema } from './money';
 import { objectIdSchema } from './object-id';
 import type { StockStatus } from './stock-status';
+import { productChannelsSchema, type ProductChannels } from './sales-channel';
 
 /** A relation as the frontend reads it: the ObjectId, or the populated document (depth 1). */
 const populatedRef = z.object({
@@ -222,6 +223,8 @@ const productContentFields = {
   deliveryCharge: rupeesInputSchema.nullable().optional(),
   isFeatured: z.boolean().optional(),
   hideWhenOutOfStock: z.boolean().optional(),
+  /** Sprint 10 (D-121): where the product is live. Left out on create means 'online'; left out on update keeps the stored value. */
+  channels: productChannelsSchema.optional(),
   seoTitle: z.string().trim().max(PRODUCT_SEO_TITLE_MAX).refine((value) => !containsHtmlTag(value), NO_HTML).nullable().optional(),
   seoDescription: z.string().trim().max(PRODUCT_SEO_DESCRIPTION_MAX).refine((value) => !containsHtmlTag(value), NO_HTML).nullable().optional(),
   seoImage: objectIdSchema.nullable().optional(),
@@ -353,6 +356,8 @@ export const productSchema = z.object({
   minPrice: wholeRupeesSchema,
   deliveryCharge: wholeRupeesSchema.nullable().optional(),
   isFeatured: z.boolean().optional(),
+  /** Sprint 10: missing on a product saved before Sprint 10, which reads as 'online'. */
+  channels: productChannelsSchema.optional(),
   seoTitle: z.string().nullable().optional(),
   seoDescription: z.string().nullable().optional(),
   seoImage: relation.nullable().optional(),
@@ -395,6 +400,8 @@ export interface SellerProductSummary {
   isDemo: boolean;
   isFeatured: boolean;
   hideWhenOutOfStock: boolean;
+  /** Sprint 10 (D-121): where the product is live; 'online' for a product saved before Sprint 10. */
+  channels: ProductChannels;
   /** Null unless the product is in trash. */
   trash: SellerProductTrashInfo | null;
   /** Set while an admin has taken the product down. It cannot be published until an admin restores it. */

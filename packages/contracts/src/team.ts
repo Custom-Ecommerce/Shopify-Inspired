@@ -6,7 +6,8 @@ import { objectIdSchema } from './object-id';
  * (capability team.manage). The roles mirror STAFF_ROLES in @markaz/auth (this package does not depend on it).
  */
 
-export const TEAM_ROLES = ['manager', 'staff', 'support'] as const;
+// Sprint 10 (D-124): cashier, the POS counter role. It is invited and accepted like every other role.
+export const TEAM_ROLES = ['manager', 'staff', 'support', 'cashier'] as const;
 export type TeamRole = (typeof TEAM_ROLES)[number];
 
 /** A member of the list: the owner of a store is not one of them. */
@@ -14,7 +15,7 @@ export const TEAM_MEMBER_STATUSES = ['invited', 'active', 'disabled'] as const;
 export type TeamMemberStatus = (typeof TEAM_MEMBER_STATUSES)[number];
 
 /** What the store's owner sees as the role of the signed-in user in each store (the workspace list). */
-export const STORE_ACCESS_ROLES = ['owner', 'manager', 'staff', 'support'] as const;
+export const STORE_ACCESS_ROLES = ['owner', 'manager', 'staff', 'support', 'cashier'] as const;
 export type StoreAccessRole = (typeof STORE_ACCESS_ROLES)[number];
 
 export const TEAM_INVITE_TTL_DAYS = 7;
@@ -45,7 +46,7 @@ const email = z
 
 const revision = z.number({ error: 'revision must be a number' }).int('revision must be a whole number').min(0, 'revision cannot be negative');
 
-const role = z.enum(TEAM_ROLES, { error: 'choose manager, staff or support' });
+const role = z.enum(TEAM_ROLES, { error: 'choose manager, staff, support or cashier' });
 
 /** POST /api/stores/:id/team/invite */
 export const teamInviteRequestSchema = z.object({ email, role }).strict();
@@ -80,8 +81,10 @@ export type TeamMember = z.output<typeof teamMemberSchema>;
 
 export const teamListResponseSchema = z.object({
   members: z.array(teamMemberSchema),
-  /** Seats in use (invited and active) against the plan; limit null is unlimited. */
+  /** Seats in use (invited and active) against the plan; limit null is unlimited. Cashiers are not in it (Sprint 10). */
   seats: z.object({ used: z.number().int().min(0), limit: z.number().int().min(0).nullable() }),
+  /** Sprint 10 (D-124): the cashier seats, a pool of their own. Optional so an older backend still parses. */
+  cashierSeats: z.object({ used: z.number().int().min(0), limit: z.number().int().min(0).nullable() }).optional(),
 });
 export type TeamListResponse = z.output<typeof teamListResponseSchema>;
 

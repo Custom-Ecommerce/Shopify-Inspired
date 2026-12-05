@@ -53,6 +53,8 @@ export const ALERT_KINDS_BY_ROLE: Readonly<Record<string, readonly string[] | nu
   manager: null,
   staff: ['new_order', 'unconfirmed_order', 'low_stock', 'out_of_stock'],
   support: ['new_order', 'return_requested', 'review_received', 'contact_message'],
+  // Sprint 10 (D-124): the counter needs to know what is running out, nothing else.
+  cashier: ['low_stock', 'out_of_stock'],
 });
 
 /** The kinds a role may see: null for all of them, [] for an unknown or missing role (it sees none: fail closed). */

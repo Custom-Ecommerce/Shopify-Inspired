@@ -3,6 +3,19 @@ import mongoose, { Schema, type Document, type Model, type Types } from 'mongoos
 /** Same option set as @markaz/contracts STOREFRONT_PAYMENT_METHODS. Keep them identical. */
 export const ORDER_PAYMENT_METHODS = ['cod', 'card'] as const;
 export type OrderPaymentMethod = (typeof ORDER_PAYMENT_METHODS)[number];
+/** Sprint 10 (EP-34.US01.T03): how a POS (counter) sale was paid. ORDER_PAYMENT_METHODS above stay the online methods. */
+export const POS_ORDER_PAYMENT_METHODS = ['cash', 'card', 'jazzcash', 'easypaisa', 'other'] as const;
+export type PosOrderPaymentMethod = (typeof POS_ORDER_PAYMENT_METHODS)[number];
+/** Sprint 10: the channel an order came from. Missing (every order before Sprint 10) reads as 'online'. */
+export const ORDER_CHANNEL_VALUES = ['online', 'pos'] as const;
+export type OrderChannelValue = (typeof ORDER_CHANNEL_VALUES)[number];
+
+/** A stored payment method must belong to the order's channel: cod/card online, the POS methods at the counter. Missing is allowed (old orders). */
+function paymentMethodFitsChannel(this: { channel?: unknown }, value: unknown): boolean {
+  if (value === null || value === undefined) return true;
+  const allowed: readonly string[] = this.channel === 'pos' ? POS_ORDER_PAYMENT_METHODS : ORDER_PAYMENT_METHODS;
+  return typeof value === 'string' && allowed.includes(value);
+}
 
 export const ORDER_STATUSES = [
   'pending',
@@ -108,7 +121,11 @@ export interface IOrder extends Document {
   /** Hash of the request that created the order, so a reused key with a different body is detectable. */
   requestFingerprint?: string | null;
   status: (typeof ORDER_STATUSES)[number];
-  paymentMethod?: OrderPaymentMethod | null;
+  /** Sprint 10 (D-121): 'online' or 'pos'. Optional so an old order loads; missing reads as 'online'. A POS order writes no commission. */
+  channel?: OrderChannelValue;
+  /** Sprint 10 (EP-34.US02.T04): the cash shift a POS order was rung up in. Missing on every online order. */
+  posShift?: Types.ObjectId;
+  paymentMethod?: OrderPaymentMethod | PosOrderPaymentMethod | null;
   customerName?: string | null;
   /** E.164 for storefront orders. Older orders may hold a local format. */
   phone?: string | null;
@@ -227,7 +244,14 @@ const OrderSchema = new Schema<IOrder>(
       enum: [...ORDER_STATUSES],
       default: 'pending',
     },
-    paymentMethod: { type: String, enum: [...ORDER_PAYMENT_METHODS], default: undefined },
+    channel: { type: String, enum: [...ORDER_CHANNEL_VALUES], default: undefined },
+    posShift: { type: Schema.Types.ObjectId, ref: 'PosShift', default: undefined },
+    paymentMethod: {
+      type: String,
+      enum: [...new Set<string>([...ORDER_PAYMENT_METHODS, ...POS_ORDER_PAYMENT_METHODS])],
+      default: undefined,
+      validate: { validator: paymentMethodFitsChannel, message: 'this payment method does not belong to the order channel' },
+    },
     customerName: { type: String, trim: true, maxlength: 80, default: null },
     phone: { type: String, trim: true, maxlength: 32, default: null },
     // No default: an order with no normalizable phone has no key, and the backfill filter looks for it to be absent.
@@ -330,6 +354,8 @@ OrderSchema.index({ store: 1, customerName: 1 });
 OrderSchema.index({ store: 1, phoneKey: 1 });
 // Sprint 5 EP-11: the "waiting for confirmation" list and its dashboard count. Not unique, so building it cannot fail on data.
 OrderSchema.index({ store: 1, confirmationStatus: 1, createdAt: -1 });
+// Sprint 10 (EP-34.US02.T04): the cash sales of one POS shift (expected cash at close). PARTIAL: online orders have no shift and are not in it.
+OrderSchema.index({ store: 1, posShift: 1 }, { name: 'store_posShift', partialFilterExpression: { posShift: { $exists: true } } });
 
 export const Order: Model<IOrder> =
   (mongoose.models.Order as Model<IOrder> | undefined) ?? mongoose.model<IOrder>('Order', OrderSchema);

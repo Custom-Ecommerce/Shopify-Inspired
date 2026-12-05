@@ -4,7 +4,7 @@
  * another account is ONE answer from the server, so the page never says which of those it was.
  */
 
-export type InviteRole = "manager" | "staff" | "support";
+export type InviteRole = "manager" | "staff" | "support" | "cashier";
 
 /** What GET /api/team/invite answers: the store, the role and the invited email for a valid token, else { valid: false }. */
 export type InviteInfo = { valid: true; storeName: string; role: InviteRole; email: string } | { valid: false };
@@ -47,13 +47,14 @@ export function decideInviteView(input: InviteInput): InviteView {
   return same(input.account, email) ? { kind: "ready", storeName, role, email } : { kind: "wrong_account", storeName, role, email, signedInAs: input.account };
 }
 
-export const ROLE_NAMES: Record<InviteRole, string> = { manager: "Manager", staff: "Staff", support: "Support" };
+export const ROLE_NAMES: Record<InviteRole, string> = { manager: "Manager", staff: "Staff", support: "Support", cashier: "Cashier" };
 
 /** One plain line about what a role can do, so the invitee knows what they are accepting. */
 export const ROLE_BLURBS: Record<InviteRole, string> = {
   manager: "Manager: runs the store day to day. Everything except payments, payouts, billing, the domain, API keys and the team, which stay with the owner.",
   staff: "Staff: works on orders, products and stock.",
   support: "Support: helps customers with orders, returns, reviews and messages.",
+  cashier: "Cashier: sells at the POS counter in a web browser and runs their own cash shift.",
 };
 
 export const roleName = (role: unknown): string => (typeof role === "string" && role in ROLE_NAMES ? ROLE_NAMES[role as InviteRole] : "Team member");

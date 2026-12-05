@@ -1,4 +1,4 @@
-import { commissionReversal } from '@/lib/contracts';
+import { commissionReversal, orderChannelOf } from '@/lib/contracts';
 import { databaseReady } from '@/lib/notifications';
 import { readPlatformSettings } from '@/lib/platform-settings';
 import { CommissionEntry, Store, writeAuditLog } from '@/lib/services';
@@ -20,6 +20,9 @@ import { CommissionEntry, Store, writeAuditLog } from '@/lib/services';
  * the platform default rate belong to GATEWAY (card) orders only. At 0 percent a COD order STILL writes its cod_commission entry, with rate 0
  * and balanceEffect 0: earnings, the admin report and the backfill all count entries. An entry already written is never rewritten when the
  * percent changes (the unique index makes the repeat a no-op), so a change applies to orders collected after it, never retroactively.
+ *
+ * Sprint 10 D-121: a POS (counter) order owes NO commission. Its base is 0, it is never due, and no CommissionEntry is written for it, by the
+ * live events or the backfill. Reports still count the order itself; an online order (channel 'online' or missing) is unchanged.
  */
 
 export const COMMISSION_RATE_MAX = 100;
@@ -80,6 +83,8 @@ export interface LedgerOrder {
   _id: unknown;
   store: unknown;
   orderId?: string;
+  /** Sprint 10: 'pos' for a counter sale; missing on every order before Sprint 10 (online). */
+  channel?: unknown;
   paymentMethod?: unknown;
   status?: unknown;
   paymentStatus?: unknown;
@@ -90,8 +95,14 @@ export interface LedgerOrder {
 
 const num = (value: unknown): number => (typeof value === 'number' && Number.isFinite(value) ? value : 0);
 
-/** The item subtotal after discount, which the order already stores as subtotal and discountAmount. */
+/** Sprint 10 (D-121): a POS order is never a commission order. A missing channel is online. */
+export function isPosOrder(order: Pick<LedgerOrder, 'channel'>): boolean {
+  return orderChannelOf(order.channel) === 'pos';
+}
+
+/** The item subtotal after discount, which the order already stores as subtotal and discountAmount. A POS order has no commission base (0). */
 export function commissionBase(order: LedgerOrder): number {
+  if (isPosOrder(order)) return 0;
   return Math.max(0, Math.round(num(order.subtotal) - num(order.discountAmount)));
 }
 
@@ -141,7 +152,7 @@ async function storeRateFields(storeId: unknown): Promise<StoreRateFields | null
 
 /** True when this order is cash on delivery, delivered and collected: the moment its commission is owed. */
 export function codCommissionDue(order: LedgerOrder): boolean {
-  return order.paymentMethod === 'cod' && order.status === 'delivered' && order.paymentStatus === 'collected';
+  return !isPosOrder(order) && order.paymentMethod === 'cod' && order.status === 'delivered' && order.paymentStatus === 'collected';
 }
 
 /**
@@ -165,7 +176,8 @@ export async function recordCodCommission(order: LedgerOrder): Promise<'created'
 
 /** The card sale and its commission, once the order is paid, at the GATEWAY rate (store custom rate, else the default). Each entry is idempotent on its own. Never throws. */
 export async function recordCardEntries(order: LedgerOrder): Promise<'ok' | 'not_due' | 'failed'> {
-  if (order.paymentMethod !== 'card' || order.paymentStatus !== 'paid') return 'not_due';
+  // Sprint 10: a card payment at the counter is a POS order: no card_sale, no card_commission.
+  if (isPosOrder(order) || order.paymentMethod !== 'card' || order.paymentStatus !== 'paid') return 'not_due';
   if (!ledgerReady()) return 'failed';
   try {
     const { rate } = await commissionRateAndSource(await storeRateFields(order.store));

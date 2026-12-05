@@ -17,6 +17,8 @@ import {
   DEFAULT_FRAUD_SETTINGS,
   TAX_KEYS,
   TAX_RATE_REQUIRED_MESSAGE,
+  POS_SETTINGS_KEYS,
+  resolvePosSettings,
   isValidTaxRate,
   resolveTaxSettings,
   resolveThemeConfig,
@@ -335,13 +337,15 @@ export async function toStoreSettings(doc: StoreDoc): Promise<StoreSettings> {
     themeConfig: { ...themeConfig, heroImage, heroImageMobile },
     tax: readTax(sf),
     content: { ...content, favicon, aboutImage },
+    // Sprint 10 (D-124): the cashier settings, kept in paymentSettings.pos (never in storefront, which the public storefront reads).
+    pos: resolvePosSettings(record(doc.paymentSettings).pos),
     updatedAt: iso(doc.updatedAt),
   };
 }
 
 /**
  * Sprint 8 (S8-B3, D-118): the settings a ROLE may see. The owner reads everything. A manager reads everything except the payout account (payouts are owner-only, not even
- * masked). Staff and support get the SAFE SUBSET only: no payment or fraud details, no payout, no domain, no message templates: those fields come back as neutral
+ * masked). Staff, support and (Sprint 10) the cashier get the SAFE SUBSET only: no payment or fraud details, no payout, no domain, no message templates: those fields come back as neutral
  * defaults (cash on delivery shown on, card off, the fraud defaults), never the stored values.
  */
 export function settingsForRole(settings: StoreSettings, role: SellerRole | null): StoreSettings {
@@ -363,7 +367,7 @@ export function settingsForRole(settings: StoreSettings, role: SellerRole | null
  * payment and courier settings for every member). Any other role, an admin included, gets the document as it is.
  */
 export function storeDocForRole<T extends Record<string, unknown>>(doc: T, role: SellerRole | null): T {
-  if (role !== 'staff' && role !== 'support') return doc;
+  if (role !== 'staff' && role !== 'support' && role !== 'cashier') return doc;
   const storefront = doc.storefront;
   if (typeof storefront !== 'object' || storefront === null) return doc;
   const { whatsappTemplate: _whatsapp, emailFooter: _footer, ...rest } = storefront as Record<string, unknown>;
@@ -392,7 +396,7 @@ export function settingsFieldsOf(update: StoreSettingsUpdate): string[] {
   if (update.profile?.name !== undefined) fields.add('name');
   const profileRest = update.profile ? Object.keys(update.profile).filter((key) => key !== 'name') : [];
   if (profileRest.length > 0 || update.branding || update.social || update.seo || update.delivery || update.theme || update.messages || update.returns || update.domain || update.themeConfig !== undefined || update.tax || update.content) fields.add('storefront');
-  if (update.payments || update.fraud || update.messages?.abandonedCartEmail !== undefined) fields.add('paymentSettings');
+  if (update.payments || update.fraud || update.pos || update.messages?.abandonedCartEmail !== undefined) fields.add('paymentSettings');
   if (update.payout !== undefined) fields.add('payoutDetails');
   return [...fields];
 }
@@ -569,6 +573,17 @@ export function buildSettingsWrite(doc: StoreDoc, update: StoreSettingsUpdate, n
       codConfirmation: update.fraud.codConfirmation ?? current.codConfirmation,
       riskRules: { ...current.riskRules, ...sent },
     };
+    set.paymentSettings = pay;
+    fields.add('paymentSettings');
+  }
+  // Sprint 10 (EP-34.US02.T03, D-124): the cashier settings. Only the fields sent change, onto what is stored; every value was validated by the schema.
+  if (update.pos) {
+    const stored = { ...record(pay.pos) };
+    for (const key of POS_SETTINGS_KEYS) {
+      const value = (update.pos as Record<string, unknown>)[key];
+      if (value !== undefined) stored[key] = value;
+    }
+    pay.pos = stored;
     set.paymentSettings = pay;
     fields.add('paymentSettings');
   }

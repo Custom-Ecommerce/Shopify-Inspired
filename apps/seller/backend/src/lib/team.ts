@@ -3,7 +3,7 @@ import type { TeamAcceptResponse, TeamInviteInfo, TeamListResponse, TeamMember }
 import { INVITE_INVALID_MESSAGE, TEAM_ERROR_CODES, TEAM_INVITE_TTL_DAYS } from '@/lib/contracts';
 import { HttpError, isDuplicateKeyError } from '@/lib/http';
 import { databaseReady, enqueueEmail, runAfterResponse, sellerDashboardLink } from '@/lib/notifications';
-import { assertWithinPlan, canCheckPlans, loadEffectivePlan } from '@/lib/plan';
+import { assertWithinPlan, canCheckPlans, cashierSeatLimit, loadEffectivePlan, seatKindOfRole } from '@/lib/plan';
 import { sellerPortalLink } from '@/lib/account-support';
 import { generateRawToken, hashAuthToken, isRawTokenShape, Store, StoreMember, User, writeAuditLog } from '@/lib/services';
 
@@ -18,7 +18,7 @@ const DAY_MS = 86_400_000;
 
 type Row = Record<string, any>;
 
-export const ROLE_LABELS: Readonly<Record<string, string>> = { manager: 'Manager', staff: 'Staff', support: 'Support' };
+export const ROLE_LABELS: Readonly<Record<string, string>> = { manager: 'Manager', staff: 'Staff', support: 'Support', cashier: 'Cashier' };
 
 export const invalidInvite = (): HttpError => new HttpError(400, INVITE_INVALID_MESSAGE, TEAM_ERROR_CODES.INVITE_INVALID);
 const memberNotFound = (): HttpError => new HttpError(404, 'Team member not found');
@@ -115,9 +115,16 @@ export async function listTeam(storeId: string, ownerId: string, now: Date = new
   const userIds = rows.filter((row) => row.user).map((row) => String(row.user));
   const users = userIds.length === 0 ? [] : ((await User.find({ _id: { $in: userIds } }).select('name').lean()) as unknown as Row[]);
   const names = new Map(users.map((user) => [String(user._id), typeof user.name === 'string' ? user.name : null]));
-  const used = rows.filter((row) => row.status === 'invited' || row.status === 'active').length;
-  const limit = canCheckPlans() ? (await loadEffectivePlan(ownerId, now)).limits.staffSeats : null;
-  return { members: rows.map((row) => toTeamMember(row, row.user ? (names.get(String(row.user)) ?? null) : null, now)), seats: { used, limit } };
+  const holding = rows.filter((row) => row.status === 'invited' || row.status === 'active');
+  // Sprint 10 (D-124): cashiers hold cashier seats, apart from the staff seats.
+  const used = holding.filter((row) => row.role !== 'cashier').length;
+  const cashiers = holding.length - used;
+  const limits = canCheckPlans() ? (await loadEffectivePlan(ownerId, now)).limits : null;
+  return {
+    members: rows.map((row) => toTeamMember(row, row.user ? (names.get(String(row.user)) ?? null) : null, now)),
+    seats: { used, limit: limits ? limits.staffSeats : null },
+    cashierSeats: { used: cashiers, limit: limits ? cashierSeatLimit(limits) : null },
+  };
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -134,8 +141,8 @@ export async function inviteMember(storeId: string, actor: TeamActor, body: { em
     if (existing.status === 'invited') throw new HttpError(409, 'This person already has an open invitation. Resend it instead.', TEAM_ERROR_CODES.INVITE_EXISTS, 'email');
     throw new HttpError(409, 'This person is already on your team.', TEAM_ERROR_CODES.ALREADY_MEMBER, 'email');
   }
-  // After the ownership checks, before the write (403 PLAN_LIMIT_REACHED): invited and active members hold the seats.
-  await assertWithinPlan({ kind: 'staffSeats', ownerId: store.ownerId, storeId, adding: 1, now });
+  // After the ownership checks, before the write (403 PLAN_LIMIT_REACHED): invited and active members hold the seats (a cashier a cashier seat, Sprint 10).
+  await assertWithinPlan({ kind: seatKindOfRole(body.role), ownerId: store.ownerId, storeId, adding: 1, now });
 
   const token = newInviteToken(now);
   let created: Row;
@@ -196,6 +203,11 @@ export async function resendInvite(storeId: string, actor: TeamActor, memberId: 
 
 export async function changeMemberRole(storeId: string, actor: TeamActor, memberId: string, role: string, revision: number): Promise<TeamMember> {
   const current = await readMember(storeId, memberId);
+  // Sprint 10: a move between the staff seats and the cashier seats needs a free seat in the new pool (a disabled member holds none).
+  if (seatKindOfRole(role) !== seatKindOfRole(current.role) && (current.status === 'invited' || current.status === 'active')) {
+    const store = await storeFacts(storeId);
+    await assertWithinPlan({ kind: seatKindOfRole(role), ownerId: store.ownerId, storeId, adding: 1 });
+  }
   const updated = await change(storeId, memberId, revision, null, { role });
   await audit('team.role', storeId, actor, { memberId, from: current.role, to: role });
   return toTeamMember(updated);
@@ -214,7 +226,7 @@ export async function enableMember(storeId: string, actor: TeamActor, memberId: 
   const current = await readMember(storeId, memberId);
   if (current.status !== 'disabled') throw wrongState('Only a disabled member can be enabled.');
   const store = await storeFacts(storeId);
-  await assertWithinPlan({ kind: 'staffSeats', ownerId: store.ownerId, storeId, adding: 1 });
+  await assertWithinPlan({ kind: seatKindOfRole(current.role), ownerId: store.ownerId, storeId, adding: 1 });
   const updated = await change(storeId, memberId, revision, 'disabled', { status: 'active' });
   await audit('team.enable', storeId, actor, { memberId, role: updated.role });
   return toTeamMember(updated);

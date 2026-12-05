@@ -110,7 +110,7 @@ export function bannerNeedsAction(status: PlanStatus): boolean {
 // The upgrade hint: a refused add (403 PLAN_LIMIT_REACHED)
 
 export interface PlanLimitInfo {
-  limitKind: "products" | "stores" | "staffSeats" | "apiKeys" | null;
+  limitKind: "products" | "stores" | "staffSeats" | "apiKeys" | "cashierSeats" | null;
   limit: number | null;
   used: number | null;
   plan: string | null;
@@ -132,7 +132,7 @@ export function planLimitFrom(body: unknown): PlanLimitInfo | null {
   const number = (value: unknown): number | null => (typeof value === "number" && Number.isFinite(value) ? value : null);
   const message = typeof r.error === "string" ? r.error : typeof r.errors?.[0]?.message === "string" ? r.errors[0].message : "You have reached your plan's limit.";
   return {
-    limitKind: d.limitKind === "products" || d.limitKind === "stores" || d.limitKind === "staffSeats" || d.limitKind === "apiKeys" ? d.limitKind : null,
+    limitKind: d.limitKind === "products" || d.limitKind === "stores" || d.limitKind === "staffSeats" || d.limitKind === "apiKeys" || d.limitKind === "cashierSeats" ? d.limitKind : null,
     limit: number(d.limit),
     used: number(d.used),
     plan: typeof d.plan === "string" ? d.plan : null,
@@ -160,6 +160,7 @@ export function upgradeTitle(info: Pick<PlanLimitInfo, "limitKind">): string {
   if (info.limitKind === "stores") return "You have reached your store limit";
   if (info.limitKind === "products") return "You have reached your product limit";
   if (info.limitKind === "staffSeats") return "All your team seats are in use";
+  if (info.limitKind === "cashierSeats") return "All your cashier seats are in use";
   if (info.limitKind === "apiKeys") return "You have reached your API key limit";
   return "You have reached your plan limit";
 }
@@ -167,7 +168,7 @@ export function upgradeTitle(info: Pick<PlanLimitInfo, "limitKind">): string {
 /** "You have 10 of 10 products on the Free plan." */
 export function upgradeSummary(info: Pick<PlanLimitInfo, "limitKind" | "limit" | "used" | "plan" | "planName"> & { message?: string }): string {
   if (info.limit === null || info.used === null) return info.message ?? "";
-  const noun = info.limitKind === "stores" ? "stores" : info.limitKind === "staffSeats" ? "team seats" : info.limitKind === "apiKeys" ? "API keys" : "products";
+  const noun = info.limitKind === "stores" ? "stores" : info.limitKind === "staffSeats" ? "team seats" : info.limitKind === "cashierSeats" ? "cashier seats" : info.limitKind === "apiKeys" ? "API keys" : "products";
   return "You have " + info.used + " of " + info.limit + " " + noun + (info.planName ?? info.plan ? " on the " + (info.planName ?? info.plan) + " plan" : "") + ".";
 }
 

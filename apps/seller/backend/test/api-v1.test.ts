@@ -68,6 +68,8 @@ function matches(row: Row, filter: Row): boolean {
     if (wanted === null) return actual === null || actual === undefined;
     if (typeof wanted === 'object' && !(wanted instanceof Date)) {
       if (wanted.$in) return wanted.$in.map(String).includes(String(actual));
+      // Sprint 10: the online channel filter, { channels: { $ne: 'pos' } }. A missing value is not equal, as in MongoDB.
+      if ('$ne' in wanted) return actual === null || actual === undefined ? wanted.$ne !== null : String(actual) !== String(wanted.$ne);
       if (wanted.$gte) return actual !== null && actual !== undefined && comparable(actual) >= comparable(wanted.$gte);
       if (wanted.$lte) return actual !== null && actual !== undefined && comparable(actual) <= comparable(wanted.$lte);
       if (wanted.$lt) return actual !== null && actual !== undefined && comparable(actual) < comparable(wanted.$lt);
@@ -274,6 +276,17 @@ test('the scope of the route: a key without it is 403 FORBIDDEN_SCOPE and nothin
   keys[0]!.scopes = ['orders:read'];
   assert.equal((await getProduct(id('a', 1))).status, 403);
   assert.equal(selects.order, undefined);
+});
+
+test('Sprint 10 (D-121): a POS-only product is never in the API, in the list or by id; an old product (no channel) and both are', async () => {
+  products.push(product('a', 5, { channels: 'pos' }), product('a', 6, { channels: 'both' }));
+  const listed = await json(await getProducts());
+  assert.deepEqual(listed.data.map((p: Row) => p.id).sort(), [id('a', 1), id('a', 2), id('a', 6)].sort());
+  const res = await getProduct(id('a', 5));
+  assert.equal(res.status, 404);
+  assert.equal(await errorCode(res), 'NOT_FOUND');
+  assert.equal((await getProduct(id('a', 6))).status, 200);
+  assert.equal((await getProduct(id('a', 1))).status, 200, 'a product saved before Sprint 10 has no channel and is still served');
 });
 
 test('isolation by key: each key reads its own store; a record of the other store is 404; x-store-id, a cookie and ?store= change nothing', async () => {

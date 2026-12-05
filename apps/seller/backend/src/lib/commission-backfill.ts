@@ -20,6 +20,8 @@ export async function ordersMissingEntries(limit: number = BACKFILL_BATCH): Prom
   return (await Order.aggregate([
     {
       $match: {
+        // Sprint 10 (D-121): a POS order owes no commission, so it never needs an entry. A missing channel (every older order) is online.
+        channel: { $ne: 'pos' },
         $or: [
           { paymentMethod: 'cod', status: 'delivered', paymentStatus: 'collected' },
           { paymentMethod: 'card', paymentStatus: 'paid', status: { $ne: 'cancelled' } },

@@ -12,7 +12,7 @@ import type {
   SellerProductVariant,
 } from '@markaz/contracts';
 import { slugFromText } from '@/lib/categories';
-import { PRODUCT_DEFAULT_VARIANT_FIELDS, PRODUCT_SLUG_MAX } from '@/lib/contracts';
+import { DEFAULT_PRODUCT_CHANNELS, PRODUCT_DEFAULT_VARIANT_FIELDS, PRODUCT_SLUG_MAX, productChannelsOf } from '@/lib/contracts';
 import { HttpError, handleRouteError, isDuplicateKeyError } from '@/lib/http';
 import {
   ProductVariantError,
@@ -270,6 +270,8 @@ export async function prepareProductCreate(storeId: string, data: ProductCreateR
     deliveryCharge: data.deliveryCharge ?? null,
     isFeatured: data.isFeatured ?? false,
     hideWhenOutOfStock: data.hideWhenOutOfStock ?? false,
+    // Sprint 10 (D-121): not sent means Online, the way every product was before.
+    channels: data.channels ?? DEFAULT_PRODUCT_CHANNELS,
     seoTitle: data.seoTitle ?? null,
     seoDescription: data.seoDescription ?? null,
     seoImage: data.seoImage ?? null,
@@ -338,10 +340,10 @@ function variantExpression(variant: PreparedVariant): Record<string, unknown> {
  * stored array, not a number: an order's $inc that lands between our read and this write is kept.
  */
 export function productPatchSet(body: ProductUpdateRequest, prepared: PreparedProductVariants | null): Record<string, unknown> {
-  const { title, slug, description, tags, deliveryCharge, isFeatured, hideWhenOutOfStock, seoTitle, seoDescription, highlights, categories, media, videos, seoImage } =
+  const { title, slug, description, tags, deliveryCharge, isFeatured, hideWhenOutOfStock, channels, seoTitle, seoDescription, highlights, categories, media, videos, seoImage } =
     body;
 
-  const plain = { title, slug, tags, deliveryCharge, isFeatured, hideWhenOutOfStock, seoTitle, seoDescription };
+  const plain = { title, slug, tags, deliveryCharge, isFeatured, hideWhenOutOfStock, channels, seoTitle, seoDescription };
   const set: Record<string, unknown> = { isDemo: literal(false) };
   for (const [field, value] of Object.entries(plain)) {
     if (value !== undefined) set[field] = literal(value);
@@ -400,6 +402,8 @@ export interface SellerProductRow {
   isDemo?: boolean | null;
   isFeatured?: boolean | null;
   hideWhenOutOfStock?: boolean | null;
+  /** Sprint 10: missing on a product saved before Sprint 10 (reads as online). */
+  channels?: unknown;
   deletedAt?: Date | string | null;
   deletedBy?: { role?: string | null; reason?: string | null } | null;
   moderation?: { reason: string; takenDownAt: Date | string } | null;
@@ -459,6 +463,7 @@ export function toSellerProductSummary(row: SellerProductRow): SellerProductSumm
     isDemo: row.isDemo === true,
     isFeatured: row.isFeatured === true,
     hideWhenOutOfStock: row.hideWhenOutOfStock === true,
+    channels: productChannelsOf(row.channels),
     trash: trashInfo(row),
     takedown: row.moderation ? { reason: row.moderation.reason, takenDownAt: new Date(row.moderation.takenDownAt).toISOString() } : null,
     description: row.description ?? null,

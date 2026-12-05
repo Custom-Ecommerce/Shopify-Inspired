@@ -30,7 +30,7 @@ export async function GET(request: NextRequest): Promise<Response> {
     await connectSellerDb().catch(() => {
       throw new HttpError(503, 'Seller database unavailable');
     });
-    const storeId = await resolveOwnedStoreId(request, ctx, null, { capability: 'products.read' });
+    const storeId = await resolveOwnedStoreId(request, ctx, null, { capability: 'products.export' });
     return csvResponse(await exportProductsCsv(storeId), 'products.csv');
   } catch (err) {
     return handleProductError(err);

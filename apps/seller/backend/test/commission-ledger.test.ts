@@ -544,3 +544,45 @@ test('Sprint 6: reverseLedgerForOrder at x percent gives back exactly what was t
   await reverseLedgerForOrder(ORDER_1, 'cancelled');
   assert.equal(entries.find((e) => e.type === 'reversal')!.balanceEffect, 80);
 });
+
+// ------------------------------------------------------------------------------- Sprint 10: POS orders (D-121)
+
+test('Sprint 10: a POS order writes NO CommissionEntry and has no commission base, whatever it was paid with', async () => {
+  codRate = 5;
+  const posCard = card({ channel: 'pos' });
+  const posCash = cod({ channel: 'pos', paymentMethod: 'cash' });
+  const posCodShaped = cod({ channel: 'pos' });
+  assert.equal(commissionBase(posCard), 0);
+  assert.equal(commissionBase(posCash), 0);
+  assert.equal(codCommissionDue(posCodShaped), false, 'even a POS order shaped like a delivered and collected COD order is never due');
+  assert.equal(await recordCardEntries(posCard), 'not_due');
+  assert.equal(await recordCodCommission(posCash), 'not_due');
+  assert.equal(await recordCodCommission(posCodShaped), 'not_due');
+  assert.equal(entries.length, 0);
+});
+
+test('Sprint 10: online orders are untouched, with channel online or with no channel at all (every order before Sprint 10)', async () => {
+  codRate = 5;
+  assert.equal(commissionBase(cod({ channel: 'online', subtotal: 2000, discountAmount: 200 })), 1800);
+  assert.equal(commissionBase(cod({ subtotal: 2000, discountAmount: 200 })), 1800);
+  assert.equal(await recordCodCommission(cod({ channel: 'online' })), 'created');
+  assert.equal(await recordCardEntries(card()), 'ok');
+  assert.deepEqual(entries.map((e) => e.type).sort(), ['card_commission', 'card_sale', 'cod_commission']);
+});
+
+test('Sprint 10: the backfill never selects a POS order, so it can never write commission for one', async () => {
+  const { ordersMissingEntries } = await import('../src/lib/commission-backfill');
+  let pipeline: any[] = [];
+  OrderModel.aggregate = async (stages: any[]) => {
+    pipeline = stages;
+    return [];
+  };
+  await ordersMissingEntries();
+  assert.deepEqual(pipeline[0].$match.channel, { $ne: 'pos' });
+  // And a POS order handed to the backfill anyway writes nothing.
+  aggregateOrders = [card({ channel: 'pos' })];
+  OrderModel.aggregate = async () => aggregateOrders;
+  const result = await backfillCommission();
+  assert.equal(result.written, 0);
+  assert.equal(entries.length, 0);
+});

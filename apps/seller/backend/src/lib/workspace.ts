@@ -109,7 +109,7 @@ function str(value: unknown): string | null {
 }
 
 /** The WorkspaceStore wire shape the dashboard expects (id, not _id; nulls for absent optionals). */
-export function toWorkspaceStore(doc: Record<string, unknown>, role: 'owner' | 'manager' | 'staff' | 'support' = 'owner') {
+export function toWorkspaceStore(doc: Record<string, unknown>, role: 'owner' | 'manager' | 'staff' | 'support' | 'cashier' = 'owner') {
   const billing = (doc.billing ?? null) as { stripeOnboardingStatus?: unknown; stripeChargesEnabled?: unknown } | null;
   const status = typeof doc.status === 'string' && KNOWN_STATUSES.includes(doc.status) ? doc.status : 'pending';
   return {

@@ -1,5 +1,5 @@
 import type { ProductCreateRequest, ProductCsvColumn, ProductImportReport, ProductImportRow, ProductUpdateRequest, ProductVariantPatch } from '@markaz/contracts';
-import { PRODUCT_CSV_COLUMNS, PRODUCT_IMPORT_MAX_ROWS, productCreateRequestSchema, productUpdateRequestSchema } from '@/lib/contracts';
+import { PRODUCT_CSV_COLUMNS, PRODUCT_IMPORT_MAX_ROWS, productChannelsOf, productCreateRequestSchema, productUpdateRequestSchema } from '@/lib/contracts';
 import { HttpError, isDuplicateKeyError } from '@/lib/http';
 import { CsvFormatError, DAMAGED_TEXT_MESSAGE, looksDamaged, parseCsv, restoreCell, serializeCsv } from '@/lib/product-csv';
 import { productSlotsFor } from '@/lib/plan';
@@ -147,6 +147,11 @@ function contentFields(first: CsvRow, context: ImportContext): Record<string, un
   if (first.get('Category') !== '') fields.categories = categoryIds(first, context);
   if (first.get('Image URLs') !== '') fields.media = mediaIds(first, 'Image URLs', context);
   if (first.get('Video URLs') !== '') fields.videos = mediaIds(first, 'Video URLs', context);
+  const liveOn = first.get('Live On').toLowerCase();
+  if (liveOn !== '') {
+    if (liveOn !== 'online' && liveOn !== 'pos' && liveOn !== 'both') throw new RowProblem(first.row, 'Live On must be online, pos or both.');
+    fields.channels = liveOn;
+  }
   return fields;
 }
 
@@ -492,6 +497,7 @@ interface ExportProduct {
   categories?: Array<{ name?: string | null } | null> | null;
   isPublished?: boolean | null;
   hideWhenOutOfStock?: boolean | null;
+  channels?: unknown;
   options?: Array<{ name: string }> | null;
   variants: ExportVariant[];
   seoTitle?: string | null;
@@ -532,6 +538,7 @@ function exportRecords(product: ExportProduct): string[][] {
       'SEO Description': onFirst(product.seoDescription ?? ''),
       'Image URLs': onFirst(urlsOf(product.media)),
       'Video URLs': onFirst(urlsOf(product.videos)),
+      'Live On': onFirst(productChannelsOf(product.channels)),
     };
     return PRODUCT_CSV_COLUMNS.map((column) => cells[column]);
   });
@@ -540,7 +547,7 @@ function exportRecords(product: ExportProduct): string[][] {
 /** One store's products not in trash, one row per variant. Only the fields below are read: no moderation, no seller data. */
 export async function exportProductsCsv(storeId: string): Promise<string> {
   const rows = (await Product.find({ store: storeId, deletedAt: null })
-    .select('slug title description categories isPublished hideWhenOutOfStock options variants seoTitle seoDescription media videos')
+    .select('slug title description categories isPublished hideWhenOutOfStock channels options variants seoTitle seoDescription media videos')
     .sort({ createdAt: 1, _id: 1 })
     .populate({ path: 'categories', select: 'name' })
     .populate({ path: 'media', select: 'url' })
@@ -563,6 +570,7 @@ export function productCsvTemplate(): string {
     'Variant Price': '2500',
     'Variant Inventory Qty': '10',
     'Track Quantity': 'TRUE',
+    'Live On': 'online',
   };
   const second: Partial<Record<ProductCsvColumn, string>> = {
     Handle: 'blue-lawn-suit',

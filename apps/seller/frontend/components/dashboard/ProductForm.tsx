@@ -1,6 +1,6 @@
 "use client";
 
-import type { Category as CategoryDoc, SellerProductDetail } from "@markaz/contracts";
+import type { Category as CategoryDoc, ProductChannels, SellerProductDetail } from "@markaz/contracts";
 import { useStoreFetch } from "@/lib/hooks/use-store-fetch";
 import { useStoreHref } from "@/lib/dashboard-context";
 import { discountPercent } from "@/lib/product-pricing";
@@ -18,6 +18,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Surface } from "@/components/shared/Surface";
 import { StatusBadge } from "@/components/dashboard/shared/StatusBadge";
 import { VariantBuilder } from "@/components/dashboard/VariantBuilder";
@@ -26,6 +27,14 @@ import { ProductVideos } from "@/components/dashboard/ProductVideos";
 import type { VideoEntry } from "@/components/dashboard/ProductVideos";
 
 const MAX_IMAGES = 10;
+
+/** Sprint 10 (D-121): where the product is sold. One stock count serves every channel. */
+const LIVE_ON_OPTIONS: ReadonlyArray<{ value: ProductChannels; label: string }> = [
+  { value: "online", label: "Online store" },
+  { value: "pos", label: "POS (counter) only" },
+  { value: "both", label: "Online store and POS" },
+];
+const isProductChannels = (value: string | null): value is ProductChannels => LIVE_ON_OPTIONS.some((option) => option.value === value);
 const MAX_HIGHLIGHTS = 10;
 
 function slugify(input: string): string {
@@ -52,6 +61,7 @@ interface FormState {
   deliveryCharge: string;
   isFeatured: boolean;
   hideWhenOutOfStock: boolean;
+  channels: ProductChannels;
   images: ImageEntry[];
   videos: VideoEntry[];
   seoTitle: string;
@@ -76,6 +86,7 @@ function initialState(product?: SellerProductDetail): FormState {
     deliveryCharge: product?.deliveryCharge != null ? String(product.deliveryCharge) : "",
     isFeatured: product?.isFeatured ?? false,
     hideWhenOutOfStock: product?.hideWhenOutOfStock ?? false,
+    channels: product?.channels ?? "online",
     images: (product?.media ?? []).map((media) => ({ id: media.id, url: media.url })),
     videos: product?.videos ?? [],
     seoTitle: product?.seoTitle ?? "",
@@ -301,6 +312,7 @@ export function ProductForm({ product }: { product?: SellerProductDetail }) {
       deliveryCharge: optionalNumber(form.deliveryCharge),
       isFeatured: form.isFeatured,
       hideWhenOutOfStock: form.hideWhenOutOfStock,
+      channels: form.channels,
     };
 
     const gallery = new Set(form.images.map((img) => img.id));
@@ -461,6 +473,25 @@ export function ProductForm({ product }: { product?: SellerProductDetail }) {
             onCheckedChange={(checked) => setForm((f) => ({ ...f, hideWhenOutOfStock: checked === true }))}
           />
           <Label htmlFor="hideWhenOutOfStock">Hide from the store while out of stock</Label>
+        </div>
+
+        <div>
+          <Label htmlFor="channels" className="mb-1">Live on</Label>
+          <Select value={form.channels} onValueChange={(value) => { if (isProductChannels(value)) setForm((f) => ({ ...f, channels: value })); }}>
+            <SelectTrigger id="channels" className="min-h-11 w-full" aria-describedby="channels-hint">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {LIVE_ON_OPTIONS.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  {option.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <p id="channels-hint" className="mt-1 text-xs text-muted-foreground">
+            POS only products never show in your online store. Stock is shared by every channel.
+          </p>
         </div>
       </Surface>
 

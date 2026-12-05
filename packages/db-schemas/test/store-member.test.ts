@@ -24,8 +24,8 @@ test('a member needs its store, email, role and the owner who invited; the statu
   }
 });
 
-test('the role is manager, staff or support (never owner) and the status is invited, active or disabled', () => {
-  assert.deepEqual([...STORE_MEMBER_ROLES], ['manager', 'staff', 'support']);
+test('the role is manager, staff, support or (Sprint 10) cashier (never owner) and the status is invited, active or disabled', () => {
+  assert.deepEqual([...STORE_MEMBER_ROLES], ['manager', 'staff', 'support', 'cashier']);
   assert.deepEqual([...STORE_MEMBER_STATUSES], ['invited', 'active', 'disabled']);
   for (const role of STORE_MEMBER_ROLES) assert.equal(new StoreMember({ ...member, role }).validateSync(), undefined, role);
   for (const role of ['owner', 'admin', 'Manager', '']) assert.ok(new StoreMember({ ...member, role }).validateSync()?.errors.role, role);

@@ -990,3 +990,66 @@ test('S8-B3 a branding upload needs settings.write: staff and a stranger are ref
   assert.equal(stranger.status, 403);
   assert.equal(stores[STORE_A]!.storefront.logo, undefined);
 });
+
+// ============================================================================================================ Sprint 10: the cashier (D-124)
+
+test('Sprint 10: a cashier is invited and accepted like any staff role, and the invite email names the role Cashier', async () => {
+  const { raw } = await inviteAndToken('new@zara.pk', 'cashier');
+  const mail = outbox.filter((r) => r.template === 'staff_invite').at(-1)!;
+  assert.match(JSON.stringify(mail), /Cashier/);
+  const res = await accept(raw);
+  assert.equal(res.status, 200);
+  const row = members.find((m) => m.email === 'new@zara.pk')!;
+  assert.equal(row.role, 'cashier');
+  assert.equal(row.status, 'active');
+});
+
+test('Sprint 10: cashiers hold their own seats: a full staff team still takes a cashier, and cashiers do not fill the staff seats', async () => {
+  seatLimit = 1;
+  seedMember(MANAGER, 'manager');
+  const staffFull = await invite({ email: 'three@example.pk', role: 'staff' });
+  assert.equal((await json(staffFull)).limitKind, 'staffSeats');
+  assert.equal((await invite({ email: 'till@example.pk', role: 'cashier' })).status, 201, 'the cashier seat is free');
+  const cashierFull = await invite({ email: 'till2@example.pk', role: 'cashier' });
+  assert.equal(cashierFull.status, 403);
+  const body = await json(cashierFull);
+  assert.equal(body.code, 'PLAN_LIMIT_REACHED');
+  assert.equal(body.limitKind, 'cashierSeats');
+  assert.equal(body.limit, 1);
+  const list = await json(await team());
+  assert.deepEqual(list.seats, { used: 1, limit: 1 });
+  assert.deepEqual(list.cashierSeats, { used: 1, limit: 1 });
+});
+
+test('Sprint 10: a role change into or out of the cashier seats needs a free seat in the new pool; a disabled member moves freely', async () => {
+  seatLimit = 1;
+  seedMember(MANAGER, 'manager');
+  const cashier = seedMember(STAFF, 'cashier');
+  const refused = await member('role', String(cashier._id), { role: 'staff', revision: 0 });
+  assert.equal(refused.status, 403);
+  assert.equal((await json(refused)).limitKind, 'staffSeats');
+  assert.equal(cashier.role, 'cashier', 'nothing was written');
+  const support = seedMember(SUPPORT, 'support', 'disabled');
+  assert.equal((await member('role', String(support._id), { role: 'cashier', revision: 0 })).status, 200, 'a disabled member holds no seat');
+  seatLimit = 3;
+  assert.equal((await member('role', String(cashier._id), { role: 'staff', revision: 0 })).status, 200);
+});
+
+test('Sprint 10: the pos settings group: the owner and a manager set the cashier discount limit and receipt texts; staff cannot; it is stored outside the storefront', async () => {
+  seedMember(MANAGER, 'manager');
+  seedMember(STAFF, 'staff');
+  const owner = await patch({ pos: { cashierDiscountLimitPercent: 10, receiptHeader: 'Shukriya!', receiptStoreName: 'Zara Lawn Counter' } }, 'owner');
+  assert.equal(owner.status, 200);
+  assert.deepEqual(stores[STORE_A]!.paymentSettings.pos, { cashierDiscountLimitPercent: 10, receiptHeader: 'Shukriya!', receiptStoreName: 'Zara Lawn Counter' });
+  assert.equal(stores[STORE_A]!.storefront.pos, undefined, 'never in storefront, which the public store reads');
+  const read = await json(owner);
+  assert.deepEqual(read.pos ?? read.settings?.pos, { cashierDiscountLimitPercent: 10, receiptHeader: 'Shukriya!', receiptFooter: null, receiptStoreName: 'Zara Lawn Counter' });
+  assert.equal((await patch({ pos: { receiptFooter: 'Phir aayen' } }, 'manager')).status, 200);
+  assert.equal(stores[STORE_A]!.paymentSettings.pos.receiptFooter, 'Phir aayen');
+  assert.equal(stores[STORE_A]!.paymentSettings.pos.cashierDiscountLimitPercent, 10, 'only the fields sent change');
+  const staff = await patch({ pos: { cashierDiscountLimitPercent: 100 } }, 'staff');
+  assert.equal(staff.status, 403);
+  assert.equal(stores[STORE_A]!.paymentSettings.pos.cashierDiscountLimitPercent, 10);
+  assert.equal((await patch({ pos: { cashierDiscountLimitPercent: 101 } }, 'owner')).status, 400);
+  assert.equal((await patch({ pos: { receiptHeader: '<b>x</b>' } }, 'owner')).status, 400);
+});

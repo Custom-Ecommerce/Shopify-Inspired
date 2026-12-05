@@ -395,7 +395,9 @@ test('parity: for every role and every route of the capability map, a phone is a
         const headers = { 'x-store-id': store };
         const fromWeb = await outcome(new NextRequest('http://seller.test/x', { headers: { ...headers, cookie: 'markaz-session=' + web } }), capability);
         const fromPhone = await outcome(req('/x', { method: 'GET', bearer: phone.accessToken, headers }), capability);
-        assert.equal(fromPhone, fromWeb, role + ' ' + capability + ' ' + store);
+        // Sprint 10 (D-124): the one exception to parity: a cashier is refused on a phone in its own store, for every capability (the POS is web only).
+        if (role === 'cashier' && store === STORE) assert.equal(fromPhone, 'refused:403:CASHIER_WEB_ONLY', capability);
+        else assert.equal(fromPhone, fromWeb, role + ' ' + capability + ' ' + store);
         if (store === FOREIGN) assert.equal(fromPhone, 'refused:403:', role + ' ' + capability);
         answers.set(role + ' ' + capability, store === STORE ? fromPhone : (answers.get(role + ' ' + capability) ?? ''));
       }
@@ -406,6 +408,7 @@ test('parity: for every role and every route of the capability map, a phone is a
   assert.match(answers.get('owner team.manage')!, /^ok:owner:true/);
   assert.match(answers.get('support team.manage')!, /^refused:403/);
   assert.match(answers.get('support orders.read')!, /^ok:support:false/);
+  assert.equal(answers.get('cashier products.read'), 'refused:403:CASHIER_WEB_ONLY', 'the web lets a cashier read products; the phone app does not');
 });
 
 // ------------------------------------------------------------------------------------------- limits and secrets (T05)

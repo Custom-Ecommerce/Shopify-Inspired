@@ -11,6 +11,12 @@ assert.equal(can('seller', 'update', 'products', ['title', 'variants']), true);
 assert.equal(can('seller', 'delete', 'products'), true);
 });
 
+test('products: Sprint 10 (D-121) a seller may set where the product is live (channels), on create and update', () => {
+assert.equal(can('seller', 'create', 'products', ['title', 'channels']), true);
+assert.equal(can('seller', 'update', 'products', ['channels']), true);
+assert.equal(can('admin', 'update', 'products', ['channels']), false);
+});
+
 test('products: a seller may not write the store, the status, the demo flag or a derived field', () => {
 for (const field of ['store', 'isPublished', 'isDemo', 'minPrice', 'avgRating', 'reviewCount', 'viewCount']) {
 assert.equal(can('seller', 'create', 'products', [field]), false, field);

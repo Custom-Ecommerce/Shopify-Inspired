@@ -6,12 +6,14 @@ import { planLimitFrom } from "./plan-usage";
  * fetch. The server decides everything (owner only, the seats, one invite per email); this only presents it.
  */
 
-export type MemberRole = "manager" | "staff" | "support";
+export type MemberRole = "manager" | "staff" | "support" | "cashier";
 
 export const MEMBER_ROLES: ReadonlyArray<{ value: MemberRole; name: string; help: string }> = [
   { value: "manager", name: "Manager", help: "Runs the store day to day. Not payments, payouts, billing, domain, API keys or the team." },
   { value: "staff", name: "Staff", help: "Orders, products and stock." },
   { value: "support", name: "Support", help: "Orders (view and notes), returns, customers, review replies and messages." },
+  // Sprint 10 (D-124)
+  { value: "cashier", name: "Cashier", help: "Sells at the POS counter and runs their own cash shift. Refunds, voids and bigger discounts need a manager PIN." },
 ];
 
 export const roleName = (role: string): string => MEMBER_ROLES.find((item) => item.value === role)?.name ?? "Team member";
@@ -56,6 +58,12 @@ export interface SeatInfo {
   limit: number | null;
 }
 
+/** Sprint 10: the cashier seats, a pool of their own. "1 of 2 cashier seats". */
+export function cashierSeatText(seats: SeatInfo): string {
+  if (seats.limit === null) return `${seats.used} cashier ${seats.used === 1 ? "seat" : "seats"} in use (no limit)`;
+  return `${seats.used} of ${seats.limit} cashier ${seats.limit === 1 ? "seat" : "seats"}`;
+}
+
 /** "2 of 3 seats"; with no limit "2 seats in use". */
 export function seatText(seats: SeatInfo): string {
   if (seats.limit === null) return `${seats.used} ${seats.used === 1 ? "seat" : "seats"} in use (no limit)`;
@@ -70,7 +78,7 @@ export function inviteProblems(form: { email: string; role: string }): Record<st
   const email = form.email.trim();
   if (email === "") out.email = "Enter their email address.";
   else if (email.length > 254 || !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]{2,}$/.test(email)) out.email = "Enter a valid email address.";
-  if (!MEMBER_ROLES.some((item) => item.value === form.role)) out.role = "Choose manager, staff or support.";
+  if (!MEMBER_ROLES.some((item) => item.value === form.role)) out.role = "Choose manager, staff, support or cashier.";
   return out;
 }
 

@@ -113,9 +113,10 @@ export const PUBLIC_CATEGORY_READABLE_FIELDS = ['name', 'slug', 'order', 'descri
 
 // What a seller may set on a product of their store. store, isPublished, isDemo and every derived field (minPrice,
 // ratings, counts) are never client-writable. Stock of an existing variant has its own rule: see D-034.
+// Sprint 10 (D-121): channels, where the product is live (online, pos or both).
 export const SELLER_PRODUCT_WRITABLE_FIELDS = [
 'title', 'slug', 'description', 'highlights', 'tags', 'categories', 'media', 'videos', 'options', 'variants',
-'deliveryCharge', 'isFeatured', 'hideWhenOutOfStock', 'seoTitle', 'seoDescription', 'seoImage',
+'deliveryCharge', 'isFeatured', 'hideWhenOutOfStock', 'seoTitle', 'seoDescription', 'seoImage', 'channels',
 ] as const;
 
 // What an anonymous storefront may read of a published product.

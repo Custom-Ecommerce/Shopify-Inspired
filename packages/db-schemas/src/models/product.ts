@@ -47,6 +47,13 @@ export interface IProductModeration {
 }
 
 /**
+ * Sprint 10 (EP-34.US01, D-121): where a product is live. Missing (every product saved before Sprint 10) means 'online'; the storefront filter is
+ * { channels: { $ne: 'pos' } }, which matches a missing value too. One stock pool: the variants' stockQuantity serves both channels.
+ */
+export const PRODUCT_CHANNEL_VALUES = ['online', 'pos', 'both'] as const;
+export type ProductChannelValue = (typeof PRODUCT_CHANNEL_VALUES)[number];
+
+/**
  * Collection: products. Store-scoped catalog item in the Shopify model: options, and at least one variant. A product
  * with no options has exactly one variant, the Default. Availability is derived on read from the variants, so atomic
  * stock updates cannot drift from it. minPrice is the one denormalised value, so a listing can sort and index by price.
@@ -78,6 +85,8 @@ export interface IProduct extends Document {
   isDemo: boolean;
   /** The seller's choice: leave Live lists and category counts while out of stock. The product page stays reachable. */
   hideWhenOutOfStock: boolean;
+  /** Sprint 10: Online, POS or both. Optional so an old document loads; read through productChannelsOf (contracts) when lean. */
+  channels?: ProductChannelValue;
   /** Set while the product is in trash. Every query outside the trash view excludes it. */
   deletedAt?: Date | null;
   deletedBy?: IProductDeletedBy | null;
@@ -237,6 +246,7 @@ const ProductSchema = new Schema<IProduct>(
     isPublished: { type: Boolean, default: false },
     isDemo: { type: Boolean, default: false },
     hideWhenOutOfStock: { type: Boolean, default: false },
+    channels: { type: String, enum: [...PRODUCT_CHANNEL_VALUES], default: 'online' },
     deletedAt: { type: Date, default: null },
     deletedBy: { type: DeletedBySchema, default: null },
     moderation: { type: ModerationSchema, default: null },

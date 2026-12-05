@@ -1,9 +1,12 @@
+import { isSoldOnline, ONLINE_CHANNEL_FILTER } from '@/lib/contracts';
+
 /**
  * What makes a product Live, in one place (D-022, D-037). Every storefront read and every checkout write starts from
  * this, so a new rule cannot be added to one route and forgotten in another. A seller's own reads do not use it.
+ * Sprint 10 (D-121): a product live only at the POS counter is never Live online. "Not pos" also matches a product saved before Sprint 10 (no value = online).
  */
 export function liveProductFilter(storeId: string): Record<string, unknown> {
-  return { store: storeId, isPublished: true, isDemo: { $ne: true }, deletedAt: null, moderation: null };
+  return { store: storeId, isPublished: true, isDemo: { $ne: true }, deletedAt: null, moderation: null, ...ONLINE_CHANNEL_FILTER };
 }
 
 /**
@@ -26,7 +29,8 @@ export function liveListFilter(storeId: string): Record<string, unknown> {
  * product included. A route uses this only after isPreviewRequest said yes for exactly this store. Checkout never does.
  */
 export function previewProductFilter(storeId: string): Record<string, unknown> {
-  return { store: storeId, deletedAt: null };
+  // Sprint 10: the preview is the online store, so a POS-only product is not in it either.
+  return { store: storeId, deletedAt: null, ...ONLINE_CHANNEL_FILTER };
 }
 
 /** Preview lists and the category list. hideWhenOutOfStock is not applied: the seller is here to see everything. */
@@ -40,6 +44,8 @@ export interface LiveFlags {
   deletedAt?: unknown;
   /** An admin's takedown. A read that decides Live must select it. */
   moderation?: unknown;
+  /** Sprint 10: the product's channels. A read that decides Live must select it (missing reads as online). */
+  channels?: unknown;
 }
 
 export type PreviewLabel = 'Draft' | 'Sample product' | 'Removed by admin';
@@ -57,6 +63,7 @@ export function isLiveProduct(row: LiveFlags): boolean {
     row.isPublished === true &&
     row.isDemo !== true &&
     (row.deletedAt === null || row.deletedAt === undefined) &&
-    (row.moderation === null || row.moderation === undefined)
+    (row.moderation === null || row.moderation === undefined) &&
+    isSoldOnline(row.channels)
   );
 }

@@ -71,3 +71,6 @@ export * from './models/mobile-device';
 export * from './models/admin-second-factor';
 // Sprint 9 (EP-31.US03.T02): the stored answers of phone writes (7 day TTL).
 export * from './models/idempotency-record';
+// Sprint 10 (EP-34.US02, D-124): the manager PIN (hash only) and the cash shifts of the POS.
+export * from './models/pos-manager-pin';
+export * from './models/pos-shift';

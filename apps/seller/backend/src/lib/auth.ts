@@ -126,5 +126,5 @@ export async function authenticate(request: NextRequest): Promise<AuthContext> {
  */
 export function auditActorOf(ctx: Pick<AuthContext, 'userId' | 'storeRole'>): string {
   const base = 'seller:' + ctx.userId;
-  return ctx.storeRole === 'manager' || ctx.storeRole === 'staff' || ctx.storeRole === 'support' ? base + ':' + ctx.storeRole : base;
+  return ctx.storeRole === 'manager' || ctx.storeRole === 'staff' || ctx.storeRole === 'support' || ctx.storeRole === 'cashier' ? base + ':' + ctx.storeRole : base;
 }

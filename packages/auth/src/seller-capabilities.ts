@@ -7,6 +7,8 @@
  *   manager   everything for the store EXCEPT the owner-only list below
  *   staff     orders, products (with their categories and media) and inventory
  *   support   orders (view, update customer notes), returns, customers, reviews reply, contact inbox and tickets
+ *   cashier   Sprint 10 (D-124): the POS counter only: sell, read products and stock, its own shift and receipts. No refund, void, discount above the
+ *             cashier limit or price override without a manager PIN (owner or manager, lib/pos-pin.ts); no settings, earnings, team, API keys or export.
  *
  * OWNER-ONLY: the store settings groups payments and fraud, go-live, domain, billing and plan, API keys, team, earnings, payouts, commission data and referrals.
  *
@@ -14,11 +16,11 @@
  * unknown capability is denied for everyone, the owner included.
  */
 
-export const SELLER_ROLES = ['owner', 'manager', 'staff', 'support'] as const;
+export const SELLER_ROLES = ['owner', 'manager', 'staff', 'support', 'cashier'] as const;
 export type SellerRole = (typeof SELLER_ROLES)[number];
 
 /** The roles a team member can hold (the owner is the account that owns the store, never a member row). */
-export const STAFF_ROLES = ['manager', 'staff', 'support'] as const;
+export const STAFF_ROLES = ['manager', 'staff', 'support', 'cashier'] as const;
 export type StaffRole = (typeof STAFF_ROLES)[number];
 
 export const SELLER_CAPABILITIES = [
@@ -32,6 +34,8 @@ export const SELLER_CAPABILITIES = [
   // Catalog
   'products.read',
   'products.write',
+  // Sprint 10 (D-124): the CSV export of the whole catalog, apart from products.read so the cashier (who reads products at the counter) does not get it.
+  'products.export',
   'categories.read',
   'categories.write',
   'media.read',
@@ -79,6 +83,14 @@ export const SELLER_CAPABILITIES = [
   'commission.read',
   // S8-B5: the referral code and the list of referred sellers
   'referrals.read',
+  // Sprint 10 (D-124): the POS. sell = ring up a sale at the counter; shift = open and close one's own cash shift; receipts = one's own receipts;
+  // approve = hold a manager PIN and approve a refund, void, discount above the cashier limit or price override with it; shifts.manage = every
+  // shift of the store, and force close one with a reason.
+  'pos.sell',
+  'pos.shift',
+  'pos.receipts',
+  'pos.approve',
+  'pos.shifts.manage',
 ] as const;
 export type SellerCapability = (typeof SELLER_CAPABILITIES)[number];
 
@@ -110,6 +122,7 @@ const STAFF: readonly SellerCapability[] = [
   'orders.notes',
   'products.read',
   'products.write',
+  'products.export',
   'categories.read',
   'categories.write',
   'media.read',
@@ -135,12 +148,16 @@ const SUPPORT: readonly SellerCapability[] = [
   'tickets.write',
 ];
 
+/** Sprint 10 (D-124): the POS counter and nothing else of the store. The owner and the manager hold every pos capability through the matrix rule above. */
+const CASHIER: readonly SellerCapability[] = ['alerts.read', 'store.view', 'products.read', 'inventory.read', 'pos.sell', 'pos.shift', 'pos.receipts'];
+
 /** The whole matrix, in one place. owner has every capability. */
 export const SELLER_CAPABILITY_MATRIX: Readonly<Record<SellerRole, readonly SellerCapability[]>> = Object.freeze({
   owner: SELLER_CAPABILITIES,
   manager: MANAGER,
   staff: STAFF,
   support: SUPPORT,
+  cashier: CASHIER,
 });
 
 export const SELLER_ROLE_LABELS: Readonly<Record<SellerRole, string>> = Object.freeze({
@@ -148,6 +165,7 @@ export const SELLER_ROLE_LABELS: Readonly<Record<SellerRole, string>> = Object.f
   manager: 'Manager',
   staff: 'Staff',
   support: 'Support',
+  cashier: 'Cashier',
 });
 
 export function isSellerRole(value: unknown): value is SellerRole {
@@ -198,6 +216,8 @@ export const SETTINGS_GROUP_CAPABILITY: Readonly<Record<string, SellerCapability
   tax: 'settings.tax',
   // S11-B9a: storefront words and pictures, the same people as the rest of the look (owner and manager).
   content: 'settings.write',
+  // Sprint 10 (D-124): the cashier settings (discount limit, receipt texts): owner and manager, never the cashier.
+  pos: 'settings.write',
 });
 
 /** The capabilities a settings update needs: one per group sent (settings.write for every group the map does not name). */

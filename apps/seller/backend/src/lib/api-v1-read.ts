@@ -1,6 +1,7 @@
 import type { NextResponse } from 'next/server';
 import type { ApiV1Order, ApiV1Product } from '@markaz/contracts';
 import { cutPage, isV1Id, PAGE_SORT, pageFilter, parseListQuery, v1Json, v1NotFound, type V1Caller } from '@/lib/api-v1';
+import { ONLINE_CHANNEL_FILTER } from '@/lib/contracts';
 import { Category, Media, Order, Product } from '@/lib/services';
 
 /*
@@ -71,7 +72,8 @@ export function toV1Product(row: Row, lookups: Lookups): ApiV1Product {
 }
 
 /** Trashed products are not part of v1. */
-const productsOf = (storeId: string): Record<string, unknown> => ({ store: storeId, deletedAt: null });
+// Sprint 10 (D-121): the public API is an online surface, so a POS-only product is not in it (an old product with no channel is).
+const productsOf = (storeId: string): Record<string, unknown> => ({ store: storeId, deletedAt: null, ...ONLINE_CHANNEL_FILTER });
 
 export async function listV1Products(caller: V1Caller, params: URLSearchParams): Promise<NextResponse> {
   const parsed = parseListQuery(params);

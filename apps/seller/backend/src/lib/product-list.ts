@@ -24,6 +24,7 @@ const LIST_PROJECTION = {
   isDemo: 1,
   isFeatured: 1,
   hideWhenOutOfStock: 1,
+  channels: 1,
   deletedAt: 1,
   deletedBy: 1,
   moderation: 1,

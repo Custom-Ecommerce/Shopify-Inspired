@@ -467,3 +467,33 @@ test('Sprint 9 (EP-31.US03): the idempotency records have the unique {user, key}
   assert.ok(orderMissing.includes('store_createdAt_id'));
   assert.ok(orderMissing.includes('store_status_createdAt_id'));
 });
+
+test('Sprint 10 (EP-34.US02): the manager PIN {store, user} unique, the shift PARTIAL uniques (one open per cashier, one per register), and orders by shift', () => {
+  const ns = (dbSchemas as any).PosShift ? (dbSchemas as any) : (dbSchemas as any).default;
+  const ID = { name: '_id_', key: { _id: 1 } };
+  const named = (declared: Declared) =>
+    declared.map(([key, options]) => ({ name: (options as { name?: string } | undefined)?.name ?? Object.entries(key).map(([k, d]) => k + '_' + d).join('_'), key, ...(options as object) }));
+  type Missing = Array<{ name: string; unique: boolean; partial: boolean }>;
+
+  const pins = ns.PosManagerPin.schema.indexes() as Declared;
+  const pinPlan = plan.planAll([{ model: 'PosManagerPin', collection: 'posmanagerpins', declared: pins }], {});
+  assert.deepEqual(pinPlan.toCreate, ['PosManagerPin']);
+  assert.deepEqual((pinPlan.models[0] as unknown as { missing: Missing }).missing.map((m) => [m.name, m.unique]), [['store_user_unique', true]]);
+  assert.equal(plan.planAll([{ model: 'PosManagerPin', collection: 'posmanagerpins', declared: pins }], { posmanagerpins: [ID, ...named(pins)] }).totals.missing, 0);
+
+  const shifts = ns.PosShift.schema.indexes() as Declared;
+  const shiftPlan = plan.planAll([{ model: 'PosShift', collection: 'posshifts', declared: shifts }], {});
+  assert.deepEqual(shiftPlan.toCreate, ['PosShift']);
+  assert.deepEqual(
+    (shiftPlan.models[0] as unknown as { missing: Missing }).missing.map((m) => [m.name, m.unique, m.partial]),
+    [['store_cashier_open_unique', true, true], ['store_register_open_unique', true, true], ['store_openedAt', false, false]],
+  );
+  assert.equal(plan.planAll([{ model: 'PosShift', collection: 'posshifts', declared: shifts }], { posshifts: [ID, ...named(shifts)] }).totals.missing, 0);
+  // A plain (not unique, not partial) index on {store, cashier} is not the one-open-shift rule.
+  const plain = plan.planAll([{ model: 'PosShift', collection: 'posshifts', declared: shifts }], { posshifts: [ID, { name: 'store_cashier_open_unique', key: { store: 1, cashier: 1 } }] });
+  assert.ok(plain.totals.missing + plain.totals.conflicts >= 1);
+
+  const orders = ns.Order.schema.indexes() as Declared;
+  const orderMissing = (plan.planAll([{ model: 'Order', collection: 'orders', declared: orders }], {}).models[0] as unknown as { missing: Missing }).missing;
+  assert.ok(orderMissing.some((m) => m.name === 'store_posShift' && m.partial && !m.unique));
+});

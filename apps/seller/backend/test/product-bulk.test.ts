@@ -924,3 +924,55 @@ test('plan: an import that names no store is 400 STORE_ID_REQUIRED (CO-72) and r
   assert.equal(((await res.json()) as { code: string }).code, 'STORE_ID_REQUIRED');
   assert.equal(writes, 0);
 });
+
+/* ------------------------------------------- Sprint 10: sales channels ------------------------------------------- */
+// EP-34.US01.T01 (D-121): where a product is live goes through the API, the CSV and duplicate. Not sent means online; an update without it keeps it.
+
+test('channels: a new product without Live On is online; pos and both are kept; a wrong value fails the row', async () => {
+  const report = await run(
+    csv(
+      newRow(),
+      newRow({ Handle: 'counter-suit', Title: 'Counter suit', 'Live On': 'POS' }),
+      newRow({ Handle: 'all-suit', Title: 'All suit', 'Live On': 'both' }),
+      newRow({ Handle: 'odd-suit', Title: 'Odd suit', 'Live On': 'shop' }),
+    ),
+  );
+  assert.equal(report.created, 3);
+  assert.equal(report.failed, 1);
+  assert.match(report.rows.find((entry) => entry.handle === 'odd-suit')?.message ?? '', /Live On must be online, pos or both/);
+  assert.equal(row('new-suit').channels, 'online');
+  assert.equal(row('counter-suit').channels, 'pos');
+  assert.equal(row('all-suit').channels, 'both');
+});
+
+test('channels: an import update with an empty Live On keeps the channel; a filled one changes it', async () => {
+  row('blue-suit').channels = 'both';
+  await run(csv({ Handle: 'blue-suit', Title: 'Renamed' }));
+  assert.equal(row('blue-suit').channels, 'both');
+  await run(csv({ Handle: 'blue-suit', 'Live On': 'pos' }));
+  assert.equal(row('blue-suit').channels, 'pos');
+});
+
+test('channels: export writes Live On on the first row of a product (a product before Sprint 10 as online), and the template shows it', async () => {
+  const at = PRODUCT_CSV_COLUMNS.indexOf('Live On');
+  assert.equal(at, PRODUCT_CSV_COLUMNS.length - 1, 'the new column is last, so an older file still lines up');
+  let records = parseCsv(await (await exportGET(authed('GET', '/api/products/export'))).text());
+  assert.equal(records[1]?.[at], 'online');
+  assert.equal(records[2]?.[at], '', 'the second variant row leaves product fields empty');
+  row('blue-suit').channels = 'pos';
+  records = parseCsv(await (await exportGET(authed('GET', '/api/products/export'))).text());
+  assert.equal(records[1]?.[at], 'pos');
+  const template = parseCsv(await (await exportGET(authed('GET', '/api/products/export?template=1'))).text());
+  assert.equal(template[1]?.[at], 'online');
+});
+
+test('channels: PATCH sets the channel, a PATCH without it keeps it, a wrong value is refused (422), and the copy keeps the channel', async () => {
+  assert.equal((await patch(SOURCE, { channels: 'pos' })).status, 200);
+  assert.equal(row('blue-suit').channels, 'pos');
+  assert.equal((await patch(SOURCE, { title: 'Still counter' })).status, 200);
+  assert.equal(row('blue-suit').channels, 'pos');
+  assert.equal((await patch(SOURCE, { channels: 'shop' })).status, 422);
+  assert.equal(row('blue-suit').channels, 'pos');
+  assert.equal((await duplicate(SOURCE)).status, 201);
+  assert.equal(products.find((candidate) => String(candidate.slug).endsWith('-copy'))?.channels, 'pos');
+});

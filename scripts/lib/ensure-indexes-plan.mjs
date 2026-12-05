@@ -28,6 +28,11 @@
 // Sprint 9 (EP-31.US03): the IdempotencyRecord model (idempotencyrecords) declares a unique {user, key} and a TTL on expiresAt; the Order model adds
 // {store, createdAt, _id} and {store, status, createdAt, _id} for paging. A test (ensure-indexes.test.ts) pins them.
 //
+// Sprint 10 (EP-34.US02, D-124): the PosManagerPin model (posmanagerpins) declares a unique {store, user}; the PosShift model (posshifts) declares two unique
+// PARTIAL indexes on status 'open' ({store, cashier}: one open shift per cashier, {store, register}: one per register) and {store, openedAt}; the Order model
+// adds a PARTIAL {store, posShift} (orders with a shift only) for the cash sales of a shift. All are declared on the models, so the plan picks them up; a test
+// (ensure-indexes.test.ts) pins them.
+//
 // The seller backend connects with bufferCommands false, so Mongoose builds no index by itself at runtime. This plan compares the indexes every
 // model DECLARES (schema.indexes()) with the indexes a collection HAS (collection.indexes()) and says which are missing. The script then calls
 // createIndexes() for the models that miss one: it never calls syncIndexes and never drops anything, so an index nobody declares stays.

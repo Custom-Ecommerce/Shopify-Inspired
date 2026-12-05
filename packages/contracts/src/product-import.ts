@@ -25,6 +25,8 @@ export const PRODUCT_CSV_COLUMNS = [
   'SEO Description',
   'Image URLs',
   'Video URLs',
+  // Sprint 10 (D-121): online, pos or both. Last, so a file made before Sprint 10 still lines up; an empty cell means online on a new product and no change on an update.
+  'Live On',
 ] as const;
 
 export type ProductCsvColumn = (typeof PRODUCT_CSV_COLUMNS)[number];

@@ -170,7 +170,7 @@ export const ROUTE_CAPABILITIES: Readonly<Record<string, RouteAccess>> = Object.
   'products/[id]/publish POST': 'products.write',
   'products/[id]/restore POST': 'products.write',
   'products/[id]/unpublish POST': 'products.write',
-  'products/export GET': 'products.read',
+  'products/export GET': 'products.export',
   'products/import POST': 'products.write',
 
   // referrals
@@ -263,6 +263,12 @@ export const ROUTE_CAPABILITIES: Readonly<Record<string, RouteAccess>> = Object.
   'stores/[id]/go-live POST': 'go_live',
   'stores/[id]/orders/[orderId]/confirmation POST': 'orders.write',
   'stores/[id]/plan-usage GET': 'billing.manage',
+  // Sprint 10 (EP-34.US02, D-124): the POS. The manager PIN is the owner's and a manager's own; a shift is opened and closed at the counter (force close: pos.shifts.manage,
+  // checked inside the route).
+  'stores/[id]/pos/pin PUT': 'pos.approve',
+  'stores/[id]/pos/shifts GET': 'pos.shift',
+  'stores/[id]/pos/shifts POST': 'pos.shift',
+  'stores/[id]/pos/shifts/[shiftId]/close POST': 'pos.shift',
   'stores/[id]/readiness GET': 'settings.read',
   // S8-B7: the sales report CSV (owner and manager).
   'stores/[id]/reports/sales GET': 'analytics.read',
@@ -330,6 +336,33 @@ export const ROUTE_CAPABILITIES: Readonly<Record<string, RouteAccess>> = Object.
   'workspace/stores GET': 'account',
   'workspace/stores POST': 'account',
 });
+
+/**
+ * Sprint 10 (EP-34.US02.T01, D-124): EVERY route the cashier may call, written out. test/route-capabilities.test.ts fails when the matrix lets the cashier reach a
+ * route that is not here, or this list names one the cashier cannot reach: each new route needs an explicit cashier decision. The mobile/v1 routes the matrix
+ * allows are still refused to a cashier on a phone (CASHIER_WEB_ONLY in lib/data-plane.ts).
+ */
+export const CASHIER_ROUTES: readonly string[] = Object.freeze([
+  'alerts GET',
+  'alerts/[id]/read POST',
+  'alerts/read-all POST',
+  'alerts/unread-count GET',
+  'inventory GET',
+  'inventory/history GET',
+  'mobile/v1/alerts GET',
+  'mobile/v1/alerts/[id]/read POST',
+  'mobile/v1/alerts/read-all POST',
+  'mobile/v1/products GET',
+  'mobile/v1/products/[id] GET',
+  'preview-token POST',
+  'products GET',
+  'products/[id] GET',
+  'stores/[id] GET',
+  'stores/[id]/pos/shifts GET',
+  'stores/[id]/pos/shifts POST',
+  'stores/[id]/pos/shifts/[shiftId]/close POST',
+  'stores/[id]/settings GET',
+]);
 
 export const NON_STORE_ACCESS = ['account', 'public', 'system', 'owner-only'] as const;
 

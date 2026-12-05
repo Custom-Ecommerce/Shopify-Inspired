@@ -1,5 +1,5 @@
 import type { Types } from 'mongoose';
-import { PRODUCT_SLUG_MAX, PRODUCT_TITLE_MAX } from '@/lib/contracts';
+import { PRODUCT_SLUG_MAX, PRODUCT_TITLE_MAX, productChannelsOf } from '@/lib/contracts';
 import { takenDown } from '@/lib/product-lifecycle';
 import { isDuplicateKeyError } from '@/lib/http';
 import { ProductVariantError, prepareProductVariants } from '@/lib/product-variants';
@@ -41,6 +41,7 @@ interface SourceProduct {
   deliveryCharge?: number | null;
   isFeatured?: boolean | null;
   hideWhenOutOfStock?: boolean | null;
+  channels?: unknown;
   seoTitle?: string | null;
   seoDescription?: string | null;
   seoImage?: Types.ObjectId | null;
@@ -144,6 +145,8 @@ export async function duplicateProduct(storeId: string, productId: string): Prom
         deliveryCharge: source.deliveryCharge ?? null,
         isFeatured: source.isFeatured === true,
         hideWhenOutOfStock: source.hideWhenOutOfStock === true,
+        // Sprint 10: the copy is live where the original is (a product before Sprint 10 copies as online).
+        channels: productChannelsOf(source.channels),
         seoTitle: source.seoTitle ?? null,
         seoDescription: source.seoDescription ?? null,
         seoImage: source.seoImage ?? null,

@@ -1,7 +1,8 @@
 import mongoose, { Schema, type Model, type Types } from 'mongoose';
 
 /** The same values as STAFF_ROLES in @markaz/auth (this package depends on mongoose only). */
-export const STORE_MEMBER_ROLES = ['manager', 'staff', 'support'] as const;
+// Sprint 10 (D-124): cashier, the POS counter role.
+export const STORE_MEMBER_ROLES = ['manager', 'staff', 'support', 'cashier'] as const;
 export const STORE_MEMBER_STATUSES = ['invited', 'active', 'disabled'] as const;
 export type StoreMemberRole = (typeof STORE_MEMBER_ROLES)[number];
 export type StoreMemberStatus = (typeof STORE_MEMBER_STATUSES)[number];
