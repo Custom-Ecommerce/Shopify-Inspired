@@ -101,8 +101,9 @@ export const SELLER_PAYMENT_CREATABLE_FIELDS = ['planKey'] as const;
 export const SELLER_PAYMENT_WRITABLE_FIELDS = ['method', 'reference', 'proofUrl', 'status', 'claimedAt'] as const;
 export const ADMIN_PAYMENT_WRITABLE_FIELDS = ['status', 'decidedBy', 'decidedAt', 'reason', 'periodStart', 'periodEnd'] as const;
 
-// Sprint 6 (S6-B5): the safe fields of the admin's read-only orders view (adminOrdersView row below).
-export const ADMIN_ORDERS_VIEW_FIELDS = ['orderNumber', 'store', 'storeName', 'status', 'paymentMethod', 'total', 'city', 'createdAt', 'updatedAt', 'itemCount', 'items', 'totals', 'statusHistory', 'paymentStatus', 'confirmationStatus'] as const;
+// Sprint 6 (S6-B5): the safe fields of the admin's read-only orders view (adminOrdersView row below). Sprint 10 (S10-B5): channel (online or pos), for the KPI
+// channel split.
+export const ADMIN_ORDERS_VIEW_FIELDS = ['orderNumber', 'store', 'storeName', 'status', 'paymentMethod', 'total', 'city', 'createdAt', 'updatedAt', 'itemCount', 'items', 'totals', 'statusHistory', 'paymentStatus', 'confirmationStatus', 'channel'] as const;
 
 // What a seller may set on a category of their store. store and isDemo are never client-writable.
 // S11-B9a: banner, the category picture (the route checks the media is the store's own image).

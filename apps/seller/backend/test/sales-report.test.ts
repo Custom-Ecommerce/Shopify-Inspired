@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import mongoose from 'mongoose';
 import { NextRequest } from 'next/server';
-import { AuditLog, CommissionEntry, Order, Store, signSession } from '@/lib/services';
+import { AuditLog, CommissionEntry, Order, PosShift, Store, signSession } from '@/lib/services';
 import { SELLER_AUDIENCE } from '@/lib/accounts';
 import { setMembershipLoader } from '../src/lib/data-plane';
 import { rolesForRoute } from '../src/lib/route-capabilities';
@@ -111,7 +111,8 @@ beforeEach(() => {
       lean: () => q,
       cursor: (options: Row) => {
         assert.equal(options.batchSize, SALES_REPORT_BATCH);
-        const picked = rows.map((row) => Object.fromEntries(['_id', ...SALES_REPORT_SELECT.split(' ')].map((field) => [field, row[field]])));
+        // A nested path (posReceipt.cashierName) is returned under its top-level field, as a projection holds it.
+        const picked = rows.map((row) => Object.fromEntries(['_id', ...SALES_REPORT_SELECT.split(/\s+/)].map((field) => field.split('.')[0]!).map((field) => [field, row[field]])));
         return (async function* () {
           for (const row of picked) yield row;
         })();
@@ -169,12 +170,17 @@ test('the file: a BOM, the columns, newest first, money in whole rupees, ISO dat
   const text = await textOf(res);
   assert.equal(text.charCodeAt(0), 0xfeff);
   const lines = linesOf(text);
-  assert.equal(lines[0], '"Order number","Date (ISO)","Status","Payment method","Subtotal","Discount","Delivery","Tax","Total","Commission"');
+  // Sprint 10 (S10-B5): six channel columns at the end; the Sprint 8 columns keep their places, and an online order leaves the counter cells empty.
+  assert.equal(
+    lines[0],
+    '"Order number","Date (ISO)","Status","Payment method","Subtotal","Discount","Delivery","Tax","Total","Commission","Channel","Receipt number","Cashier","Register","Shift opened (ISO)","Payments"',
+  );
+  const online = ',"Online","","","","",""';
   assert.deepEqual(lines.slice(1), [
-    '"ORD-4","2026-11-01T06:00:04.000Z","pending","COD",1000,100,200,50,1150,""',
-    '"ORD-3","2026-11-01T06:00:03.000Z","returned","COD",1000,100,200,50,1150,0',
-    '"ORD-2","2026-11-01T06:00:02.000Z","confirmed","Card",1000,0,200,0,1150,45',
-    '"ORD-1","2026-11-01T06:00:01.000Z","delivered","COD",1000,100,200,50,1150,0',
+    '"ORD-4","2026-11-01T06:00:04.000Z","pending","COD",1000,100,200,50,1150,""' + online,
+    '"ORD-3","2026-11-01T06:00:03.000Z","returned","COD",1000,100,200,50,1150,0' + online,
+    '"ORD-2","2026-11-01T06:00:02.000Z","confirmed","Card",1000,0,200,0,1150,45' + online,
+    '"ORD-1","2026-11-01T06:00:01.000Z","delivered","COD",1000,100,200,50,1150,0' + online,
   ]);
 });
 
@@ -270,7 +276,7 @@ test('every download is audited with who, the role, the filters and the row coun
   assert.deepEqual([audits[0]!.action, audits[0]!.entity, audits[0]!.entityId, audits[0]!.actorId], ['report.sales_exported', 'store', STORE_A, 'seller:' + MANAGER + ':manager']);
   const { at, ...details } = audits[0]!.details;
   assert.ok(at);
-  assert.deepEqual(details, { role: 'manager', filters: { from: '2026-11-01', to: '2026-11-30', status: 'delivered', method: null }, rows: 1, truncated: false });
+  assert.deepEqual(details, { role: 'manager', filters: { from: '2026-11-01', to: '2026-11-30', status: 'delivered', method: null, channel: null }, rows: 1, truncated: false });
 
   failAudit = true;
   const saved = console.error;
@@ -290,4 +296,52 @@ test('the guard is the shared one, not a copy', () => {
   assert.doesNotMatch(source, /\[=\+/, 'no second formula pattern');
   const admin = readFileSync(join(process.cwd(), '..', '..', 'admin', 'backend', 'src', 'lib', 'admin-audit-export.ts'), 'utf8');
   assert.match(admin, /@markaz\/platform-kit\/csv/);
+});
+
+test('S10-B5: counter sales carry the channel, receipt, cashier, register, shift opening and split payments; channel and counter method filters; no commission', async () => {
+  const SHIFT = '65a0000000000000000f0001';
+  orders.push(
+    order({
+      orderId: 'ORD-P1',
+      channel: 'pos',
+      receiptNumber: 'POS-TILL1-000001',
+      posRegister: 'Till 1',
+      posShift: SHIFT,
+      paymentMethod: 'cash',
+      posPayments: [
+        { method: 'cash', amount: 1000 },
+        { method: 'card', amount: 300 },
+      ],
+      posReceipt: { storeName: 'Shop', cashierName: 'Ali Raza' },
+    }),
+    order({ orderId: 'ORD-P2', channel: 'pos', receiptNumber: 'POS-TILL1-000002', posRegister: 'Till 1', posShift: SHIFT, paymentMethod: 'jazzcash', posPayments: [{ method: 'jazzcash', amount: 1150 }], posReceipt: { storeName: 'Shop', cashierName: '=HYPERLINK("x")' } }),
+  );
+  const P = PosShift as any;
+  const saved = P.find;
+  const shiftReads: Row[] = [];
+  P.find = (filter: Row) => {
+    shiftReads.push(filter);
+    return { select: () => ({ lean: async () => (filter.store === STORE_A && filter._id.$in.includes(SHIFT) ? [{ _id: SHIFT, openedAt: new Date('2026-11-01T04:00:00.000Z') }] : []) }) };
+  };
+  try {
+    const lines = linesOf(await textOf(await download()));
+    assert.equal(lines[1], '"ORD-P2","2026-11-01T06:00:07.000Z","delivered","JazzCash",1000,100,200,50,1150,0,"POS","POS-TILL1-000002","\'=HYPERLINK(""x"")","Till 1","2026-11-01T04:00:00.000Z","JazzCash 1150"');
+    assert.equal(lines[2], '"ORD-P1","2026-11-01T06:00:06.000Z","delivered","Cash",1000,100,200,50,1150,0,"POS","POS-TILL1-000001","Ali Raza","Till 1","2026-11-01T04:00:00.000Z","Cash 1000 + Card 300"');
+    assert.equal(shiftReads.length, 1, 'one shift read for the batch');
+    assert.deepEqual(shiftReads[0]!._id.$in, [SHIFT]);
+
+    const ids = async (query: string) => linesOf(await textOf(await download(query))).slice(1).map((line) => line.split(',')[0]);
+    assert.deepEqual(await ids(RANGE + '&channel=pos'), ['"ORD-P2"', '"ORD-P1"']);
+    assert.deepEqual(await ids(RANGE + '&channel=online'), ['"ORD-4"', '"ORD-3"', '"ORD-2"', '"ORD-1"'], 'an order with no channel is online');
+    assert.deepEqual(await ids(RANGE + '&method=cash'), ['"ORD-P1"']);
+    assert.deepEqual(await ids(RANGE + '&method=cod'), ['"ORD-4"', '"ORD-3"', '"ORD-1"'], 'counter cash is not cash on delivery');
+    assert.deepEqual(await ids(RANGE + '&channel=pos&method=card'), [], 'the card part of a split is not the sale method');
+    shiftReads.length = 0;
+    await download(RANGE + '&channel=online');
+    assert.equal(shiftReads.length, 0, 'no shift read without a counter sale');
+    assert.equal((await download(RANGE + '&channel=shop')).status, 400);
+    assert.deepEqual(audits[audits.length - 1]!.details.filters.channel, 'online');
+  } finally {
+    P.find = saved;
+  }
 });

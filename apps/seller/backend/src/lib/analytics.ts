@@ -1,5 +1,5 @@
 import mongoose, { type PipelineStage } from 'mongoose';
-import type { Analytics, AnalyticsFunnel, AnalyticsPeriod } from '@markaz/contracts';
+import type { Analytics, AnalyticsChannel, AnalyticsChannelSales, AnalyticsFunnel, AnalyticsPeriod } from '@markaz/contracts';
 import { countsAsOrder, countsAsRevenue, NOT_AN_ORDER, NOT_REVENUE } from '@/lib/analytics-rules';
 import { DailyStat, Order, Product } from '@/lib/services';
 import { productViewsFor } from '@/lib/storefront-stats';
@@ -16,6 +16,8 @@ export const PERIOD_DAYS: Readonly<Record<AnalyticsPeriod, number>> = Object.fre
 const DAY_MS = 86_400_000;
 export const TOP_CITIES = 5;
 export const TOP_PRODUCTS = 10;
+/** Sprint 10 (S10-B5): the newest cash shifts listed. The same number as the contract's ANALYTICS_SHIFTS_MAX (test/channel-reports.test.ts holds them). */
+export const ANALYTICS_SHIFTS_MAX = 20;
 /** The most distinct city spellings read back to rank (the ranking itself is by orders, then name). */
 const CITY_GROUPS_MAX = 500;
 
@@ -98,6 +100,129 @@ export function productPipeline(store: unknown, since: Date): Row[] {
   ];
 }
 
+/*
+ * Sprint 10 (S10-B5, EP-34.US05.T01): the sales by channel, payment method, cashier and cash shift, in ONE more pipeline. Rows are grouped per status too, so
+ * the page's one rule (orders: not cancelled; revenue and tax: not cancelled, not returned) is applied by analytics-rules, not copied into the pipeline. An
+ * order with no channel is online (every order before Sprint 10); an online order with no method is cash on delivery.
+ */
+/** The most (group, status) rows read back per cashier list and per shift list. */
+export const BREAKDOWN_ROWS_MAX = 500;
+const CHANNEL = { $ifNull: ['$channel', 'online'] };
+const FIGURES = { orders: { $sum: 1 }, revenue: { $sum: { $ifNull: ['$total', 0] } }, tax: { $sum: { $ifNull: ['$taxAmount', 0] } } };
+
+export function channelBreakdownPipeline(store: unknown, since: Date): Row[] {
+  return [
+    { $match: { store, createdAt: { $gte: since }, status: { $nin: [...NOT_AN_ORDER] } } },
+    // Oldest first, so $first is the first sale of a group (a shift's register and cashier, its first sale time).
+    { $sort: { createdAt: 1, _id: 1 } },
+    {
+      $facet: {
+        byChannel: [{ $group: { _id: { channel: CHANNEL, status: '$status' }, ...FIGURES } }],
+        byMethod: [{ $group: { _id: { channel: CHANNEL, method: { $ifNull: ['$paymentMethod', 'cod'] }, status: '$status' }, ...FIGURES } }],
+        byCashier: [
+          { $match: { channel: 'pos', posCashier: { $ne: null } } },
+          { $group: { _id: { cashier: '$posCashier', status: '$status' }, ...FIGURES, name: { $first: '$posReceipt.cashierName' } } },
+          { $sort: { revenue: -1, '_id.cashier': 1 } },
+          { $limit: BREAKDOWN_ROWS_MAX },
+        ],
+        byShift: [
+          { $match: { channel: 'pos', posShift: { $ne: null } } },
+          {
+            $group: {
+              _id: { shift: '$posShift', status: '$status' },
+              ...FIGURES,
+              register: { $first: '$posRegister' },
+              cashierName: { $first: '$posReceipt.cashierName' },
+              firstSaleAt: { $first: '$createdAt' },
+            },
+          },
+          { $sort: { firstSaleAt: -1, '_id.shift': 1 } },
+          { $limit: BREAKDOWN_ROWS_MAX },
+        ],
+      },
+    },
+  ];
+}
+
+interface Figures {
+  orders: number;
+  revenue: number;
+  tax: number;
+}
+
+/** Adds one (group, status) row to its group's figures with the page's rule. */
+function addRow(into: Figures, row: Row): void {
+  const status = String(row._id?.status);
+  if (!countsAsOrder(status)) return;
+  into.orders += whole(row.orders);
+  if (countsAsRevenue(status)) {
+    into.revenue += Math.max(0, whole(row.revenue));
+    into.tax += Math.max(0, whole(row.tax));
+  }
+}
+
+const zero = (): Figures => ({ orders: 0, revenue: 0, tax: 0 });
+const channelOf = (value: unknown): AnalyticsChannel => (value === 'pos' ? 'pos' : 'online');
+const isoOf = (value: unknown): string => {
+  const date = value instanceof Date ? value : new Date(String(value));
+  return Number.isNaN(date.getTime()) ? '' : date.toISOString();
+};
+
+/** Pure: the grouped rows of channelBreakdownPipeline as the wire shape. */
+export function channelSales(facet: Row | undefined): AnalyticsChannelSales {
+  const channels = new Map<AnalyticsChannel, Figures>([
+    ['online', zero()],
+    ['pos', zero()],
+  ]);
+  for (const row of facet?.byChannel ?? []) addRow(channels.get(channelOf(row._id?.channel))!, row);
+
+  const methods = new Map<string, Figures & { channel: AnalyticsChannel; method: string }>();
+  for (const row of facet?.byMethod ?? []) {
+    const channel = channelOf(row._id?.channel);
+    const method = String(row._id?.method ?? 'cod');
+    const key = channel + ':' + method;
+    if (!methods.has(key)) methods.set(key, { channel, method, ...zero() });
+    addRow(methods.get(key)!, row);
+  }
+
+  const cashiers = new Map<string, Figures & { cashierId: string; name: string }>();
+  for (const row of facet?.byCashier ?? []) {
+    const cashierId = String(row._id?.cashier ?? '');
+    if (!cashiers.has(cashierId)) cashiers.set(cashierId, { cashierId, name: '', ...zero() });
+    const entry = cashiers.get(cashierId)!;
+    if (!entry.name && typeof row.name === 'string') entry.name = row.name;
+    addRow(entry, row);
+  }
+
+  const shifts = new Map<string, Figures & { shiftId: string; register: string; cashierName: string; firstSaleAt: string }>();
+  for (const row of facet?.byShift ?? []) {
+    const shiftId = String(row._id?.shift ?? '');
+    const at = isoOf(row.firstSaleAt);
+    if (!shifts.has(shiftId)) shifts.set(shiftId, { shiftId, register: '', cashierName: '', firstSaleAt: at, ...zero() });
+    const entry = shifts.get(shiftId)!;
+    // The shift's first sale is the earliest of its status rows; register and cashier come with it.
+    if (at && (!entry.firstSaleAt || at <= entry.firstSaleAt)) {
+      entry.firstSaleAt = at;
+      if (typeof row.register === 'string') entry.register = row.register;
+      if (typeof row.cashierName === 'string') entry.cashierName = row.cashierName;
+    }
+    if (!entry.register && typeof row.register === 'string') entry.register = row.register;
+    if (!entry.cashierName && typeof row.cashierName === 'string') entry.cashierName = row.cashierName;
+    addRow(entry, row);
+  }
+
+  const hasOrders = (row: Figures) => row.orders > 0;
+  return {
+    byChannel: [...channels.entries()].map(([channel, figures]) => ({ channel, ...figures })),
+    byPaymentMethod: [...methods.values()].filter(hasOrders).sort((a, b) => b.revenue - a.revenue || a.channel.localeCompare(b.channel) || a.method.localeCompare(b.method)),
+    byCashier: [...cashiers.values()].filter(hasOrders).sort((a, b) => b.revenue - a.revenue || a.name.localeCompare(b.name) || a.cashierId.localeCompare(b.cashierId)),
+    byShift: [...shifts.values()]
+      .filter(hasOrders)
+      .sort((a, b) => b.firstSaleAt.localeCompare(a.firstSaleAt) || a.shiftId.localeCompare(b.shiftId))
+      .slice(0, ANALYTICS_SHIFTS_MAX),
+  };
+}
+
 const aggregate = (pipeline: Row[]): Promise<Row[]> => Order.aggregate(pipeline as unknown as PipelineStage[]).allowDiskUse(true) as unknown as Promise<Row[]>;
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -174,10 +299,11 @@ export async function buildAnalytics(storeId: string, period: AnalyticsPeriod, n
   // An aggregate casts nothing: the store is given as the rows hold it.
   const store = new mongoose.Types.ObjectId(storeId);
 
-  const [grouped, cityRows, productRows, statRows, views] = await Promise.all([
+  const [grouped, cityRows, productRows, breakdownRows, statRows, views] = await Promise.all([
     aggregate(byDayStatusPipeline(store, since)),
     aggregate(cityPipeline(store, since)),
     aggregate(productPipeline(store, since)),
+    aggregate(channelBreakdownPipeline(store, since)),
     DailyStat.find({ store: storeId, day: { $gte: range.from, $lte: range.to } } as never)
       .select('day visits productViews addToCart checkoutStarts orders')
       .lean() as unknown as Promise<Row[]>,
@@ -221,5 +347,6 @@ export async function buildAnalytics(storeId: string, period: AnalyticsPeriod, n
       const product = byId.get(String(row._id));
       return { name: String(product?.title ?? row.title ?? ''), slug: typeof product?.slug === 'string' ? product.slug : null, orders: whole(row.orders) };
     }),
+    channels: channelSales(breakdownRows[0]),
   };
 }

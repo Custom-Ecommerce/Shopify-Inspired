@@ -27,6 +27,15 @@ export const adminKpiPeriodSchema = z.object({
   codOrders: count,
 });
 
+/**
+ * Sprint 10 (S10-B5, EP-34.US05.T01): the orders and sales of one period by channel, from the orders themselves (orders = every status but cancelled; sales =
+ * order totals without cancelled and returned). Commission is NOT here: it comes only from the commission ledger, which holds online orders only (a counter
+ * sale never has a commission entry).
+ */
+export const adminKpiChannelSchema = z.object({ orders: count, sales: rupees });
+export const adminKpiChannelsSchema = z.object({ online: adminKpiChannelSchema, pos: adminKpiChannelSchema });
+export type AdminKpiChannels = z.infer<typeof adminKpiChannelsSchema>;
+
 /** Sprint 6 (S6-B5): the KPIs the seller backend computes from the NEW CommissionEntry ledger, orders and subscriptions. Whole rupees. */
 export const adminKpiSchema = z.object({
   periods: z.object({ today: adminKpiPeriodSchema, last7: adminKpiPeriodSchema, last30: adminKpiPeriodSchema }),
@@ -36,6 +45,8 @@ export const adminKpiSchema = z.object({
   ordersByStatus: z.object({ pending: count, confirmed: count, processing: count, dispatched: count, delivered: count, cancelled: count, returned: count }),
   sellersByPlan: z.array(z.object({ planKey: z.string(), status: z.string(), count })),
   topStores: z.array(z.object({ storeId: z.string(), storeName: z.string().nullable(), sales: rupees })).max(5),
+  /** Sprint 10 (S10-B5): optional, an older seller backend does not send it. */
+  channelsByPeriod: z.object({ today: adminKpiChannelsSchema, last7: adminKpiChannelsSchema, last30: adminKpiChannelsSchema }).optional(),
 });
 export type AdminKpi = z.infer<typeof adminKpiSchema>;
 

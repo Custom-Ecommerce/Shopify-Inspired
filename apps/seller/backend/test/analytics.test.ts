@@ -176,14 +176,15 @@ test('the equality also holds with no orders at all', async () => {
 
 test('every pipeline starts with $match on the store and the start of the period, and may use the disk', async () => {
   await buildAnalytics(STORE, '30d', NOW);
-  assert.equal(pipelines.length, 3);
+  // Sprint 10 (S10-B5): the fourth is the channel, payment method, cashier and shift breakdown.
+  assert.equal(pipelines.length, 4);
   for (const pipeline of pipelines) {
     const match = pipeline[0]!.$match;
     assert.ok(match.store instanceof mongoose.Types.ObjectId);
     assert.equal(String(match.store), STORE);
     assert.equal(match.createdAt.$gte.toISOString(), '2026-10-27T00:00:00.000Z');
   }
-  assert.deepEqual(diskUse, [true, true, true]);
+  assert.deepEqual(diskUse, [true, true, true, true]);
   assert.deepEqual(Object.values(PERIOD_DAYS), [7, 30, 90], 'the range can never be longer than 90 days');
   assert.equal(periodStart(NOW, 90).toISOString(), '2026-08-28T00:00:00.000Z');
 });

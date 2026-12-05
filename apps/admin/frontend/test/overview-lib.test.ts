@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { KPI_PERIODS, kpiTiles, planRows, topStoreRows, outboxRows, overviewTiles, storeRows, storeStatusHref, syncStatusHref, updatedLabel } from "../lib/overview";
+import { KPI_PERIODS, channelRows, kpiTiles, planRows, topStoreRows, outboxRows, overviewTiles, storeRows, storeStatusHref, syncStatusHref, updatedLabel } from "../lib/overview";
 import type { AdminOverview } from "../lib/contracts";
 
 const NOW = new Date("2026-10-11T10:00:00.000Z");
@@ -144,4 +144,24 @@ test("SB-F1: the commission tile holds card and COD commission, with both named:
   // 4% of Rs. 2,000 of cash on delivery.
   assert.deepEqual([at(80).value, at(80).hint], ["Rs. 120", "Card Rs. 40 · COD Rs. 80"]);
   assert.deepEqual([at(undefined).value, at(undefined).hint], ["Rs. 40", "Card Rs. 40 · COD Rs. 0"], "an older seller backend");
+});
+
+// ------------------------------------------------------------------------------------------------ Sprint 10 (S10-B5): the channel split
+
+test("S10-B5: the channel split shows online and counter sales of the chosen period; commission only on the online row; none from an older backend", () => {
+  const split = { online: { orders: 3, sales: 3000 }, pos: { orders: 2, sales: 1700 } };
+  const kpi = {
+    ...overview.kpi!,
+    periods: { ...overview.kpi!.periods, last7: { ...overview.kpi!.periods.last7, codCommission: 20 } },
+    channelsByPeriod: { today: split, last7: { online: { orders: 1, sales: 1000 }, pos: { orders: 1, sales: 1200 } }, last30: split },
+  };
+  assert.deepEqual(channelRows(kpi, "last7"), [
+    { key: "online", label: "Online store", sales: "Rs. 1,000", hint: "1 order, commission Rs. 300" },
+    { key: "pos", label: "Counter (POS)", sales: "Rs. 1,200", hint: "1 order, no commission" },
+  ]);
+  assert.equal(channelRows(kpi, "today")[1]!.sales, "Rs. 1,700");
+  assert.deepEqual(channelRows(overview.kpi!, "today"), []);
+  const view = fs.readFileSync(path.join(process.cwd(), "components", "overview", "overview-view.tsx"), "utf8");
+  assert.match(view, /channelRows\(kpi, period\)/);
+  assert.match(view, /Commission is charged on online orders only/);
 });

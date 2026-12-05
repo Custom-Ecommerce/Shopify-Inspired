@@ -1,4 +1,5 @@
-import type { AdminKpi } from '@markaz/contracts';
+import type { AdminKpi, AdminKpiChannels } from '@markaz/contracts';
+import { countsAsOrder, countsAsRevenue } from '@/lib/analytics-rules';
 import { CommissionEntry, Order, Store, Subscription, User, assertCan } from '@/lib/services';
 
 /**
@@ -11,6 +12,9 @@ import { CommissionEntry, Order, Store, Subscription, User, assertCan } from '@/
  *   COD commission                        the same entries and their reversals: minus the sum of balanceEffect (0 at a 0% rate)
  *   unsettled balance                     the sum of balanceEffect of the entries with no settledAt
  *   periods                               today, last 7 and last 30 days, in Asia/Karachi calendar days (UTC+5, no daylight saving)
+ *   channels (Sprint 10, S10-B5)          orders and order totals per channel (online, pos) from the ORDERS, with the analytics rule (orders: not cancelled;
+ *                                         sales: not cancelled, not returned). Commission stays the ledger's, and the ledger holds online orders only: a counter
+ *                                         sale never writes a commission entry, so commission is the online orders' commission.
  */
 
 const DAY_MS = 86_400_000;
@@ -95,12 +99,38 @@ export function toSellersByPlan(groups: unknown, sellerTotal: number): AdminKpi[
   return rows.sort((a, b) => b.count - a.count || a.planKey.localeCompare(b.planKey));
 }
 
+/** Sprint 10 (S10-B5): one period's orders by channel and status (at most 2 x 6 rows). An order with no channel is online. */
+export function channelPipeline(start: Date, end: Date): Array<Record<string, unknown>> {
+  return [
+    { $match: { createdAt: { $gte: start, $lte: end }, status: { $ne: 'cancelled' } } },
+    { $group: { _id: { channel: { $ifNull: ['$channel', 'online'] }, status: '$status' }, orders: { $sum: 1 }, sales: { $sum: { $ifNull: ['$total', 0] } } } },
+  ];
+}
+
+/** Pure: the grouped rows of one period as { online, pos }. A row of any other shape is ignored, a channel with none is zero. */
+export function toChannelSplit(groups: unknown): AdminKpiChannels {
+  const out: AdminKpiChannels = { online: { orders: 0, sales: 0 }, pos: { orders: 0, sales: 0 } };
+  for (const g of Array.isArray(groups) ? groups : []) {
+    if (typeof g !== 'object' || g === null) continue;
+    const id = (g as { _id?: unknown })._id;
+    if (typeof id !== 'object' || id === null) continue;
+    const { channel, status } = id as { channel?: unknown; status?: unknown };
+    if (typeof status !== 'string' || !countsAsOrder(status)) continue;
+    const row = g as { orders?: unknown; sales?: unknown };
+    const into = out[channel === 'pos' ? 'pos' : 'online'];
+    into.orders += Math.max(0, n(row.orders));
+    if (countsAsRevenue(status)) into.sales += Math.max(0, n(row.sales));
+  }
+  return out;
+}
+
 type Agg = Array<Record<string, any>>;
 
 export async function buildKpi(now: Date = new Date()): Promise<AdminKpi> {
-  assertCan('admin', 'read', 'adminOrdersView', ['status', 'total', 'createdAt']);
+  assertCan('admin', 'read', 'adminOrdersView', ['status', 'total', 'createdAt', 'channel']);
   const start = periodStarts(now);
   const [today, last7, last30] = (await Promise.all([start.today, start.last7, start.last30].map((from) => CommissionEntry.aggregate(periodPipeline(from, now) as never)))) as Agg[];
+  const [channelsToday, channels7, channels30] = (await Promise.all([start.today, start.last7, start.last30].map((from) => Order.aggregate(channelPipeline(from, now) as never)))) as Agg[];
   const [unsettled, statusGroups, ordersToday, orders7, orders30, planGroups, sellerTotal, topGroups] = await Promise.all([
     CommissionEntry.aggregate([{ $match: { settledAt: null } }, { $group: { _id: null, total: { $sum: '$balanceEffect' } } }] as never) as unknown as Promise<Agg>,
     Order.aggregate([{ $group: { _id: '$status', count: { $sum: 1 } } }] as never) as unknown as Promise<Agg>,
@@ -126,5 +156,6 @@ export async function buildKpi(now: Date = new Date()): Promise<AdminKpi> {
     ordersByStatus: toStatusCounts(statusGroups),
     sellersByPlan: toSellersByPlan(planGroups, n(sellerTotal)),
     topStores: topGroups.map((row) => ({ storeId: String(row._id), storeName: names.get(String(row._id)) ?? null, sales: n(row.sales) })),
+    channelsByPeriod: { today: toChannelSplit(channelsToday), last7: toChannelSplit(channels7), last30: toChannelSplit(channels30) },
   };
 }

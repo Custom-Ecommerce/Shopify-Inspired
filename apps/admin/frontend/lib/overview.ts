@@ -142,3 +142,23 @@ export function planRows(kpi: NonNullable<AdminOverview["kpi"]>): Array<{ key: s
 export function topStoreRows(kpi: NonNullable<AdminOverview["kpi"]>): Array<{ key: string; name: string; sales: string; href: string }> {
   return kpi.topStores.map((store) => ({ key: store.storeId, name: store.storeName ?? "Unnamed store", sales: money(store.sales), href: "/orders?store=" + store.storeId }));
 }
+
+/** Sprint 10 (S10-B5): one row per sales channel of a period. Commission is the ledger's and the ledger holds online orders only. */
+export interface ChannelRow {
+  key: "online" | "pos";
+  label: string;
+  sales: string;
+  /** The orders and the commission, as one line. */
+  hint: string;
+}
+
+/** The channel split of one period: online store and counter (POS). Empty when an older seller backend sent no split. */
+export function channelRows(kpi: NonNullable<AdminOverview["kpi"]>, period: KpiPeriodKey): ChannelRow[] {
+  const split = kpi.channelsByPeriod?.[period];
+  if (!split) return [];
+  const p = kpi.periods[period];
+  return [
+    { key: "online", label: "Online store", sales: money(split.online.sales), hint: plural(split.online.orders, "order") + ", commission " + money(p.commission + (p.codCommission ?? 0)) },
+    { key: "pos", label: "Counter (POS)", sales: money(split.pos.sales), hint: plural(split.pos.orders, "order") + ", no commission" },
+  ];
+}

@@ -3,10 +3,10 @@ import * as csvNs from '@markaz/platform-kit/csv';
 import type { SalesReportQuery } from '@markaz/contracts';
 import { auditActorOf, type AuthContext } from '@/lib/auth';
 import { unwrapCjs } from '@/lib/cjs';
-import { SALES_REPORT_COLUMNS, SALES_REPORT_MAX_DAYS, SALES_REPORT_ROW_CAP } from '@/lib/contracts';
+import { ORDER_CHANNEL_PAYMENT_LABELS, SALES_REPORT_COLUMNS, SALES_REPORT_MAX_DAYS, SALES_REPORT_ROW_CAP } from '@/lib/contracts';
 import { HttpError } from '@/lib/http';
 import { createdAtRange, pakistanDayStart } from '@/lib/orders';
-import { CommissionEntry, Order, writeAuditLog } from '@/lib/services';
+import { CommissionEntry, Order, PosShift, writeAuditLog } from '@/lib/services';
 
 /*
  * Sprint 8 (S8-B7, D-118): the sales report. One CSV line per order of ONE store, newest first, at most SALES_REPORT_ROW_CAP (the cap is applied after the
@@ -15,6 +15,10 @@ import { CommissionEntry, Order, writeAuditLog } from '@/lib/services';
  *
  * Commission is what the ledger holds for the order: its commission entries net of their reversals (a cancelled or returned order shows what is left, often 0).
  * A cash-on-delivery order at 0% has an entry and shows 0; an order with no entry (not delivered or paid yet) shows nothing.
+ *
+ * Sprint 10 (S10-B5, EP-34.US05.T01): six columns at the END (the Sprint 8 columns keep their places): Channel (Online / POS), the counter's receipt number,
+ * cashier (the name the receipt printed), register, the time the sale's cash shift was opened (one PosShift read per batch, only when a batch has counter
+ * sales) and the split payments. A counter sale never has commission: its Commission cell is 0. Filters ?channel=online|pos and the counter's methods.
  */
 
 const { CSV_BOM, csvLine } = unwrapCjs(csvNs) as typeof csvNs;
@@ -26,7 +30,10 @@ const DAY_MS = 86_400_000;
 const PAKISTAN_OFFSET_MS = 5 * 3_600_000;
 const COMMISSION_TYPES = ['cod_commission', 'card_commission'];
 /** The only fields of an order this report reads. */
-export const SALES_REPORT_SELECT = 'orderId createdAt status paymentMethod subtotal discountAmount deliveryCharges taxAmount total';
+export const SALES_REPORT_SELECT =
+  'orderId createdAt status paymentMethod subtotal discountAmount deliveryCharges taxAmount total channel receiptNumber posRegister posShift posPayments posReceipt.cashierName';
+/** Every method that is not cash on delivery: ?method=cod keeps an online order with no recorded method. */
+const NOT_COD = ['card', 'cash', 'jazzcash', 'easypaisa', 'other'];
 
 export const TRUNCATED_NOTE = 'Truncated: only the newest ' + SALES_REPORT_ROW_CAP + ' orders are in this file. Narrow the dates or the filters.';
 
@@ -54,7 +61,8 @@ export function salesReportFilter(storeId: string, query: SalesReportQuery, rang
     store: new mongoose.Types.ObjectId(storeId),
     createdAt: createdAtRange(range.from, range.to),
     ...(query.status ? { status: query.status } : {}),
-    ...(query.method === 'card' ? { paymentMethod: 'card' } : query.method === 'cod' ? { paymentMethod: { $ne: 'card' } } : {}),
+    ...(query.method === undefined ? {} : query.method === 'cod' ? { paymentMethod: { $nin: NOT_COD } } : { paymentMethod: query.method }),
+    ...(query.channel === 'pos' ? { channel: 'pos' } : query.channel === 'online' ? { channel: { $ne: 'pos' } } : {}),
   };
 }
 
@@ -74,20 +82,55 @@ async function commissionsOf(storeId: string, orderIds: unknown[]): Promise<Map<
   return sums;
 }
 
-function reportLine(row: Row, commission: number | undefined): string {
+const isoOf = (value: unknown): string => {
+  if (value === null || value === undefined) return '';
+  const date = value instanceof Date ? value : new Date(String(value));
+  return Number.isNaN(date.getTime()) ? '' : date.toISOString();
+};
+
+const methodLabel = (method: unknown): string =>
+  typeof method === 'string' && Object.prototype.hasOwnProperty.call(ORDER_CHANNEL_PAYMENT_LABELS, method) ? ORDER_CHANNEL_PAYMENT_LABELS[method as keyof typeof ORDER_CHANNEL_PAYMENT_LABELS] : '';
+
+/** "Cash 500 + Card 300": the counter's payments as taken (cash before change). */
+export function paymentsText(payments: unknown): string {
+  if (!Array.isArray(payments)) return '';
+  return payments
+    .map((payment: Row) => (methodLabel(payment?.method) ? methodLabel(payment.method) + ' ' + rupees(payment.amount) : ''))
+    .filter(Boolean)
+    .join(' + ');
+}
+
+/** When each counter shift of these rows was opened: one read of this store's shifts, none when the rows have no counter sale. */
+async function shiftsOpenedOf(storeId: string, rows: readonly Row[]): Promise<Map<string, string>> {
+  const ids = [...new Set(rows.filter((row) => row.channel === 'pos' && row.posShift).map((row) => String(row.posShift)))];
+  if (ids.length === 0) return new Map();
+  const shifts = (await PosShift.find({ store: storeId, _id: { $in: ids } } as never)
+    .select('openedAt')
+    .lean()) as unknown as Row[];
+  return new Map(shifts.map((shift) => [String(shift._id), isoOf(shift.openedAt)]));
+}
+
+function reportLine(row: Row, commission: number | undefined, shiftsOpened: ReadonlyMap<string, string>): string {
   const created = row.createdAt instanceof Date ? row.createdAt : new Date(row.createdAt);
+  const pos = row.channel === 'pos';
   return csvLine([
     String(row.orderId ?? ''),
     Number.isNaN(created.getTime()) ? '' : created.toISOString(),
     String(row.status ?? ''),
-    row.paymentMethod === 'card' ? 'Card' : 'COD',
+    pos ? methodLabel(row.paymentMethod) : row.paymentMethod === 'card' ? 'Card' : 'COD',
     rupees(row.subtotal),
     rupees(row.discountAmount),
     rupees(row.deliveryCharges),
     rupees(row.taxAmount),
     rupees(row.total),
-    // "+ 0" turns a negative zero into 0.
-    commission === undefined ? null : commission + 0,
+    // "+ 0" turns a negative zero into 0. A counter sale has no commission entry: 0.
+    commission === undefined ? (pos ? 0 : null) : commission + 0,
+    pos ? 'POS' : 'Online',
+    pos ? String(row.receiptNumber ?? '') : '',
+    pos ? String(row.posReceipt?.cashierName ?? '') : '',
+    pos ? String(row.posRegister ?? '') : '',
+    pos && row.posShift ? (shiftsOpened.get(String(row.posShift)) ?? '') : '',
+    pos ? paymentsText(row.posPayments) : '',
   ]);
 }
 
@@ -102,8 +145,8 @@ export async function* salesReportPieces(storeId: string, filter: Record<string,
     .cursor({ batchSize: SALES_REPORT_BATCH }) as unknown as AsyncIterable<Row>;
   let batch: Row[] = [];
   const flush = async (): Promise<string> => {
-    const commissions = await commissionsOf(storeId, batch.map((row) => row._id));
-    const text = batch.map((row) => reportLine(row, commissions.get(String(row._id)))).join('');
+    const [commissions, shiftsOpened] = await Promise.all([commissionsOf(storeId, batch.map((row) => row._id)), shiftsOpenedOf(storeId, batch)]);
+    const text = batch.map((row) => reportLine(row, commissions.get(String(row._id)), shiftsOpened)).join('');
     batch = [];
     return text;
   };
@@ -143,7 +186,7 @@ export async function salesReportResponse(storeId: string, ctx: AuthContext, que
   try {
     await writeAuditLog('report.sales_exported', 'store', storeId, auditActorOf(ctx), {
       role: ctx.storeRole ?? 'owner',
-      filters: { from: range.from, to: range.to, status: query.status ?? null, method: query.method ?? null },
+      filters: { from: range.from, to: range.to, status: query.status ?? null, method: query.method ?? null, channel: query.channel ?? null },
       rows,
       truncated,
       at: new Date().toISOString(),

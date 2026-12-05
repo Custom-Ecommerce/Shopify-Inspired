@@ -13,7 +13,7 @@ import type { AdminOverview } from "@/lib/contracts";
 import { formatDateTime, formatRelative } from "@/lib/format";
 import { useAdminFetch } from "@/lib/hooks/use-admin-fetch";
 import { TrafficCard } from "@/components/overview/traffic-card";
-import { KPI_PERIODS, kpiTiles, planRows, topStoreRows, outboxRows, overviewTiles, storeRows, updatedLabel, type KpiPeriodKey, type OverviewRow, type OverviewTile } from "@/lib/overview";
+import { KPI_PERIODS, channelRows, kpiTiles, planRows, topStoreRows, outboxRows, overviewTiles, storeRows, updatedLabel, type KpiPeriodKey, type OverviewRow, type OverviewTile } from "@/lib/overview";
 
 function TileCard({ tile }: { tile: OverviewTile }) {
   return (
@@ -109,6 +109,25 @@ function KpiSection({ kpi }: { kpi: NonNullable<AdminOverview["kpi"]> }) {
           </Card>
         ))}
       </div>
+      {channelRows(kpi, period).length > 0 ? (
+        <Card data-slot="kpi-channels">
+          <CardHeader>
+            <CardTitle>By channel</CardTitle>
+            <CardDescription>Order totals without cancelled and returned orders. Commission is charged on online orders only.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <ul className="grid gap-3 sm:grid-cols-2">
+              {channelRows(kpi, period).map((row) => (
+                <li key={row.key} className="flex flex-col gap-1 rounded-lg border p-4">
+                  <span className="text-sm font-medium text-muted-foreground">{row.label}</span>
+                  <span className="text-2xl font-bold tabular-nums tracking-tight">{row.sales}</span>
+                  <span className="text-xs text-muted-foreground">{row.hint}</span>
+                </li>
+              ))}
+            </ul>
+          </CardContent>
+        </Card>
+      ) : null}
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>
           <CardHeader>

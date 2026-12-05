@@ -21,6 +21,30 @@ export const analyticsFunnelSchema = z.object({
 });
 export type AnalyticsFunnel = z.infer<typeof analyticsFunnelSchema>;
 
+/**
+ * Sprint 10 (S10-B5, EP-34.US05.T01): the sales of the period by channel (online storefront, pos counter), by payment method, by cashier and by cash shift.
+ * The same rule as the rest of the page: orders = every status but cancelled; revenue and tax = without cancelled and returned. Revenue is the order total
+ * (delivery and tax included), tax the order's taxAmount (inside the prices when the store's tax is inclusive). Whole rupees.
+ * A counter sale is counted under the ONE payment method that paid most of it (the order's paymentMethod); the CSV export has the full split.
+ */
+export const ANALYTICS_CHANNELS = ['online', 'pos'] as const;
+export type AnalyticsChannel = (typeof ANALYTICS_CHANNELS)[number];
+export const ANALYTICS_SHIFTS_MAX = 20;
+const money = z.number().int().min(0);
+const salesFigures = { orders: count, revenue: money, tax: money };
+
+export const analyticsChannelSalesSchema = z.object({
+  /** Always both channels, online first, 0 where none. */
+  byChannel: z.array(z.object({ channel: z.enum(ANALYTICS_CHANNELS), ...salesFigures })),
+  /** Highest revenue first. method: cod/card online; cash/card/jazzcash/easypaisa/other at the counter. */
+  byPaymentMethod: z.array(z.object({ channel: z.enum(ANALYTICS_CHANNELS), method: z.string(), ...salesFigures })),
+  /** Counter sales only, highest revenue first. name is the cashier's name as the receipt printed it. */
+  byCashier: z.array(z.object({ cashierId: z.string(), name: z.string(), ...salesFigures })),
+  /** Counter sales only, the newest ANALYTICS_SHIFTS_MAX shifts of the period (by their first sale). */
+  byShift: z.array(z.object({ shiftId: z.string(), register: z.string(), cashierName: z.string(), firstSaleAt: z.string(), ...salesFigures })),
+});
+export type AnalyticsChannelSales = z.infer<typeof analyticsChannelSalesSchema>;
+
 /** GET /api/analytics. The shape the seller analytics page reads (ID-28, S8-B7). Days are UTC; money is whole rupees. */
 export const analyticsSchema = z.object({
   period: z.enum(ANALYTICS_PERIODS),
@@ -37,6 +61,8 @@ export const analyticsSchema = z.object({
   traffic: z.array(z.object({ date: z.string(), visits: count })),
   topByViews: z.array(z.object({ name: z.string(), slug: z.string(), views: count })),
   topByOrders: z.array(z.object({ name: z.string(), slug: z.string().nullable(), orders: count })),
+  /** Sprint 10 (S10-B5): optional, an older backend does not send it. */
+  channels: analyticsChannelSalesSchema.optional(),
 });
 
 export type Analytics = z.infer<typeof analyticsSchema>;

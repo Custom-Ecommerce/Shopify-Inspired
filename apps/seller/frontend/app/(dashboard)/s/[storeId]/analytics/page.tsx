@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { BarChart, Bar, XAxis, YAxis, PieChart, Pie, Cell } from "recharts";
 import { DollarSign, ShoppingCart } from "lucide-react";
 import type { Analytics, AnalyticsPeriod } from "@markaz/contracts/analytics";
+import { ChannelSalesSection } from "@/components/dashboard/ChannelSalesSection";
 import { SalesExportButton } from "@/components/dashboard/SalesExportButton";
 import { ChartCard } from "@/components/dashboard/shared/ChartCard";
 import { EmptyState } from "@/components/dashboard/shared/EmptyState";
@@ -34,7 +35,8 @@ import { periodRange } from "@/lib/sales-export";
 
 /**
  * Sprint 8 (S8-B7, D-118): the store's analytics: the funnel and visits from the anonymous counters, sales from the orders, top products by views and by
- * orders, for 7, 30 or 90 days. For the owner and managers.
+ * orders, for 7, 30 or 90 days. For the owner and managers. Sprint 10 (S10-B5): sales by channel, payment method, cashier and cash shift, and the CSV by
+ * channel.
  */
 
 const STATUS_COLORS: Record<string, string> = {
@@ -109,7 +111,7 @@ export default function DashboardAnalyticsPage() {
   return (
     <div className="flex w-full min-w-0 flex-col gap-6 p-4 sm:p-8">
       <PageHeader title="Analytics" description="Visits, the path to an order, and sales" className="mb-0">
-        <SalesExportButton filters={periodRange(days, new Date())} />
+        <SalesExportButton filters={periodRange(days, new Date())} channelPicker />
       </PageHeader>
 
       <Tabs
@@ -185,6 +187,8 @@ export default function DashboardAnalyticsPage() {
             <MetricTile label="Avg Order Value" value={`PKR ${data.avgOrderValue.toLocaleString()}`} icon={DollarSign} coinVariant="brand" />
             <MetricTile label="Total Orders" value={data.totalOrders} icon={ShoppingCart} />
           </div>
+
+          {data.channels ? <ChannelSalesSection channels={data.channels} /> : null}
 
           <ChartCard title="Revenue" description="Daily order totals, without cancelled and returned orders">
             <ChartContainer config={revenueChartConfig} className="h-[260px] w-full">
