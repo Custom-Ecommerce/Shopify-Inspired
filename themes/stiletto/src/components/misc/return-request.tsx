@@ -43,7 +43,7 @@ export function ReturnRequest({ orderId, phone }: { orderId: string; phone: stri
 
   if (request.status === "done" && request.created) {
     return (
-      <section className="mt-5 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-xs text-emerald-900" role="status">
+      <section className="mt-5 rounded-xl border border-(--st-emerald-200) bg-(--st-emerald-50) p-4 text-xs text-(--st-emerald-900)" role="status">
         <p className="font-bold uppercase tracking-wider">Return requested</p>
         <p className="mt-1">
           Your return number is <span className="font-mono font-bold">{request.created.returnNumber}</span>. The store will review it and contact you.
@@ -58,7 +58,7 @@ export function ReturnRequest({ orderId, phone }: { orderId: string; phone: stri
         <button
           type="button"
           onClick={() => setOpened(true)}
-          className="h-11 w-full rounded-lg border border-black bg-white text-xs font-bold uppercase tracking-widest text-black hover:bg-gray-100"
+          className="h-11 w-full rounded-lg border border-(--ink-solid) bg-(--panel) text-xs font-bold uppercase tracking-widest text-(--ink-solid) hover:bg-(--st-gray-100)"
         >
           Request a return
         </button>
@@ -68,12 +68,12 @@ export function ReturnRequest({ orderId, phone }: { orderId: string; phone: stri
 
   const eligibility = request.eligibility;
   return (
-    <section className="mt-5 rounded-xl border border-gray-200 p-4 text-xs" aria-label="Request a return">
-      <h3 className="text-sm font-bold uppercase tracking-wider text-gray-800">Request a return</h3>
-      {request.status === "loading" ? <p className="mt-2 text-gray-500">Checking what can be returned...</p> : null}
-      {request.status === "not_found" ? <p className="mt-2 text-rose-700">We could not find this order. Please check the order number and phone.</p> : null}
-      {request.status === "error" ? <p className="mt-2 text-rose-700">{request.message}</p> : null}
-      {eligibility && !eligibility.eligible ? <p className="mt-2 text-gray-700">{INELIGIBLE[eligibility.reason ?? "nothing_left"]}</p> : null}
+    <section className="mt-5 rounded-xl border border-(--st-gray-200) p-4 text-xs" aria-label="Request a return">
+      <h3 className="text-sm font-bold uppercase tracking-wider text-(--st-gray-800)">Request a return</h3>
+      {request.status === "loading" ? <p className="mt-2 text-(--st-gray-500)">Checking what can be returned...</p> : null}
+      {request.status === "not_found" ? <p className="mt-2 text-(--st-rose-700)">We could not find this order. Please check the order number and phone.</p> : null}
+      {request.status === "error" ? <p className="mt-2 text-(--st-rose-700)">{request.message}</p> : null}
+      {eligibility && !eligibility.eligible ? <p className="mt-2 text-(--st-gray-700)">{INELIGIBLE[eligibility.reason ?? "nothing_left"]}</p> : null}
 
       {eligibility?.eligible ? (
         <form
@@ -84,7 +84,7 @@ export function ReturnRequest({ orderId, phone }: { orderId: string; phone: stri
             void request.submit({ orderId, phone, items, reasonCode, note: note.trim() === "" ? null : note.trim() });
           }}
         >
-          <p className="text-gray-600">
+          <p className="text-(--st-gray-600)">
             You can return items for {eligibility.windowDays} {eligibility.windowDays === 1 ? "day" : "days"} after delivery. Choose how many of each item.
           </p>
           <ul className="flex flex-col gap-2">
@@ -94,13 +94,13 @@ export function ReturnRequest({ orderId, phone }: { orderId: string; phone: stri
                 const id = "return-qty-" + keyOf(line);
                 return (
                   <li key={keyOf(line)} className="flex items-center justify-between gap-3">
-                    <label htmlFor={id} className="min-w-0 flex-1 break-words font-medium text-gray-800">
+                    <label htmlFor={id} className="min-w-0 flex-1 break-words font-medium text-(--st-gray-800)">
                       {line.productTitle}
                       {line.variantTitle && line.variantTitle !== "Default" ? " (" + line.variantTitle + ")" : ""}
                     </label>
                     <select
                       id={id}
-                      className="h-11 rounded-lg border border-gray-300 bg-white px-2"
+                      className="h-11 rounded-lg border border-(--st-gray-300) bg-(--panel) px-2"
                       value={quantities[keyOf(line)] ?? 0}
                       onChange={(event) => setQuantities({ ...quantities, [keyOf(line)]: Number(event.target.value) })}
                     >
@@ -115,8 +115,8 @@ export function ReturnRequest({ orderId, phone }: { orderId: string; phone: stri
               })}
           </ul>
           <label className="flex flex-col gap-1">
-            <span className="font-bold uppercase tracking-wider text-gray-800">Reason</span>
-            <select className="h-11 rounded-lg border border-gray-300 bg-white px-2" value={reasonCode} onChange={(event) => setReasonCode(event.target.value as ReturnReasonCode)}>
+            <span className="font-bold uppercase tracking-wider text-(--st-gray-800)">Reason</span>
+            <select className="h-11 rounded-lg border border-(--st-gray-300) bg-(--panel) px-2" value={reasonCode} onChange={(event) => setReasonCode(event.target.value as ReturnReasonCode)}>
               {REASONS.map((reason) => (
                 <option key={reason.value} value={reason.value}>
                   {reason.label}
@@ -125,18 +125,18 @@ export function ReturnRequest({ orderId, phone }: { orderId: string; phone: stri
             </select>
           </label>
           <label className="flex flex-col gap-1">
-            <span className="font-bold uppercase tracking-wider text-gray-800">Note (optional)</span>
-            <textarea className="rounded-lg border border-gray-300 p-2" rows={3} maxLength={300} value={note} onChange={(event) => setNote(event.target.value)} />
+            <span className="font-bold uppercase tracking-wider text-(--st-gray-800)">Note (optional)</span>
+            <textarea className="rounded-lg border border-(--st-gray-300) p-2" rows={3} maxLength={300} value={note} onChange={(event) => setNote(event.target.value)} />
           </label>
           {request.message ? (
-            <p role="alert" className="text-rose-700">
+            <p role="alert" className="text-(--st-rose-700)">
               {request.message}
             </p>
           ) : null}
           <button
             type="submit"
             disabled={items.length === 0 || request.status === "submitting"}
-            className="h-11 w-full rounded-lg bg-black text-xs font-bold uppercase tracking-widest text-white disabled:opacity-50"
+            className="h-11 w-full rounded-lg bg-(--cta-strong) text-xs font-bold uppercase tracking-widest text-(--cta-strong-foreground) disabled:opacity-50"
           >
             {request.status === "submitting" ? "Sending..." : "Send return request"}
           </button>

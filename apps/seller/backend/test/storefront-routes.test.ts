@@ -216,6 +216,15 @@ const row = (n: number, overrides: Record<string, any> = {}) => ({
   ...overrides,
 });
 
+test('S11-B6: a list product carries hoverImage only when it has a second picture', async () => {
+  storeRow = { status: 'active' };
+  productRows = [row(1, { media: [{ url: 'https://res.cloudinary.com/demo/a.jpg', alt: 'Front' }, { url: 'https://res.cloudinary.com/demo/b.jpg', alt: '' }] }), row(2)];
+  const body = await (await productsGET(get('/x'), idCtx(STORE_ID))).json();
+  assert.equal(storefrontProductListResponseSchema.safeParse(body).success, true);
+  assert.deepEqual(body.data[0].hoverImage, { url: 'https://res.cloudinary.com/demo/b.jpg', alt: 'Shirt 1' });
+  assert.equal('hoverImage' in body.data[1], false);
+});
+
 test('products returns the page envelope and matches the contract', async () => {
   storeRow = { status: 'active' };
   productRows = [row(1), row(2)];
@@ -255,13 +264,13 @@ test('products clamps limit to 48 and page to its bounds', async () => {
   }
 });
 
-test('products always scope to the store and to published items, and project media to one entry', async () => {
+test('products always scope to the store and to published items, and project media to two entries', async () => {
   storeRow = { status: 'active' };
   await productsGET(get('/x'), idCtx(STORE_ID));
   const call = calls.productFind[0];
   assert.equal(call.filter.store, STORE_ID);
   assert.equal(call.filter.isPublished, true);
-  assert.deepEqual(call.projection.media, { $slice: 1 });
+  assert.deepEqual(call.projection.media, { $slice: 2 });
   assert.deepEqual(call.sort, { createdAt: -1, _id: -1 });
 });
 
@@ -407,4 +416,15 @@ test('the summary is the from price, the compare-at of the cheapest variant, and
   const sold = await (await productsGET(get('/x'), idCtx(STORE_ID))).json();
   assert.equal(sold.data[0].stockStatus, 'out_of_stock', 'out of stock only when every variant is');
   assert.equal(sold.data[0].defaultVariantId, dear);
+});
+
+test('S11-B9a: a list product carries featured only when the seller ticked it, and the tick is selected', async () => {
+  // S11-B10: the test never set its store (beforeEach clears it), so the route answered STORE_NOT_FOUND before reading a product.
+  storeRow = { status: 'active' };
+  productRows = [row(1, { isFeatured: true }), row(2, { isFeatured: false }), row(3)];
+  const body = await (await productsGET(get('/x'), idCtx(STORE_ID))).json();
+  assert.equal(body.data[0].featured, true);
+  assert.equal('featured' in body.data[1], false);
+  assert.equal('featured' in body.data[2], false);
+  assert.equal(calls.productFind.at(-1)!.projection.isFeatured, 1);
 });

@@ -187,12 +187,12 @@ export function BundlePackSelector({
               onClick={() => handlePackChange(pack.quantity)}
               className={`relative flex flex-col items-center justify-center rounded border py-2 text-xs font-bold transition-all ${
                 selectedPackCount === pack.quantity
-                  ? "border-[var(--brand-primary)] bg-[var(--brand-primary)] text-[var(--text-inverse)] shadow-md"
+                  ? "border-[var(--brand-primary)] bg-[var(--brand-primary)] text-(--brand-primary-foreground) shadow-md"
                   : "border-[var(--form-border)] bg-[var(--surface-elevated)] text-[var(--form-input-text)] hover:border-[var(--form-border-hover)]"
               }`}
             >
               {pack.isPopular && (
-                <span className="absolute -top-2.5 rounded bg-[var(--popular-badge-bg)] px-1 text-[8px] font-black uppercase text-[var(--text-primary)]">
+                <span className="absolute -top-2.5 rounded bg-[var(--popular-badge-bg)] px-1 text-[8px] font-black uppercase text-(--on-media-fg)">
                   POPULAR
                 </span>
               )}
@@ -258,7 +258,7 @@ export function BundlePackSelector({
           disabled={!isBundleComplete}
           className={`w-full rounded py-3 text-sm font-bold uppercase tracking-wider transition-all ${
             isBundleComplete
-              ? "bg-[var(--brand-primary)] text-[var(--text-inverse)] hover:bg-[var(--cta-hover-bg)] shadow-lg cursor-pointer"
+              ? "bg-[var(--brand-primary)] text-(--brand-primary-foreground) hover:bg-[var(--cta-hover-bg)] shadow-lg cursor-pointer"
               : "bg-[var(--form-disabled-bg)] text-[var(--form-disabled-text)] cursor-not-allowed opacity-60"
           }`}
         >

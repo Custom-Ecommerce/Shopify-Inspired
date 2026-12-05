@@ -14,13 +14,12 @@ export function CatalogPage({ data }: CatalogPageProps) {
   const products = useMemo(() => (data.status === "ok" ? data.products.map((p) => toStilettoProduct(p)) : []), [data]);
   if (data.status === "unavailable") return <UnavailablePage />;
   return (
-    <div className="min-h-screen bg-[var(--featured-bg,#FAF9F6)]">
+    <div className="min-h-screen bg-[var(--featured-bg)]">
       <StilettoHeader />
 
       <main className="relative pt-20 md:pt-0">
         <CollectionHeader
           title="All Products"
-          description="Explore our complete line of luxury undergarments and nightwear."
           itemCount={products.length}
         />
 

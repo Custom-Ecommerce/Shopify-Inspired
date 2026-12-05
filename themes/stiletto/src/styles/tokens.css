@@ -1,0 +1,417 @@
+/*
+ * Stiletto's colours: ONE file, two blocks (Theme Standard, D-129). `:root` is light, `:root.dark` is dark; the scope plugin puts both under
+ * html[data-theme="stiletto"]. Components name these variables and never write a colour of their own.
+ *
+ * LIGHT is the look Stiletto always had: every value is the old hex (or Tailwind palette value) written as oklch() that comes back to the same colour.
+ * DARK keeps its bold contrast instead of inverting: a warm near-black page, bone ink, the black bands (announcement, marquee, menu, footer) still
+ * pure black so they read as bands, and primary buttons turned bone with dark words. Pictures and the words on videos are the same in both.
+ */
+:root {
+  /* ---- Theme Standard (shadcn/ui) -------------------------------------------- */
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.147 0.004 49.3);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.147 0.004 49.3);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.147 0.004 49.3);
+  --primary: oklch(0.214 0.009 43.1);
+  --primary-foreground: oklch(0.986 0.002 67.8);
+  --secondary: oklch(0.96 0.002 17.2);
+  --secondary-foreground: oklch(0.214 0.009 43.1);
+  --muted: oklch(0.96 0.002 17.2);
+  --muted-foreground: oklch(0.535 0.021 43.1); /* a hair darker than before: 4.5:1 on --muted */
+  --accent: oklch(0.96 0.002 17.2);
+  --accent-foreground: oklch(0.214 0.009 43.1);
+  --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: oklch(1 0 0);
+  --border: oklch(0.922 0.005 34.3);
+  --input: oklch(0.922 0.005 34.3);
+  --ring: oklch(0.645 0.016 41.2); /* darker than before: a focus ring needs 3:1 */
+  --chart-1: oklch(0.868 0.007 39.5);
+  --chart-2: oklch(0.547 0.021 43.1);
+  --chart-3: oklch(0.438 0.017 39.3);
+  --chart-4: oklch(0.367 0.016 35.7);
+  --chart-5: oklch(0.268 0.011 36.5);
+  --radius: 0.5rem;
+  --font-sans: var(--custom-sans), sans-serif;
+  --font-heading: var(--custom-heading), sans-serif;
+  --shadow-sm: 0 1px 3px 0 oklch(0 0 0 / 0.1), 0 1px 2px -1px oklch(0 0 0 / 0.1);
+  --shadow-md: 0 4px 6px -1px oklch(0 0 0 / 0.1), 0 2px 4px -2px oklch(0 0 0 / 0.1);
+  --sidebar: oklch(0.986 0.002 67.8);
+  --sidebar-foreground: oklch(0.147 0.004 49.3);
+  --sidebar-primary: oklch(0.214 0.009 43.1);
+  --sidebar-primary-foreground: oklch(0.986 0.002 67.8);
+  --sidebar-accent: oklch(0.96 0.002 17.2);
+  --sidebar-accent-foreground: oklch(0.214 0.009 43.1);
+  --sidebar-border: oklch(0.922 0.005 34.3);
+  --sidebar-ring: oklch(0.714 0.014 41.2);
+
+  /* ---- Brand, surfaces and text ---------------------------------------------- */
+  --brand-primary: oklch(0.178 0 0);
+  --brand-primary-foreground: oklch(1 0 0);
+  --brand-secondary: oklch(0.51 0 0);
+  --brand-background: oklch(0.982 0.004 91.4);
+  --surface-primary: oklch(0.982 0.004 91.4);
+  --surface-secondary: oklch(0.967 0 0);
+  --surface-inverse: oklch(0 0 0); /* the black bands: black in both modes */
+  --text-primary: oklch(0.178 0 0);
+  --text-inverse: oklch(1 0 0); /* words on the black bands and on pictures: white in both modes */
+  --text-muted: oklch(0.51 0 0);
+  --separator-border: oklch(0.922 0 0);
+  --paper: oklch(1 0 0); /* the white pages (confirmation, tracking, review) */
+  --panel: oklch(1 0 0); /* white boxes on them */
+  --ink-solid: oklch(0 0 0); /* black as INK on a page: words, tints, borders, dots */
+  --card-edge: oklch(0 0 0); /* the edge of the black order card */
+
+  /* ---- Actions: what an accent recolours -------------------------------------- */
+  --cta: oklch(0.178 0 0);
+  --cta-foreground: oklch(1 0 0);
+  --cta-strong: oklch(0 0 0);
+  --cta-strong-foreground: oklch(1 0 0);
+  --cta-strong-soft-foreground: oklch(0.986 0.002 67.8);
+  --cta-strong-hover: oklch(21% 0.034 264.665);
+  --cta-hover-bg: oklch(0.278 0.03 256.8);
+  --cta-band: oklch(1 0 0); /* the button inside the black order summary */
+  --cta-band-foreground: oklch(0.178 0 0);
+  --cta-menu: oklch(1 0 0); /* the button inside the black cart drawer */
+  --cta-menu-foreground: oklch(0 0 0);
+
+  /* ---- Words and buttons on pictures and videos, and on the black bands ------- */
+  --on-media-bg: oklch(1 0 0);
+  --on-media-fg: oklch(0.178 0 0);
+  --on-band-soft: oklch(0.986 0.002 67.8);
+
+  /* ---- Navigation -------------------------------------------------------------- */
+  --nav-transparent-text: oklch(0.925 0.045 112.7);
+  --nav-solid-bg: var(--surface-primary);
+  --nav-solid-text: var(--surface-inverse);
+  --nav-solid-border: var(--separator-border);
+  --nav-mega-sub-text: var(--brand-secondary);
+  --nav-mobile-bg: var(--surface-inverse);
+  --nav-mobile-text: var(--text-inverse);
+  --nav-mobile-border: oklch(0.252 0 0);
+  --nav-mobile-muted: oklch(0.627 0 0);
+  --nav-mobile-thumb-bg: var(--brand-primary);
+  --nav-cart-badge-bg: var(--surface-inverse);
+  --nav-cart-badge-text: var(--text-inverse);
+  /* Was hsl() of an oklch() colour, which a browser reads as nothing: the bars are see-through. */
+  --separator-bg: transparent;
+
+  /* ---- Promo banner ------------------------------------------------------------- */
+  --promo-banner-bg: oklch(0.91 0.024 79.7);
+  --promo-banner-text: oklch(0.38 0.053 52);
+  --promo-banner-button-bg: oklch(0.403 0.06 47.7);
+  --promo-banner-button-text: var(--text-inverse);
+
+  /* ---- Showcase ------------------------------------------------------------------ */
+  --showcase-bg: oklch(0.403 0.012 25.3 / 0.2235);
+  --showcase-banner-bg: oklch(0.968 0.006 84.6);
+  --showcase-banner-text: var(--brand-primary);
+  --showcase-card-bg: oklch(0.949 0.005 34.3);
+  --showcase-card-title: oklch(0.911 0.021 74.7);
+  --showcase-card-muted: oklch(0.719 0.026 71.4);
+  --showcase-swatch-border: oklch(0.394 0.044 38);
+  --showcase-overlay-btn: oklch(0.311 0.051 27.7);
+
+  /* ---- Product grid -------------------------------------------------------------- */
+  --featured-bg: var(--surface-primary);
+  --featured-bg-secondary: var(--surface-secondary);
+  --featured-card-bg: oklch(0.949 0.005 34.3);
+  --featured-swatch-border: oklch(0.872 0.009 258.3);
+  --featured-text: var(--text-primary);
+  --featured-card-muted: var(--text-muted);
+  --featured-tabs-border: var(--separator-border);
+  --featured-overlay-btn: oklch(0.968 0.006 84.6);
+  --featured-overlay-text: var(--text-primary);
+
+  /* ---- Categories and collections ------------------------------------------------ */
+  --category-carousel-bg: var(--surface-primary);
+  --category-card-bg: oklch(0.949 0.005 34.3);
+  --category-arrow-bg: var(--brand-secondary);
+  --category-arrow-bg-hover: oklch(0.321 0 0);
+  --collection-header-bg: var(--surface-primary);
+
+  /* ---- Hero ---------------------------------------------------------------------- */
+  --hero-arrow-bg: oklch(0.348 0 0);
+  --hero-arrow-bg-hover: oklch(0.252 0 0);
+  --hero-slider-card-bg: var(--surface-primary);
+  --hero-slider-image-bg: oklch(0.928 0.006 264.5);
+  --hero-slider-card-text: var(--surface-inverse);
+  --hero-video-bg: oklch(0.223 0.002 17.3);
+  --hero-cta-sweep: oklch(0.906 0.037 120.6);
+
+  /* ---- Other home sections -------------------------------------------------------- */
+  --video-story-btn-bg: oklch(0.968 0.006 84.6);
+  --testimonials-bg: var(--surface-primary);
+  --testimonials-dot: oklch(0.872 0.009 258.3);
+  --philosophy-bg: var(--surface-primary);
+  --philosophy-border: var(--separator-border);
+  --features-bg: oklch(0.942 0.003 247.9);
+  --features-text: oklch(0.321 0 0);
+
+  /* ---- Status --------------------------------------------------------------------- */
+  --status-positive-bg: oklch(0.979 0.021 166.1);
+  --status-positive-text: oklch(0.596 0.1274 163.23);
+  --status-warning-bg: oklch(0.987 0.021 95.3);
+  --status-warning-text: oklch(0.5553 0.1455 49);
+  --status-neutral-bg: oklch(0.985 0.002 247.8);
+  --status-neutral-text: var(--text-muted);
+  --status-error-text: oklch(0.711 0.166 22.2);
+  --status-error-text-hover: oklch(0.808 0.103 19.6);
+  --status-error-solid: oklch(0.637 0.208 25.3);
+
+  /* ---- Raised surfaces and dividers ------------------------------------------------ */
+  --surface-elevated: oklch(1 0 0);
+  --surface-subtle: oklch(0.985 0.002 247.8);
+  --separator-subtle: oklch(0.967 0.003 264.5);
+  --surface-muted: oklch(0.985 0.002 247.8);
+
+  /* ---- Ratings, badges, stock ------------------------------------------------------- */
+  --rating-badge-bg: oklch(0.987 0.021 95.3);
+  --rating-badge-border: oklch(0.924 0.115 95.7);
+  --rating-badge-text: oklch(0.4137 0.1054 45.9);
+  --rating-star-fill: oklch(0.8369 0.1644 84.43);
+  --rating-star-empty: oklch(0.928 0.006 264.5);
+  --icon-muted: oklch(0.714 0.019 261.3);
+  --discount-badge-bg: oklch(0.936 0.031 17.7);
+  --discount-badge-text: oklch(0.577 0.215 27.3);
+  --popular-badge-bg: oklch(0.8369 0.1644 84.43);
+  --stock-indicator-text: oklch(0.596 0.1274 163.23);
+  --stock-indicator-ping: oklch(0.7729 0.1535 163.22);
+  --stock-indicator-dot: oklch(0.696 0.149 162.5);
+
+  /* ---- Forms ------------------------------------------------------------------------ */
+  --form-border: oklch(0.872 0.009 258.3);
+  --form-border-hover: oklch(0.714 0.019 261.3);
+  --form-label-text: oklch(0.373 0.031 259.7);
+  --form-input-text: oklch(0.21 0.032 264.7);
+  --form-disabled-bg: oklch(0.928 0.006 264.5);
+  --form-disabled-text: oklch(0.714 0.019 261.3);
+
+  /* ---- Other ------------------------------------------------------------------------ */
+  --whatsapp: oklch(0.761 0.2015 149.74);
+  --whatsapp-hover: oklch(0.703 0.187 149.8);
+  --scrollbar-thumb: oklch(0 0 0 / 0.2);
+  --scrollbar-thumb-band: oklch(1 0 0 / 0.2);
+
+  /* The palette steps the order, tracking and review screens used, now switchable. Light = Tailwind's own values. */
+  --st-gray-100: oklch(96.7% 0.003 264.542);
+  --st-gray-200: oklch(92.8% 0.006 264.531);
+  --st-gray-300: oklch(87.2% 0.01 258.338);
+  --st-gray-400: oklch(70.7% 0.022 261.325);
+  --st-gray-500: oklch(55.1% 0.027 264.364);
+  --st-gray-600: oklch(44.6% 0.03 256.802);
+  --st-gray-700: oklch(37.3% 0.034 259.733);
+  --st-gray-800: oklch(27.8% 0.033 256.848);
+  --st-emerald-50: oklch(97.9% 0.021 166.113);
+  --st-emerald-100: oklch(95% 0.052 163.051);
+  --st-emerald-200: oklch(90.5% 0.093 164.15);
+  --st-emerald-600: oklch(59.6% 0.145 163.225);
+  --st-emerald-700: oklch(50.8% 0.118 165.612);
+  --st-emerald-800: oklch(43.2% 0.095 166.913);
+  --st-emerald-900: oklch(37.8% 0.077 168.94);
+  --st-rose-50: oklch(96.9% 0.015 12.422);
+  --st-rose-200: oklch(89.2% 0.058 10.001);
+  --st-rose-600: oklch(58.6% 0.253 17.585);
+  --st-rose-700: oklch(51.4% 0.222 16.935);
+  --st-rose-800: oklch(45.5% 0.188 13.697);
+  --st-rose-900: oklch(41% 0.159 10.272);
+  --st-red-700: oklch(50.5% 0.213 27.518);
+  --field-placeholder: oklch(0.51 0 0); /* used in dark only: light keeps each field's own faint ink */
+}
+
+:root.dark {
+  --background: oklch(0.17 0.004 50);
+  --foreground: oklch(0.955 0.008 95);
+  --card: oklch(0.215 0.005 50);
+  --card-foreground: oklch(0.955 0.008 95);
+  --popover: oklch(0.215 0.005 50);
+  --popover-foreground: oklch(0.955 0.008 95);
+  --primary: oklch(0.955 0.008 95);
+  --primary-foreground: oklch(0.17 0.004 50);
+  --secondary: oklch(0.25 0.006 50);
+  --secondary-foreground: oklch(0.955 0.008 95);
+  --muted: oklch(0.25 0.006 50);
+  --muted-foreground: oklch(0.74 0.012 75);
+  --accent: oklch(0.25 0.006 50);
+  --accent-foreground: oklch(0.955 0.008 95);
+  --destructive: oklch(0.72 0.17 24);
+  --destructive-foreground: oklch(0.17 0.02 24);
+  --border: oklch(0.31 0.006 50);
+  --input: oklch(0.38 0.008 50);
+  --ring: oklch(0.8 0.02 95);
+  --chart-1: oklch(0.87 0.007 39.5);
+  --chart-2: oklch(0.72 0.018 43.1);
+  --chart-3: oklch(0.6 0.017 39.3);
+  --chart-4: oklch(0.48 0.016 35.7);
+  --chart-5: oklch(0.38 0.011 36.5);
+  --radius: 0.5rem;
+  --font-sans: var(--custom-sans), sans-serif;
+  --font-heading: var(--custom-heading), sans-serif;
+  --shadow-sm: 0 1px 3px 0 oklch(0 0 0 / 0.5), 0 1px 2px -1px oklch(0 0 0 / 0.5);
+  --shadow-md: 0 4px 6px -1px oklch(0 0 0 / 0.55), 0 2px 4px -2px oklch(0 0 0 / 0.55);
+  --sidebar: oklch(0.215 0.005 50);
+  --sidebar-foreground: oklch(0.955 0.008 95);
+  --sidebar-primary: oklch(0.955 0.008 95);
+  --sidebar-primary-foreground: oklch(0.17 0.004 50);
+  --sidebar-accent: oklch(0.25 0.006 50);
+  --sidebar-accent-foreground: oklch(0.955 0.008 95);
+  --sidebar-border: oklch(0.31 0.006 50);
+  --sidebar-ring: oklch(0.8 0.02 95);
+
+  --brand-primary: oklch(0.955 0.008 95);
+  --brand-primary-foreground: oklch(0.17 0.004 50);
+  --brand-secondary: oklch(0.74 0.012 75);
+  --brand-background: oklch(0.17 0.004 50);
+  --surface-primary: oklch(0.17 0.004 50);
+  --surface-secondary: oklch(0.225 0.005 50);
+  --surface-inverse: oklch(0 0 0);
+  --text-primary: oklch(0.955 0.008 95);
+  --text-inverse: oklch(1 0 0);
+  --text-muted: oklch(0.74 0.012 75);
+  --separator-border: oklch(0.31 0.006 50);
+  --paper: oklch(0.17 0.004 50);
+  --panel: oklch(0.215 0.005 50);
+  --ink-solid: oklch(0.955 0.008 95);
+  --card-edge: oklch(0.31 0.006 50);
+
+  --cta: oklch(0.955 0.008 95);
+  --cta-foreground: oklch(0.17 0.004 50);
+  --cta-strong: oklch(0.955 0.008 95);
+  --cta-strong-foreground: oklch(0.17 0.004 50);
+  --cta-strong-soft-foreground: oklch(0.17 0.004 50);
+  --cta-strong-hover: oklch(0.88 0.01 95);
+  --cta-hover-bg: oklch(0.88 0.01 95);
+  --cta-band: oklch(0.955 0.008 95);
+  --cta-band-foreground: oklch(0.17 0.004 50);
+  --cta-menu: oklch(1 0 0);
+  --cta-menu-foreground: oklch(0 0 0);
+
+  --on-media-bg: oklch(1 0 0);
+  --on-media-fg: oklch(0.178 0 0);
+  --on-band-soft: oklch(0.986 0.002 67.8);
+
+  --nav-transparent-text: oklch(0.925 0.045 112.7);
+  --nav-solid-bg: var(--surface-primary);
+  --nav-solid-text: var(--text-primary);
+  --nav-solid-border: var(--separator-border);
+  --nav-mega-sub-text: var(--brand-secondary);
+  --nav-mobile-bg: var(--surface-inverse);
+  --nav-mobile-text: var(--text-inverse);
+  --nav-mobile-border: oklch(0.27 0 0);
+  --nav-mobile-muted: oklch(0.66 0 0);
+  --nav-mobile-thumb-bg: oklch(0.215 0.005 50);
+  --nav-cart-badge-bg: oklch(0.955 0.008 95);
+  --nav-cart-badge-text: oklch(0.17 0.004 50);
+  --separator-bg: transparent;
+
+  --promo-banner-bg: oklch(0.27 0.03 60);
+  --promo-banner-text: oklch(0.9 0.03 75);
+  --promo-banner-button-bg: oklch(0.78 0.07 55);
+  --promo-banner-button-text: oklch(0.17 0.004 50);
+
+  --showcase-bg: oklch(0.403 0.012 25.3 / 0.2235);
+  --showcase-banner-bg: oklch(0.215 0.008 60);
+  --showcase-banner-text: var(--brand-primary);
+  --showcase-card-bg: oklch(0.24 0.008 45);
+  --showcase-card-title: oklch(0.911 0.021 74.7);
+  --showcase-card-muted: oklch(0.719 0.026 71.4);
+  --showcase-swatch-border: oklch(0.7 0.044 38);
+  --showcase-overlay-btn: oklch(0.311 0.051 27.7);
+
+  --featured-bg: var(--surface-primary);
+  --featured-bg-secondary: var(--surface-secondary);
+  --featured-card-bg: oklch(0.24 0.008 45);
+  --featured-swatch-border: oklch(0.46 0.01 258);
+  --featured-text: var(--text-primary);
+  --featured-card-muted: var(--text-muted);
+  --featured-tabs-border: var(--separator-border);
+  --featured-overlay-btn: oklch(0.26 0.008 60);
+  --featured-overlay-text: var(--text-primary);
+
+  --category-carousel-bg: var(--surface-primary);
+  --category-card-bg: oklch(0.24 0.008 45);
+  --category-arrow-bg: oklch(0.45 0 0);
+  --category-arrow-bg-hover: oklch(0.55 0 0);
+  --collection-header-bg: var(--surface-primary);
+
+  --hero-arrow-bg: oklch(0.348 0 0);
+  --hero-arrow-bg-hover: oklch(0.252 0 0);
+  --hero-slider-card-bg: oklch(0.215 0.005 50);
+  --hero-slider-image-bg: oklch(0.27 0.006 264);
+  --hero-slider-card-text: var(--text-primary);
+  --hero-video-bg: oklch(0.223 0.002 17.3);
+  --hero-cta-sweep: oklch(0.906 0.037 120.6);
+
+  --video-story-btn-bg: oklch(0.968 0.006 84.6);
+  --testimonials-bg: var(--surface-primary);
+  --testimonials-dot: oklch(0.42 0.01 258);
+  --philosophy-bg: var(--surface-primary);
+  --philosophy-border: var(--separator-border);
+  --features-bg: oklch(0.215 0.004 250);
+  --features-text: oklch(0.83 0.004 250);
+
+  --status-positive-bg: oklch(0.26 0.05 165);
+  --status-positive-text: oklch(0.82 0.14 163);
+  --status-warning-bg: oklch(0.27 0.045 80);
+  --status-warning-text: oklch(0.83 0.13 75);
+  --status-neutral-bg: oklch(0.23 0.004 260);
+  --status-neutral-text: var(--text-muted);
+  --status-error-text: oklch(0.76 0.14 22);
+  --status-error-text-hover: oklch(0.84 0.09 20);
+  --status-error-solid: oklch(0.637 0.208 25.3);
+
+  --surface-elevated: oklch(0.215 0.005 50);
+  --surface-subtle: oklch(0.2 0.004 260);
+  --separator-subtle: oklch(0.27 0.006 260);
+  --surface-muted: oklch(0.22 0.004 248);
+
+  --rating-badge-bg: oklch(0.27 0.045 85);
+  --rating-badge-border: oklch(0.44 0.08 85);
+  --rating-badge-text: oklch(0.91 0.08 92);
+  --rating-star-fill: oklch(0.8369 0.1644 84.43);
+  --rating-star-empty: oklch(0.4 0.006 264);
+  --icon-muted: oklch(0.65 0.019 261);
+  --discount-badge-bg: oklch(0.3 0.07 18);
+  --discount-badge-text: oklch(0.85 0.1 18);
+  --popular-badge-bg: oklch(0.8369 0.1644 84.43);
+  --stock-indicator-text: oklch(0.8 0.15 163);
+  --stock-indicator-ping: oklch(0.7729 0.1535 163.22);
+  --stock-indicator-dot: oklch(0.696 0.149 162.5);
+
+  --form-border: oklch(0.42 0.01 258);
+  --form-border-hover: oklch(0.56 0.015 258);
+  --form-label-text: oklch(0.84 0.01 260);
+  --form-input-text: oklch(0.95 0.004 260);
+  --form-disabled-bg: oklch(0.3 0.006 264);
+  --form-disabled-text: oklch(0.64 0.019 261);
+
+  --whatsapp: oklch(0.761 0.2015 149.74);
+  --whatsapp-hover: oklch(0.703 0.187 149.8);
+  --scrollbar-thumb: oklch(1 0 0 / 0.2);
+  --scrollbar-thumb-band: oklch(1 0 0 / 0.2);
+
+  --st-gray-100: oklch(0.25 0.006 264);
+  --st-gray-200: oklch(0.32 0.008 264);
+  --st-gray-300: oklch(0.42 0.012 258);
+  --st-gray-400: oklch(0.66 0.02 261);
+  --st-gray-500: oklch(0.72 0.018 264);
+  --st-gray-600: oklch(0.78 0.014 257);
+  --st-gray-700: oklch(0.85 0.01 260);
+  --st-gray-800: oklch(0.92 0.006 257);
+  --st-emerald-50: oklch(0.25 0.04 165);
+  --st-emerald-100: oklch(0.29 0.06 163);
+  --st-emerald-200: oklch(0.42 0.08 164);
+  --st-emerald-600: oklch(0.78 0.15 163);
+  --st-emerald-700: oklch(0.82 0.13 165);
+  --st-emerald-800: oklch(0.86 0.11 165);
+  --st-emerald-900: oklch(0.92 0.07 167);
+  --st-rose-50: oklch(0.25 0.045 14);
+  --st-rose-200: oklch(0.42 0.1 12);
+  --st-rose-600: oklch(0.73 0.17 17);
+  --st-rose-700: oklch(0.78 0.14 15);
+  --st-rose-800: oklch(0.84 0.1 13);
+  --st-rose-900: oklch(0.9 0.06 11);
+  --st-red-700: oklch(0.76 0.15 27);
+  --field-placeholder: oklch(0.66 0.012 75);
+}

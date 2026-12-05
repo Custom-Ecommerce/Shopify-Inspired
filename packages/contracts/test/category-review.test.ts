@@ -50,9 +50,12 @@ test('create refuses a bad slug, a bad order, a long description, and every fiel
     { name: 'Lawn', store: OID },
     { name: 'Lawn', storeId: OID },
     { name: 'Lawn', isDemo: true },
-    { name: 'Lawn', banner: OID },
+    { name: 'Lawn', banner: 'https://evil.test/a.png' },
+    { name: 'Lawn', banner: '' },
   ];
   for (const body of bad) assert.equal(categoryCreateRequestSchema.safeParse(body).success, false, JSON.stringify(body));
+  // S11-B9a: a category picture is a media id, or null to remove it.
+  for (const banner of [OID, null]) assert.equal(categoryCreateRequestSchema.safeParse({ name: 'Lawn', banner }).success, true, String(banner));
 });
 
 test('update needs at least one field and refuses unknown fields', () => {

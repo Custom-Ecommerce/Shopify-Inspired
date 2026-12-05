@@ -2,7 +2,8 @@
 
 import React, { useEffect, useMemo } from "react";
 import { cartStorageKey, createStorefrontCartStore, DEMO_CART_KEY, DEMO_CART_STORE } from "./cart-store";
-import { CardAvailableProvider, CartStoreProvider, CodAvailableProvider, DEMO_FAVOURITES_STORE, FavouritesStoreProvider, OrderTransportProvider, TrackerProvider } from "./context";
+import { CardAvailableProvider, CartStoreProvider, CodAvailableProvider, DEMO_FAVOURITES_STORE, DEMO_RECENT_STORE, FavouritesStoreProvider, OrderTransportProvider, RecentStoreProvider, SearchStoreProvider, TrackerProvider, DEMO_SEARCH_STORE } from "./context";
+import { createRecentStore, recentKey, searchKey } from "../domain/recently-viewed";
 import { browserSend, createStoreTracker, doNotTrackOn } from "../domain/analytics";
 import { createFavouritesStore, favouritesKey } from "../domain/favourites";
 import { createBffTransport } from "../transport/remote";
@@ -42,6 +43,8 @@ export function StorefrontProvider({
     return key === DEMO_CART_KEY ? DEMO_CART_STORE : createStorefrontCartStore(key);
   }, [storeKey, preview, demoScope]);
   const favourites = useMemo(() => (storeKey ? createFavouritesStore(favouritesKey(storeKey)) : DEMO_FAVOURITES_STORE), [storeKey]);
+  const recent = useMemo(() => (storeKey ? createRecentStore(recentKey(storeKey)) : DEMO_RECENT_STORE), [storeKey]);
+  const searches = useMemo(() => (storeKey ? createRecentStore(searchKey(storeKey)) : DEMO_SEARCH_STORE), [storeKey]);
   const hasDemoFixtures = Boolean(demoFixtures);
   const transport = useMemo<OrderTransport>(
     () => (storeKey ? createBffTransport() : demoFixtures ? createMockTransport(demoFixtures) : mockTransport),
@@ -71,9 +74,13 @@ export function StorefrontProvider({
     <OrderTransportProvider value={transport}>
       <CartStoreProvider value={cart}>
         <FavouritesStoreProvider value={favourites}>
+          <RecentStoreProvider value={recent}>
+          <SearchStoreProvider value={searches}>
           <CardAvailableProvider value={cardEnabled}>
             <CodAvailableProvider value={codEnabled}>{children}</CodAvailableProvider>
           </CardAvailableProvider>
+          </SearchStoreProvider>
+          </RecentStoreProvider>
         </FavouritesStoreProvider>
       </CartStoreProvider>
     </OrderTransportProvider>

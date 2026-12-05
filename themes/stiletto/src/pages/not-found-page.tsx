@@ -7,7 +7,7 @@ import { StilettoFooter, StilettoHeader } from "./shell";
 /** New UI: the original design has no 404 page. */
 export function NotFoundPage(_props: NotFoundPageProps) {
   return (
-    <div className="min-h-screen bg-[var(--featured-bg,#FAF9F6)]">
+    <div className="min-h-screen bg-[var(--featured-bg)]">
       <StilettoHeader />
 
       <main className="relative" data-source="static" data-source-note="Static not-found page (new UI, not in the original design).">

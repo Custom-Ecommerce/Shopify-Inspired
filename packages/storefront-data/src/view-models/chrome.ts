@@ -7,6 +7,8 @@ export interface CategoryVM {
   id: string;
   slug: string;
   name: string;
+  /** S11-B6c: the seller's own description of the category, when there is one. Optional so existing consumers are unaffected. */
+  description?: string | null;
   /** The category's banner, else the primary image of its first product, else null. */
   image: { url: string; alt: string } | null;
   productCount: number;
@@ -32,6 +34,7 @@ export function toCategoryVMs(categories: StorefrontCategory[], products: Storef
       image: url ? { url, alt: category.name } : null,
       productCount: held.length,
       href: storePaths.collection(category.slug),
+      ...(category.description?.trim() ? { description: category.description.trim() } : {}),
     };
   });
 }

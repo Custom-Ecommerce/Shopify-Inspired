@@ -49,7 +49,7 @@ export function Testimonials({ heading, quotes }: TestimonialsProps) {
             <div
               key={quote.id}
               className={`h-1.5 w-1.5 rounded-full transition-all duration-300 ${
-                i === index ? "bg-[var(--surface-inverse)] scale-125" : "bg-[var(--testimonials-dot)]"
+                i === index ? "bg-(--ink-solid) scale-125" : "bg-[var(--testimonials-dot)]"
               }`}
             />
           ))}

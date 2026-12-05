@@ -3,8 +3,8 @@
 @source "../";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "../tokens/tokens.css";
-/* The original never switched to dark mode. This variant can never match, so the host's .dark class has no effect here. */
+@import "./tokens.css";
+/* Dark mode is done with the tokens (tokens.css, :root.dark), not with `dark:` utilities: this variant never matches, so the primitives' own dark: styles stay off. */
 @custom-variant dark (&:is([data-stiletto-never-dark] *));
 
 
@@ -64,45 +64,7 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-:root {
-  /* Default Light Theme - Official Shadcn Base */
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.147 0.004 49.3);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.147 0.004 49.3);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.147 0.004 49.3);
-  --primary: oklch(0.214 0.009 43.1);
-  --primary-foreground: oklch(0.986 0.002 67.8);
-  --secondary: oklch(0.96 0.002 17.2);
-  --secondary-foreground: oklch(0.214 0.009 43.1);
-  --muted: oklch(0.96 0.002 17.2);
-  --muted-foreground: oklch(0.547 0.021 43.1);
-  --accent: oklch(0.96 0.002 17.2);
-  --accent-foreground: oklch(0.214 0.009 43.1);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0.005 34.3);
-  --input: oklch(0.922 0.005 34.3);
-  --ring: oklch(0.714 0.014 41.2);
-  --chart-1: oklch(0.868 0.007 39.5);
-  --chart-2: oklch(0.547 0.021 43.1);
-  --chart-3: oklch(0.438 0.017 39.3);
-  --chart-4: oklch(0.367 0.016 35.7);
-  --chart-5: oklch(0.268 0.011 36.5);
-  --radius: 0.5rem; 
-  --sidebar: oklch(0.986 0.002 67.8);
-  --sidebar-foreground: oklch(0.147 0.004 49.3);
-  --sidebar-primary: oklch(0.214 0.009 43.1);
-  --sidebar-primary-foreground: oklch(0.986 0.002 67.8);
-  --sidebar-accent: oklch(0.96 0.002 17.2);
-  --sidebar-accent-foreground: oklch(0.214 0.009 43.1);
-  --sidebar-border: oklch(0.922 0.005 34.3);
-  --sidebar-ring: oklch(0.714 0.014 41.2);
-
-  /* Stiletto semantic color tokens now live in
-     packages/theme/src/themes/stiletto/tokens/tokens.css — imported above.
-     This app boundary intentionally defines NO raw HEX color literals. */
-}
+/* Every colour is in tokens.css (light and dark). */
 
 @layer base {
   * {
@@ -148,6 +110,17 @@ html[data-theme="stiletto"] body {
   overflow-x: hidden;
 }
 html[data-theme="stiletto"] body *::selection, html[data-theme="stiletto"] body::selection { background-color: Highlight; color: HighlightText; }
+/* Dark mode (D-129). The browser's own controls and scrollbars follow it, whatever the device says. */
+html[data-theme="stiletto"].dark { color-scheme: dark !important; }
+/* Placeholders were 30% ink, which all but vanishes on a dark field (2.5:1). Unlayered, so it beats the field's utility. */
+html[data-theme="stiletto"].dark :is(input, textarea)::placeholder { color: var(--field-placeholder); }
+/* The seller's two typed colours were chosen for a white page: in dark mode the dark palette (and the accent) is used instead. They arrive as an inline
+   style on the layout's wrapper, so these must win over it. */
+html[data-theme="stiletto"].dark [data-themed] {
+  --brand-primary: var(--text-primary) !important;
+  --nav-cart-badge-bg: var(--cta) !important;
+  --promo-banner-button-bg: var(--cta) !important;
+}
 /* Another theme's stylesheet has an unscoped svg rule (max-width: 100%; flex-shrink: 0). Restore the browser defaults this design was built with. */
 html[data-theme="stiletto"] svg:not([class*="shrink"]) { flex-shrink: 1; }
 html[data-theme="stiletto"] svg:not([class*="max-w"]) { max-width: none; }

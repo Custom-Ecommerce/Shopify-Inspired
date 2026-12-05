@@ -121,6 +121,8 @@ export const storefrontStoreSchema = z.object({
     whatsappNumber: nullableText,
     /** Sprint 4 SB-5: the seller's delivery time text, for example "2 to 4 days". */
     deliveryEstimate: nullableText.optional(),
+    /** S11-B9a: days after delivery a return may be asked for; sent only when the seller SAVED a number above 0 (the built-in default is never claimed). */
+    returnWindowDays: z.number().int().min(1).max(30).optional(),
   }),
   /** Sprint 4 SB-5: the store's public profile (settings > profile and social). */
   profile: z
@@ -139,6 +141,18 @@ export const storefrontStoreSchema = z.object({
   redirectToCustomDomain: z.boolean().optional(),
   /** S7-B7: the Stiletto theme config, defaults filled in. Optional so an older backend still parses (the storefront then uses the defaults). */
   themeConfig: storefrontThemeConfigSchema.optional(),
+  /** S11-B9a (D-130): the seller's theme-independent words and pictures. Sent only when at least one is set. */
+  content: z
+    .object({
+      tagline: nullableText,
+      faviconUrl: z.string().nullable(),
+      aboutTitle: nullableText,
+      aboutText: nullableText,
+      aboutImageUrl: z.string().nullable(),
+      openingHours: nullableText,
+      footerNote: nullableText,
+    })
+    .optional(),
   features: z.object({ socialProofEnabled: z.boolean() }),
   theme: z.object({ activeTheme: nullableText }),
 });
@@ -169,6 +183,10 @@ export const storefrontProductSummarySchema = z.object({
   defaultVariantId: z.string().min(1),
   hasVariants: z.boolean(),
   primaryImage: storefrontImageSchema.nullable(),
+  /** S11 (Milli): the second picture, for a card's rollover. Additive: sent only when the product has one; a theme falls back to primaryImage. */
+  hoverImage: storefrontImageSchema.nullable().optional(),
+  /** S11-B9a: the seller ticked "Feature this product". Sent only when true. */
+  featured: z.boolean().optional(),
   categories: z.array(z.object({ id: z.string().min(1), slug: z.string().min(1), name: z.string() })),
   avgRating: z.number().nonnegative(),
   reviewCount: z.number().int().nonnegative(),

@@ -1,0 +1,302 @@
+/*
+ * Milli's stylesheet. Scoped to html[data-theme="milli"] by apps/storefront/postcss/scope-theme.cjs. No colour here: every colour is a token.
+ * This file holds the scales (type, space, radius, motion, layers, widths) and the few shared utilities components are built from.
+ */
+@import "tailwindcss" source(none);
+@source "../";
+@import "tw-animate-css";
+@import "./tokens.css";
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-subtle: var(--subtle);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-sale: var(--sale);
+  --color-sale-foreground: var(--sale-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-star: var(--star);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-announcement: var(--announcement);
+  --color-announcement-foreground: var(--announcement-foreground);
+  --color-media: var(--media);
+  --color-on-media: var(--on-media);
+  --color-on-media-foreground: var(--on-media-foreground);
+  --color-media-scrim: var(--media-scrim);
+  --color-overlay: var(--overlay);
+  --font-sans: var(--font-sans);
+  --font-heading: var(--font-heading);
+  --shadow-sm: var(--shadow-sm);
+  --shadow-md: var(--shadow-md);
+  --shadow-lg: var(--shadow-lg);
+}
+
+@theme {
+  /* Type scale. Heading roles are Marcellus (one weight, 400); the rest Manrope. */
+  --text-display: clamp(2.75rem, 1.6rem + 4.6vw, 5rem);
+  --text-display--line-height: 1.04;
+  --text-display--letter-spacing: -0.01em;
+  --text-h1: clamp(2rem, 1.55rem + 1.9vw, 3.25rem);
+  --text-h1--line-height: 1.12;
+  --text-h1--letter-spacing: -0.005em;
+  --text-h2: clamp(1.5rem, 1.28rem + 0.95vw, 2.125rem);
+  --text-h2--line-height: 1.2;
+  --text-h3: 1.25rem;
+  --text-h3--line-height: 1.35;
+  --text-h4: 1rem;
+  --text-h4--line-height: 1.45;
+  --text-h4--font-weight: 600;
+  --text-body: 0.9375rem;
+  --text-body--line-height: 1.65;
+  --text-small: 0.8125rem;
+  --text-small--line-height: 1.55;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1.45;
+  --text-price: 0.9375rem;
+  --text-price--line-height: 1.4;
+  --text-price--font-weight: 700;
+  --text-price-lg: 1.625rem;
+  --text-price-lg--line-height: 1.25;
+  --text-price-lg--font-weight: 700;
+  --text-button: 0.875rem;
+  --text-button--line-height: 1.2;
+  --text-button--letter-spacing: 0.005em;
+  --text-button--font-weight: 700;
+
+  /* Radius: badges, fields, buttons and panels, sheets and modals. Pictures stay square. */
+  --radius-xs: 0.25rem;
+  --radius-field: 0.5rem;
+  --radius-soft: 0.75rem;
+  --radius-panel: 1.25rem;
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --container-page: 90rem;
+  --container-prose: 42.5rem;
+  --container-form: 35rem;
+
+  --animate-shimmer: milli-shimmer 1.6s ease-in-out infinite;
+  --animate-rise: milli-rise 300ms var(--ease-out-soft) both;
+  --animate-pop: milli-pop 220ms var(--ease-out-soft) both;
+  --animate-fade: milli-fade 300ms ease-out both;
+
+  @keyframes milli-shimmer {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(100%);
+    }
+  }
+  @keyframes milli-rise {
+    from {
+      opacity: 0;
+      transform: translateY(0.5rem);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes milli-pop {
+    from {
+      transform: scale(0.6);
+    }
+    60% {
+      transform: scale(1.12);
+    }
+    to {
+      transform: scale(1);
+    }
+  }
+  @keyframes milli-fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}
+
+:root {
+  /* Motion */
+  --duration-fast: 150ms;
+  --duration-base: 220ms;
+  --duration-slow: 300ms;
+  /* Layers, lowest first */
+  --z-raised: 1;
+  --z-header: 30;
+  --z-sticky: 25;
+  --z-overlay: 50;
+  --z-popover: 60;
+  --z-toast: 70;
+  /* The header's height: sticky columns sit under it. Smaller once the page has scrolled. */
+  --header-h: 3.5rem;
+}
+
+@media (width >= 48rem) {
+  :root {
+    --header-h: 3.75rem;
+  }
+}
+
+@layer base {
+  html {
+    background: var(--background);
+    color: var(--foreground);
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: calc(var(--header-h) + 1rem);
+  }
+  body {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    font-feature-settings: "kern";
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-heading);
+    font-weight: 400;
+    text-wrap: balance;
+  }
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-sans);
+    font-weight: 600;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  /* The page sends focus to the main landmark (skip link); a ring around the whole page would say nothing. */
+  main:focus-visible {
+    outline: none;
+  }
+  button:not(:disabled),
+  summary,
+  select:not(:disabled) {
+    cursor: pointer;
+  }
+  ::selection {
+    background: var(--primary);
+    color: var(--primary-foreground);
+  }
+  /* 16px on touch screens, so a phone does not zoom into a focused field. */
+  @media (pointer: coarse) {
+    input,
+    select,
+    textarea {
+      font-size: 1rem;
+    }
+  }
+}
+
+/*
+ * Nastaliq needs room above and below, or its lines run into each other. Outside the layers on purpose: it must win over the type scale's line height.
+ * A heading that reads right to left (an Urdu title with dir="auto") counts, whatever the page's language.
+ */
+:lang(ur) :is(h1, h2, h3),
+:is(h1, h2, h3):dir(rtl) {
+  line-height: 1.9;
+  letter-spacing: 0;
+}
+
+/* The one content width: 1440 with 16px (phone) or 40px side margins. */
+@utility m-wrap {
+  margin-inline: auto;
+  width: 100%;
+  max-width: var(--container-page);
+  padding-inline: 1rem;
+  @media (width >= 48rem) {
+    padding-inline: 2.5rem;
+  }
+}
+
+/* The one section rhythm. */
+@utility m-section {
+  padding-block-start: 3rem;
+  @media (width >= 64rem) {
+    padding-block-start: 6rem;
+  }
+}
+
+/* The space after the last section, before the footer. */
+@utility m-tail {
+  padding-block-end: 3rem;
+  @media (width >= 64rem) {
+    padding-block-end: 6rem;
+  }
+}
+
+/* A row that scrolls sideways without a scrollbar (mobile gallery, product strips, chips). */
+@utility m-strip {
+  display: flex;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* A skeleton block: a well with a light moving across it. */
+@utility m-shimmer {
+  position: relative;
+  overflow: hidden;
+  background: var(--muted);
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, var(--shimmer), transparent);
+    animation: var(--animate-shimmer);
+  }
+}
+
+/* A running stitch: the free-delivery bar, drawn the way a seam is sewn. */
+@utility m-stitch {
+  height: 1px;
+  background-image: linear-gradient(90deg, currentColor 60%, transparent 0);
+  background-size: 10px 1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

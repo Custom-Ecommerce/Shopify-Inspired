@@ -15,6 +15,7 @@ import {
   categorySlugError,
   planCategoryMove,
 } from "@/lib/categories";
+import { PictureField } from "@/components/dashboard/online-store/PictureField";
 import { DataTable } from "@/components/dashboard/shared/DataTable";
 import { EmptyState } from "@/components/dashboard/shared/EmptyState";
 import { ErrorState } from "@/components/dashboard/shared/ErrorState";
@@ -42,9 +43,17 @@ import { Textarea } from "@/components/ui/textarea";
 /** The backend caps a page at 200. Reordering works on this one page. */
 const LIST_URL = "/api/proxy/categories?limit=200";
 
-const EMPTY_FORM = { name: "", slug: "", description: "" };
+type FormState = { name: string; slug: string; description: string; banner: { id: string; url: string | null } | null };
 
-type FormState = typeof EMPTY_FORM;
+const EMPTY_FORM: FormState = { name: "", slug: "", description: "", banner: null };
+
+/** S11-B9b: the picture a category has, as the list answers it (the media id, and its address as bannerUrl). */
+function bannerOf(category: CategoryDoc): FormState["banner"] {
+  const id = typeof category.banner === "string" ? category.banner : (category.banner?.id ?? null);
+  if (!id) return null;
+  const url = (category as CategoryDoc & { bannerUrl?: string | null }).bannerUrl;
+  return { id, url: url ?? (typeof category.banner === "object" ? (category.banner?.url ?? null) : null) };
+}
 
 /** The server's message, as the proxy normalises every failure to `{ error, code }`. */
 async function errorMessage(res: Response, fallback: string): Promise<string> {
@@ -79,7 +88,7 @@ export default function DashboardCategoriesPage() {
 
   function openEdit(category: CategoryDoc) {
     setEditing(category);
-    setForm({ name: category.name, slug: category.slug, description: category.description ?? "" });
+    setForm({ name: category.name, slug: category.slug, description: category.description ?? "", banner: bannerOf(category) });
     setFormError(null);
     setShowForm(true);
   }
@@ -103,6 +112,8 @@ export default function DashboardCategoriesPage() {
       name: form.name.trim(),
       ...(slug ? { slug } : {}),
       description: form.description.trim() || null,
+      // Sent only when it changed, so editing a name never touches the picture.
+      ...((editing ? (bannerOf(editing)?.id ?? null) : null) !== (form.banner?.id ?? null) ? { banner: form.banner?.id ?? null } : {}),
     };
     try {
       const res = await storeFetch(editing ? `/api/proxy/categories/${editing.id}` : "/api/proxy/categories", {
@@ -205,7 +216,11 @@ export default function DashboardCategoriesPage() {
       className: "font-medium",
       render: (c: CategoryDoc) => (
         <span className="inline-flex items-center gap-2">
-          {c.name}
+          {bannerOf(c)?.url ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={bannerOf(c)!.url!} alt="" className="size-10 rounded-md border object-cover" />
+          ) : null}
+          <span dir="auto">{c.name}</span>
           {c.isDemo ? <Badge variant="secondary">Demo</Badge> : null}
         </span>
       ),
@@ -270,7 +285,7 @@ export default function DashboardCategoriesPage() {
           <SheetHeader>
             <SheetTitle>{editing ? "Edit Category" : "New Category"}</SheetTitle>
           </SheetHeader>
-          <form onSubmit={handleSubmit} className="flex flex-col gap-4 px-6">
+          <form onSubmit={handleSubmit} className="flex flex-col gap-4 overflow-y-auto px-6 pb-6">
             <div>
               <Label htmlFor="category-name" className="mb-1">Name</Label>
               <Input
@@ -295,6 +310,7 @@ export default function DashboardCategoriesPage() {
             <div>
               <Label htmlFor="category-description" className="mb-1">Description</Label>
               <Textarea
+                dir="auto"
                 id="category-description"
                 value={form.description}
                 maxLength={CATEGORY_DESCRIPTION_MAX}
@@ -302,7 +318,15 @@ export default function DashboardCategoriesPage() {
                 rows={4}
               />
             </div>
-            {formError && <p className="text-sm text-destructive">{formError}</p>}
+            <PictureField
+              label="Category picture"
+              shape="tall"
+              alt={(form.name.trim() || "Category") + " category"}
+              value={form.banner}
+              onChange={(banner) => setForm((f) => ({ ...f, banner }))}
+              empty="When empty: the picture of one of its products is shown."
+            />
+            {formError && <p role="alert" className="text-sm text-destructive">{formError}</p>}
             <SheetFooter className="px-0">
               <Button type="submit" variant="clay" disabled={saving}>
                 {saving ? "Saving…" : editing ? "Save changes" : "Create category"}

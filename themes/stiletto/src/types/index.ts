@@ -19,3 +19,4 @@ export * from "./components/misc";
 export * from "./components/product/ProductCard";
 export * from "./components/collection";
 export * from "./components/all-products";
+export * from "./sample";

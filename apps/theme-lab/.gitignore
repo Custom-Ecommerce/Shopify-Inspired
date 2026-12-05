@@ -1,0 +1,5 @@
+.next/
+node_modules/
+next-env.d.ts
+# Theme Lab screenshots (scripts/screenshots.mjs): local review material, never committed.
+screenshots/

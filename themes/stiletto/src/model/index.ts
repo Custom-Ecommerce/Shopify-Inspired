@@ -85,6 +85,10 @@ export interface AddressDetails {
 
 /** Store facts the theme shows. Built from the storefront's StoreVM by the layout. */
 export interface StoreData {
+  /** S11-B9d2: the seller's About. */
+  about?: { title: string | null; text: string | null; imageUrl: string | null } | null;
+  /** Only the Theme Lab: the design's sample sections (see types/sample.ts). */
+  sample?: import("../types/sample").StilettoSample | null;
   name: string;
   logoUrl: string | null;
   announcement: string | null;
@@ -97,6 +101,10 @@ export interface StoreData {
   contact?: { phone: string | null; whatsapp: string | null; email: string | null; address: string | null; city: string | null };
   social?: { facebook: string | null; instagram: string | null; tiktok: string | null; whatsapp: string | null } | null;
   deliveryEstimate?: string | null;
+  /** S11-B9d1: the seller's own words; null or absent when they wrote none. */
+  tagline?: string | null;
+  openingHours?: string | null;
+  footerNote?: string | null;
   /** Sprint 7 (S7-B7): the store's theme config as the backend validated it. Absent: the defaults. */
   themeConfig?: unknown;
 }

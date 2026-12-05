@@ -1,7 +1,7 @@
 import { storefrontStoreSchema, toStorefrontThemeConfig } from '@/lib/contracts';
 import { Media } from '@/lib/services';
 import { cardPaymentsAvailable } from '@/lib/storefront/card-config';
-import { readPayments, readThemeConfig } from '@/lib/store-settings';
+import { readContent, readPayments, readThemeConfig, savedReturnWindowDays } from '@/lib/store-settings';
 
 /** A Mongo document as .lean() returns it. Mixed fields stay unknown until read defensively. */
 export interface StoreRow {
@@ -59,6 +59,21 @@ export async function toStorefrontStoreDto(store: StoreRow, status: 'active' | '
   // S7-B7: the validated theme config, defaults filled in (a stored value that fails its rule reads as the default). The hero picture is the store's own media.
   const themeConfig = readThemeConfig(sf);
   const heroImageUrl = await mediaUrl(themeConfig.heroImage, store._id);
+  const heroImageMobileUrl = await mediaUrl(themeConfig.heroImageMobile, store._id);
+  // S11-B9a (D-130): only what the seller wrote. A store with nothing set answers exactly as before (no content key).
+  const content = readContent(sf);
+  const [faviconUrl, aboutImageUrl] = await Promise.all([mediaUrl(content.favicon, store._id), mediaUrl(content.aboutImage, store._id)]);
+  const published = {
+    tagline: content.tagline,
+    faviconUrl,
+    aboutTitle: content.aboutTitle,
+    aboutText: content.aboutText,
+    aboutImageUrl,
+    openingHours: content.openingHours,
+    footerNote: content.footerNote,
+  };
+  const hasContent = Object.values(published).some((value) => value !== null);
+  const returnWindowDays = savedReturnWindowDays(sf);
 
   return storefrontStoreSchema.parse({
     id: String(store._id),
@@ -87,6 +102,7 @@ export async function toStorefrontStoreDto(store: StoreRow, status: 'active' | '
       freeDeliveryThreshold: amount(sf.freeDeliveryThreshold),
       whatsappNumber: text(sf.whatsappNumber),
       deliveryEstimate: text(sf.deliveryEstimate),
+      ...(returnWindowDays !== null ? { returnWindowDays } : {}),
     },
     profile: {
       description: text(sf.description),
@@ -98,6 +114,7 @@ export async function toStorefrontStoreDto(store: StoreRow, status: 'active' | '
     social: { facebook: text(social.facebook), instagram: text(social.instagram), tiktok: text(social.tiktok), whatsapp: text(social.whatsapp) },
     features: { socialProofEnabled: false },
     theme: { activeTheme: text(sf.activeTheme) },
-    themeConfig: toStorefrontThemeConfig(themeConfig, heroImageUrl),
+    themeConfig: toStorefrontThemeConfig(themeConfig, heroImageUrl, heroImageMobileUrl),
+    ...(hasContent ? { content: published } : {}),
   });
 }

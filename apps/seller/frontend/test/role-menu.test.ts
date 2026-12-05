@@ -13,6 +13,8 @@ import { extractAccessibleStoreIds, storeRoleOf } from "../lib/dashboard-auth";
 const MENU_CAPABILITY: Record<string, string> = {
   "/": "alerts.read",
   "/products": "products.read",
+  // S11-B9b: the Online store page saves settings.
+  "/online-store": "settings.write",
   "/categories": "categories.read",
   "/media": "media.read",
   "/orders": "orders.read",

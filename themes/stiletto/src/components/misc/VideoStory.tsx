@@ -26,7 +26,7 @@ export function VideoStory({ videoSrc, title, buttonText, buttonLink }: VideoSto
           asChild
           variant="secondary"
           size="lg"
-          className="bg-[var(--video-story-btn-bg)] text-[var(--text-primary)] hover:bg-[var(--surface-elevated)] rounded-md px-8 py-5 text-[12px] font-bold tracking-[0.1em] uppercase"
+          className="bg-[var(--video-story-btn-bg)] text-(--on-media-fg) hover:bg-(--on-media-bg) rounded-md px-8 py-5 text-[12px] font-bold tracking-[0.1em] uppercase"
         >
           <Link href={buttonLink}>{buttonText}</Link>
         </Button>

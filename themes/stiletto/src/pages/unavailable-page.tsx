@@ -10,7 +10,7 @@ import { StilettoFooter, StilettoHeader } from "./shell";
 export function UnavailablePage({ message, retryHref, onRetry }: UnavailablePageProps) {
   const text = message ?? "Something went wrong while loading this page. Please try again.";
   return (
-    <div className="min-h-screen bg-[var(--featured-bg,#FAF9F6)]">
+    <div className="min-h-screen bg-[var(--featured-bg)]">
       <StilettoHeader />
 
       <main className="relative" data-source="static" data-source-note="Static unavailable page (new UI, not in the original design).">

@@ -203,6 +203,30 @@ test('POST /api/stores seeds the store it creates, once', async () => {
   assert.equal(products[0].isDemo, true);
 });
 
+test('S11-B9a: POST /api/stores refuses a reserved slug (400) and creates nothing', async () => {
+  const created: Doc[] = [];
+  const plain = StoreStub.create;
+  StoreStub.create = async (doc) => {
+    created.push(doc);
+    return plain(doc);
+  };
+  const secret = 'x'.repeat(40);
+  process.env.SELLER_AUTH_SECRET = secret;
+  const token = await signSession({ sub: SELLER, role: 'admin' }, secret, SELLER_AUDIENCE);
+  const { POST } = await import('../src/app/api/stores/route');
+  for (const slug of ['noor', 'milli', 'rang', 'stiletto', 'admin', 'shop']) {
+    const res = await POST(
+      new NextRequest('http://seller.test/api/stores', {
+        method: 'POST',
+        headers: { authorization: 'Bearer ' + token, 'content-type': 'application/json' },
+        body: JSON.stringify({ name: 'Lawn House', slug, owner: SELLER }),
+      }),
+    );
+    assert.equal(res.status, 400, slug);
+  }
+  assert.equal(created.length, 0);
+});
+
 test('a new store is created with the Stiletto theme, by both creation paths (D-059)', async () => {
   const created: Doc[] = [];
   const plain = StoreStub.create;

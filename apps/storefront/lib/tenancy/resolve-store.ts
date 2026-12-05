@@ -1,11 +1,13 @@
 import "server-only";
 
 import { cache } from "react";
+import { withShortRetry } from "@markaz/storefront-data";
 
 import { fetchStoreByKey } from "@/lib/api/stores";
 import {
   StoreNotActiveError,
   StoreNotFoundError,
+  StorefrontUnavailableError,
 } from "@/lib/api/errors";
 import type { StorefrontStore } from "@/lib/api/schemas";
 import { requestPreviewToken } from "@/lib/preview";
@@ -45,7 +47,11 @@ export const resolveStore = cache(
     try {
       const mode = key.includes(".") ? "domain" : by;
       const token = mode === "domain" ? null : await requestPreviewToken();
-      const result = await fetchStoreByKey(key, mode, token);
+      // S11-B9d2: a 5xx gets one more try a moment later (a network failure already had its own retry in the client).
+      const result = await withShortRetry(
+        () => fetchStoreByKey(key, mode, token),
+        (error) => error instanceof StorefrontUnavailableError && error.upstreamStatus !== undefined && error.upstreamStatus >= 500,
+      );
       if (result.kind === "active") {
         return { outcome: "ok", store: result.store, previewToken: result.preview ? token : null };
       }

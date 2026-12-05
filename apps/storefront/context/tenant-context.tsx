@@ -24,11 +24,23 @@ export interface TenantSnapshot {
     codEnabled: boolean;
     cardEnabled: boolean;
     deliveryRate: number;
-    freeDeliveryThreshold: number;
+    /** The seller's free-delivery limit in rupees, or null: the store offers none. */
+    freeDeliveryThreshold: number | null;
     whatsappNumber?: string | null;
     /** Sprint 4 SB-5: the seller's delivery time text. */
     deliveryEstimate?: string | null;
+    /** S11-B9d1: the seller's return window in days; null when none. */
+    returnWindowDays?: number | null;
   };
+  /** S11-B9d1 (D-130): the seller's theme-independent words and pictures. */
+  content?: {
+    tagline: string | null;
+    aboutTitle: string | null;
+    aboutText: string | null;
+    aboutImageUrl: string | null;
+    openingHours: string | null;
+    footerNote: string | null;
+  } | null;
   /** Sprint 4 SB-5: the store's public profile and social links (settings). */
   profile?: {
     description: string | null;

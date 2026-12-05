@@ -8,10 +8,10 @@ import { connectSellerDb } from '@/lib/mongo';
 import { assertCan, Media, SELLER_STORE_READABLE_FIELDS, settingsGroupCapabilities, Store, writeAuditLog } from '@/lib/services';
 import { plainDoc, toWire } from '@/lib/seller-scope';
 import { readAccountBody } from '@/lib/account-support';
-import { storeSettingsUpdateSchema } from '@/lib/contracts';
+import { STORE_FAVICON_MIN_SIZE, STORE_FAVICON_TYPES, storeSettingsUpdateSchema } from '@/lib/contracts';
 import { loadStoreFor, requireSellerActor, SETTINGS_SELECT } from '@/lib/owned-store';
 import { revalidateStore } from '@/lib/revalidate';
-import { buildSettingsWrite, referencedMedia, settingsFieldsOf, settingsForRole, SETTINGS_ERROR_CODE, storeDocForRole, toStoreSettings } from '@/lib/store-settings';
+import { buildSettingsWrite, referencedMedia, settingsFieldsOf, settingsForRole, SETTINGS_ERROR_CODE, STORE_FAVICON_MESSAGE, storeDocForRole, toStoreSettings } from '@/lib/store-settings';
 import { resolveStoreAccess } from '@/lib/data-plane';
 
 export const runtime = 'nodejs';
@@ -58,7 +58,8 @@ export async function GET(request: NextRequest, context: { params: Promise<{ id:
 
 /**
  * PATCH /api/stores/:id (Sprint 4 EP-04.US01-US05, D-094). The seller saves any part of the store settings: profile,
- * branding, social, SEO, delivery, payment methods, payout details and theme (contracts storeSettingsUpdateSchema).
+ * branding, social, SEO, delivery, payment methods, payout details, theme and (S11-B9a) the storefront content
+ * (contracts storeSettingsUpdateSchema).
  *
  * Order: authenticate -> owner only (an admin is refused) -> parse (400 with the field) -> assertCan on the top-level
  * fields written -> DB -> id -> the seller's own store -> the media named belong to the store -> ONE compare-and-set
@@ -89,6 +90,17 @@ export async function PATCH(request: NextRequest, context: { params: Promise<{ i
     for (const ref of referencedMedia(update)) {
       const filter = ref.imageOnly ? { _id: ref.id, store: storeId, resourceType: { $ne: 'video' } } : { _id: ref.id, store: storeId };
       if (!(await Media.exists(filter as never))) throw new HttpError(ref.status ?? 400, ref.message ?? 'Upload the image to this store first.', ref.code ?? SETTINGS_ERROR_CODE, ref.field);
+      // S11-B9a: a browser icon is checked against what the upload recorded (never against anything the client says).
+      if (ref.icon) {
+        const picture = (await Media.findOne(filter as never).select('mimeType width height').lean()) as { mimeType?: unknown; width?: unknown; height?: unknown } | null;
+        const fits =
+          picture !== null &&
+          (STORE_FAVICON_TYPES as readonly string[]).includes(String(picture.mimeType)) &&
+          typeof picture.width === 'number' &&
+          picture.width === picture.height &&
+          picture.width >= STORE_FAVICON_MIN_SIZE;
+        if (!fits) throw new HttpError(422, STORE_FAVICON_MESSAGE, ref.code ?? SETTINGS_ERROR_CODE, ref.field);
+      }
     }
 
     const updated = await Store.findOneAndUpdate(

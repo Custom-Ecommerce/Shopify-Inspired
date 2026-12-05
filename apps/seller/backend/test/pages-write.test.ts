@@ -2,7 +2,7 @@ import { test, before, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import mongoose from 'mongoose';
 import { NextRequest } from 'next/server';
-import { AuditLog, Media, Product, signSession, Store, StoreArticle, StorePage } from '@/lib/services';
+import { AuditLog, Category, Media, Product, signSession, Store, StoreArticle, StorePage } from '@/lib/services';
 import { SELLER_AUDIENCE } from '@/lib/accounts';
 import { settleRevalidations } from '../src/lib/revalidate';
 import { findMediaUsage } from '../src/lib/media-usage';
@@ -28,6 +28,7 @@ const T0 = new Date('2026-11-01T10:00:00Z');
 const RESERVED = ['products', 'cart', 'checkout', 'track', 'favourites', 'search', 'collections', 'blog', 'pages', 'account', 'api'];
 
 const PageModel = StorePage as any;
+const CategoryModel = Category as any;
 const ArticleModel = StoreArticle as any;
 const MediaModel = Media as any;
 const ProductModel = Product as any;
@@ -120,6 +121,7 @@ beforeEach(() => {
     connect: (mongoose as any).connect,
     fetch: globalThis.fetch,
     page: Object.fromEntries(['find', 'findOne', 'countDocuments', 'create', 'updateOne', 'deleteOne'].map((m) => [m, PageModel[m]])),
+    category: Object.fromEntries(['countDocuments', 'find'].map((m) => [m, CategoryModel[m]])),
     article: Object.fromEntries(['find', 'countDocuments'].map((m) => [m, ArticleModel[m]])),
     media: Object.fromEntries(['find', 'findOne'].map((m) => [m, MediaModel[m]])),
     product: Object.fromEntries(['find', 'countDocuments'].map((m) => [m, ProductModel[m]])),
@@ -178,6 +180,9 @@ beforeEach(() => {
   MediaModel.find = (filter: any) => chain(() => structuredClone(media.filter((row) => matches(row, filter))));
   ProductModel.countDocuments = async () => 0;
   ProductModel.find = () => chain(() => []);
+  // S11-B9a: the media registry also asks the category pictures; none here.
+  CategoryModel.countDocuments = async () => 0;
+  CategoryModel.find = () => chain(() => []);
   StoreModel.findOne = (filter: any) => chain(() => (stores[String(filter._id)] ? structuredClone(stores[String(filter._id)]) : null));
   StoreModel.findById = (id: unknown) => chain(() => (stores[String(id)] ? { slug: stores[String(id)]!.slug } : null));
   StoreModel.exists = async (filter: any) => (stores[String(filter._id)] && String(stores[String(filter._id)]!.owner) === String(filter.owner) ? { _id: filter._id } : null);
@@ -189,6 +194,7 @@ beforeEach(() => {
     (mongoose as any).connect = saved.connect;
     globalThis.fetch = saved.fetch;
     for (const [m, fn] of Object.entries(saved.page)) PageModel[m] = fn;
+    for (const [m, fn] of Object.entries(saved.category)) CategoryModel[m] = fn;
     for (const [m, fn] of Object.entries(saved.article)) ArticleModel[m] = fn;
     for (const [m, fn] of Object.entries(saved.media)) MediaModel[m] = fn;
     for (const [m, fn] of Object.entries(saved.product)) ProductModel[m] = fn;

@@ -252,6 +252,19 @@ test('Sprint 7 (D-115): a switch to a coming soon or archived theme is refused 4
   assert.equal((await save({ theme: { activeTheme: 'stiletto' } })).status, 200);
 });
 
+test('S11-B9d1: Milli, Rang and Noor are connected: a store that chooses one renders it, with no notice', async () => {
+  for (const slug of ['milli', 'rang', 'noor']) {
+    stores[STORE_A]!.storefront.activeTheme = 'stiletto';
+    const res = await save({ theme: { activeTheme: slug } });
+    assert.equal(res.status, 200, slug);
+    assert.equal(stores[STORE_A]!.storefront.activeTheme, slug);
+    const { settings } = (await res.json()) as { settings: any };
+    assert.equal(settings.theme.activeTheme, slug);
+    assert.equal(settings.theme.unavailableTheme, null);
+    assert.equal(settings.theme.supportsCardCheckout, false, 'card checkout is not flagged until it is tested');
+  }
+});
+
 test('S11-B1: a store still on a removed theme can save its other settings, and its settings say it renders Stiletto', async () => {
   stores[STORE_A]!.storefront.activeTheme = 'retired-theme';
   stores[STORE_A]!.paymentSettings = { codEnabled: false, cardEnabled: true };
@@ -280,13 +293,16 @@ test('Sprint 7 (D-115): a coming soon or unknown theme reads as not available to
   assert.equal(ok.settings.theme.unavailableTheme, null);
 });
 
-test('Sprint 7 (D-115, CO-81): GET /api/themes lists only Stiletto, with its preview image and the card flag; nothing is premium or locked (S11-B1)', async () => {
+test('Sprint 7 (D-115, CO-81): GET /api/themes lists the choosable themes (S11-B9d1: all four connected), preview image and card flag; nothing is premium or locked (S11-B1)', async () => {
   const list = await (await import('../src/app/api/themes/route')).GET(
     new NextRequest('http://seller.test/api/themes', { headers: { authorization: 'Bearer ' + tokenA } }),
   );
   assert.equal(list.status, 200);
   const { themes } = (await list.json()) as { themes: Array<{ slug: string; name: string; previewImage: string | null; supportsCardCheckout: boolean; isDefaultForNewStores: boolean }> };
-  assert.deepEqual(themes.map((t) => t.slug), ['stiletto']);
+  assert.deepEqual(themes.map((t) => t.slug), ['stiletto', 'milli', 'rang', 'noor']);
+  assert.deepEqual((themes as unknown as Array<{ connected: boolean }>).map((t) => t.connected), [true, true, true, true]);
+  for (const theme of themes as unknown as Array<{ bestFor: { niches: string[]; summary: string } }>) assert.ok(theme.bestFor.niches.length > 0 && theme.bestFor.summary !== '');
+  assert.deepEqual(themes.slice(1).map((t) => t.supportsCardCheckout), [false, false, false]);
   assert.equal(themes[0]!.name, 'Stiletto');
   assert.equal(themes[0]!.supportsCardCheckout, true);
   assert.equal(themes[0]!.isDefaultForNewStores, true);
@@ -973,7 +989,9 @@ test('S7-B7 a store that never saved a theme config reads the defaults: Stiletto
   const config = (await readSettings()).themeConfig;
   assert.deepEqual(config, {
     primaryColor: '#111111', accentColor: '#633e2b', fontFamily: 'theme', heroTitle: null, heroSubtitle: null, heroImage: null, heroCtaLabel: null, heroCtaLink: null,
-    announcementText: null, announcementEnabled: true, showFeatured: true, showCategories: true, showReviews: true, showBlog: true,
+    announcementText: null, announcementEnabled: true, showFeatured: true, showCategories: true, showReviews: true, showBlog: true, colorMode: 'light', accentPreset: 'default',
+    // S11-B9a: the phone hero picture and the About switch.
+    heroImageMobile: null, showAbout: true,
   });
 });
 
@@ -1212,4 +1230,72 @@ test('S8-B1 a stored tax that is no longer valid (a hand-edited document) reads 
   assert.equal((await readSettings()).tax.enabled, false, 'three decimals is not a rate');
   stores[STORE_A]!.storefront = { tax: { enabled: true, ratePercent: 17, mode: 'inclusive' } };
   assert.deepEqual((await readSettings()).tax, { enabled: true, ratePercent: 17, mode: 'inclusive', label: 'Tax' });
+});
+
+// ------------------------------------------------------------------------------------------- S11-B9a (D-130): storefront content and the phone hero
+
+const NO_CONTENT = { tagline: null, favicon: null, aboutTitle: null, aboutText: null, aboutImage: null, openingHours: null, footerNote: null };
+
+test('S11-B9a a store that never saved any content reads empty fields; a save is trimmed, merged, audited and purges once', async () => {
+  assert.deepEqual((await readSettings()).content, NO_CONTENT);
+  const res = await save({ content: { tagline: '  Lawn   from Lahore ', openingHours: 'Mon to Sat, 11am to 8pm' } });
+  assert.equal(res.status, 200);
+  assert.deepEqual(stores[STORE_A]!.storefront.content, { tagline: 'Lawn from Lahore', openingHours: 'Mon to Sat, 11am to 8pm' });
+  assert.equal(stores[STORE_A]!.storefront.deliveryRate, 250, 'the rest of the storefront stays');
+  await settleRevalidations();
+  assert.equal(purges.filter((url) => url.includes('/api/revalidate')).length, 1);
+  assert.deepEqual(audits.at(-1)!.details.groups, ['content']);
+
+  assert.equal((await save({ content: { aboutText: 'Line one\nLine two', tagline: '' } })).status, 200);
+  const content = (await readSettings()).content;
+  assert.equal(content.aboutText, 'Line one\nLine two');
+  assert.equal(content.tagline, null, 'an empty text clears');
+  assert.equal(content.openingHours, 'Mon to Sat, 11am to 8pm', 'a field not sent stays');
+});
+
+test('S11-B9a markup, an over-long text and an unknown field are a 400 naming the field, and nothing is written', async () => {
+  for (const [content, field] of [
+    [{ tagline: '<b>Sale</b>' }, 'content.tagline'],
+    [{ aboutText: 'x'.repeat(2001) }, 'content.aboutText'],
+    [{ footerNote: 'x'.repeat(201) }, 'content.footerNote'],
+    [{ aboutImage: 'https://evil.test/a.png' }, 'content.aboutImage'],
+  ] as const) {
+    const res = await save({ content });
+    assert.equal(res.status, 400, field);
+    assert.equal(await fieldOf(res), field);
+  }
+  assert.equal((await save({ content: { css: 'body{}' } })).status, 400);
+  assert.equal(stores[STORE_A]!.storefront.content, undefined);
+});
+
+test('S11-B9a content pictures and the phone hero must be the store own images, and the browser icon a large square PNG or WebP', async () => {
+  for (const [body, field] of [
+    [{ content: { aboutImage: FOREIGN_MEDIA } }, 'content.aboutImage'],
+    [{ content: { favicon: FOREIGN_MEDIA } }, 'content.favicon'],
+    [{ themeConfig: { heroImageMobile: FOREIGN_MEDIA } }, 'themeConfig.heroImageMobile'],
+  ] as const) {
+    const res = await save(body);
+    assert.equal(res.status, 422, field);
+    assert.equal(await fieldOf(res), field);
+  }
+  const found = MediaModel.findOne;
+  for (const picture of [{ mimeType: 'image/jpeg', width: 512, height: 512 }, { mimeType: 'image/png', width: 512, height: 400 }, { mimeType: 'image/png', width: 120, height: 120 }, { mimeType: 'image/png' }]) {
+    MediaModel.findOne = () => chain(() => picture);
+    const res = await save({ content: { favicon: LOGO } });
+    assert.equal(res.status, 422, JSON.stringify(picture));
+    assert.equal(await fieldOf(res), 'content.favicon');
+  }
+  assert.equal(stores[STORE_A]!.storefront.content, undefined);
+  MediaModel.findOne = () => chain(() => ({ mimeType: 'image/png', width: 512, height: 512, url: 'https://res.cloudinary.com/x/icon.png' }));
+  assert.equal((await save({ content: { favicon: LOGO, aboutImage: LOGO }, themeConfig: { heroImageMobile: LOGO, showAbout: false } })).status, 200);
+  const settings = await readSettings();
+  assert.deepEqual(settings.content.favicon, { id: LOGO, url: 'https://res.cloudinary.com/x/icon.png' });
+  assert.equal(settings.themeConfig.heroImageMobile.id, LOGO);
+  assert.equal(settings.themeConfig.showAbout, false);
+  MediaModel.findOne = found;
+});
+
+test('S11-B9a a stored content value that breaks its rule reads as not set', async () => {
+  stores[STORE_A]!.storefront = { content: { tagline: '<script>x</script>', footerNote: 'Since 2019', aboutImage: 'nope', openingHours: 7 } };
+  assert.deepEqual((await readSettings()).content, { ...NO_CONTENT, footerNote: 'Since 2019' });
 });

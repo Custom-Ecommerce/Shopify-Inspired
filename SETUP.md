@@ -298,6 +298,14 @@ dummy URL. To build without calling the backend at all, also set `STOREFRONT_REM
    such a store already renders with Stiletto. Then, in the admin console under Subscriptions, edit the Free and Growth plans once so their
    feature lists say "All themes" instead of the old theme lines (the bootstrap never changes a plan that exists).
 
+7. **Sprint 11: stores on a reserved address** (once per database, read only). A new store can no longer take a reserved word (a theme name such
+   as `noor`, or `shop`, `admin` ...) as its address, but an older one may hold one, and a shopper cannot open it. This lists those stores and changes
+   nothing; decide each one with its owner:
+
+   ```bash
+   pnpm --filter @markaz/contracts exec node --env-file=../../apps/seller/backend/.env --import tsx ../../scripts/report-reserved-slugs.mjs --i-know-this-is-real
+   ```
+
 After a deploy that adds variables, set them on the platform first, then redeploy.
 
 ### One shared database (D-087, D-098, D-105)
@@ -758,3 +766,29 @@ wins. Everything else says it needs the network. Speed and release checks: `docs
   `android.versionCode` in `app.json` for every release. Set the minimum app version in the console settings only after the new build is in the store.
 - On the phone: the refresh token is kept in Android's encrypted storage; cached screens and queued changes are in the app's private storage, are removed on
   sign-out or when the device is revoked, and are excluded from Android backups (`allowBackup: false`).
+
+## 15. Theme Lab (Sprint 11, D-126): local only, never deployed
+
+`apps/theme-lab` (`@markaz/theme-lab`) is where storefront themes are designed and tested on seeded fake data before they touch Markazify. It needs
+no database, no `.env`, no secret and no network: its pictures are generated SVG data URIs and `next/image` allows no remote host.
+
+- Start: `pnpm --filter @markaz/theme-lab dev` (or `pnpm dev:theme-lab`), then open http://localhost:3100/lab. Every other path of the lab
+  (`/`, `/products`, `/cart`, ...) is a store page drawn by the chosen theme, so the theme's own links and cart work inside the frames.
+- One theme full screen at its own address: http://localhost:3100/preview/<slug> (for example `/preview/stiletto` or `/preview/milli`;
+  `/preview/<slug>/products` opens that page). A small floating toggle (bottom right) changes theme, mode and accent; it
+  is hidden inside the /lab frames and in screenshots. A theme's own static files (`/theme-assets/<slug>/...`, for example Stiletto's logos)
+  are read from `apps/storefront/public/theme-assets`, so nothing is copied.
+- The shell: theme, light/dark/system (only the modes the theme has), accent preset (only the ones the theme declares in `THEME_APPEARANCE`),
+  data state (normal, empty, error, slow, sold out), theme config (font, hero title, announcement), 360/768/1280 px frames and a page list
+  with the catalogue's edge cases (long name, Urdu, sold out, no picture, ten pictures, many variants).
+- Data: `apps/theme-lab/lab.config.ts` holds the ONE switch, `LAB_DATA_SOURCE`: `"mock"` (the default) is the storefront-data mock transport over
+  seeded MockFixtures (seed `LAB_SEED`, the same catalogue on every run); `"remote"` is the real remote transport (switched on in S11-B9).
+  Pages load through the same `@markaz/storefront-data/server` loaders as the storefront and render inside the same `StorefrontProvider`.
+- Themes stay in `themes/<slug>` workspace packages that both the lab and the storefront import; register a new theme in `apps/theme-lab/lib/themes.ts`
+  and `lib/theme-slugs.ts` too (see `docs/themes/THEME_STANDARD.md` for the storefront places).
+- Screenshots: with the lab running, `pnpm --filter @markaz/theme-lab screenshots` saves every page for every theme, mode and width into
+  `apps/theme-lab/screenshots/` (git-ignored). Playwright is a dev dependency; download its browser once locally with
+  `pnpm --filter @markaz/theme-lab exec playwright install chromium`. CI never downloads it.
+- Never deployed: the root `pnpm build` filters it out (`--filter=!@markaz/theme-lab`), the CI build matrix does not list it, and
+  `apps/theme-lab/vercel.json` turns Vercel deployments off (`git.deploymentEnabled: false`, `ignoreCommand: exit 0`). Do not create a Vercel
+  project for it. No other app may import it (a check fails if one does). Its type check and checks still run in CI with every workspace.

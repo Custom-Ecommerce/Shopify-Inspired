@@ -8,7 +8,12 @@
     ".": "./src/index.ts",
     "./client": "./src/client/index.ts",
     "./server": "./src/server/index.ts",
-    "./preview": "./src/preview.ts"
+    "./preview": "./src/preview.ts",
+    "./host-strip": "./src/host-strip.tsx",
+    "./best-for-row": "./src/best-for-row.tsx",
+    "./platform-banner": "./src/platform-banner.tsx",
+    "./platform-banner-rules": "./src/platform-banner-rules.ts",
+    "./platform-banner-cache": "./src/platform-banner-cache.ts"
   },
   "scripts": {
     "test": "node test/run-checks.mjs",

@@ -13,6 +13,18 @@ const STATES: Record<string, States> = {
     Unavailable: dynamic(() => import("@markaz/theme-stiletto").then((m) => m.UnavailablePage)),
     NotFound: dynamic(() => import("@markaz/theme-stiletto").then((m) => m.NotFoundPage)),
   },
+  milli: {
+    Unavailable: dynamic(() => import("@markaz/theme-milli").then((m) => m.default.pages.Unavailable)),
+    NotFound: dynamic(() => import("@markaz/theme-milli").then((m) => m.default.pages.NotFound)),
+  },
+  rang: {
+    Unavailable: dynamic(() => import("@markaz/theme-rang").then((m) => m.default.pages.Unavailable)),
+    NotFound: dynamic(() => import("@markaz/theme-rang").then((m) => m.default.pages.NotFound)),
+  },
+  noor: {
+    Unavailable: dynamic(() => import("@markaz/theme-noor").then((m) => m.default.pages.Unavailable)),
+    NotFound: dynamic(() => import("@markaz/theme-noor").then((m) => m.default.pages.NotFound)),
+  },
 };
 
 function statesFor(slug: string): States {

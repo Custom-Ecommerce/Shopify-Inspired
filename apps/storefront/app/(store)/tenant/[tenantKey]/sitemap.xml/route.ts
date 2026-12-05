@@ -13,6 +13,8 @@ import { requestOrigin } from "@/lib/request-origin";
 export async function GET(_request: Request, context: { params: Promise<{ tenantKey: string }> }): Promise<Response> {
   const { tenantKey } = await context.params;
   const result = await resolveStore(tenantKey, "slug");
+  // S11-B9d2: a backend that cannot be reached is not "no sitemap": say try again, and keep nothing.
+  if (result.outcome === "error") return new Response("Temporarily unavailable", { status: 503, headers: { "retry-after": "30", "cache-control": "no-store" } });
   if (result.outcome !== "ok" || result.store.status !== "active" || result.previewToken !== null) return new Response("Not found", { status: 404 });
   const transport = await resolveTransport({ kind: "tenant", key: tenantKey });
   if (!transport) return new Response("Not found", { status: 404 });

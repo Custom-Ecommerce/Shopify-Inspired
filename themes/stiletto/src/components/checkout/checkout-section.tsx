@@ -2,7 +2,7 @@
 
 import type { AddressDetails } from "../../model";
 import { paths } from "../../adapters/paths";
-import { ABANDONED_CART_CONSENT_LINE } from "@markaz/storefront-data";
+import { ABANDONED_CART_CONSENT_LINE, CHECKOUT_DELIVERY_NOTE, CHECKOUT_TOTAL_UNKNOWN } from "@markaz/storefront-data";
 import { useStilettoCheckout } from "../../adapters/checkout";
 import { firstErrorBox } from "../../adapters/checkout-fields";
 import type { StilettoCheckoutField, StilettoFieldErrors } from "../../adapters/checkout-fields";
@@ -27,6 +27,7 @@ import React, { useEffect, useState } from "react";
 import { Button } from "../../shared/components/primitives/button";
 import { parseNumericPrice, useCartContext } from "../../shared/context/CartContext";
 import { useStoreData } from "../../shared/context/StoreDataContext";
+import { BrandDisplay } from "../brand/BrandDisplay";
 
 export interface CheckoutSectionProps {
   deliveryCharges?: number;
@@ -47,7 +48,7 @@ const createEmptyAddress = (): AddressDetails => ({
 });
 
 const inputBaseClasses =
-  "w-full h-11 bg-(--surface-inverse)/5 border border-(--surface-inverse)/10 rounded-xl pl-10 pr-4 text-sm text-[var(--text-primary)] placeholder:text-(--text-primary)/30 focus:outline-none focus:border-(--surface-inverse)/40 transition-colors";
+  "w-full h-11 bg-(--ink-solid)/5 border border-(--ink-solid)/10 rounded-xl pl-10 pr-4 text-sm text-[var(--text-primary)] placeholder:text-(--text-primary)/30 focus:outline-none focus:border-(--ink-solid)/40 transition-colors";
 const labelBaseClasses =
   "text-xs text-(--text-primary)/70 tracking-wider uppercase font-medium";
 
@@ -73,10 +74,10 @@ function FieldError({ id, message }: { id: string; message?: string }) {
 
 function PaymentOption({ selected, title, description, onSelect }: { selected: boolean; title: string; description: string; onSelect: () => void }) {
   return (
-    <label className="p-4 bg-(--surface-inverse)/5 border border-(--surface-inverse)/10 rounded-xl flex items-start gap-3 cursor-pointer">
+    <label className="p-4 bg-(--ink-solid)/5 border border-(--ink-solid)/10 rounded-xl flex items-start gap-3 cursor-pointer">
       <input type="radio" name="paymentMethod" checked={selected} onChange={onSelect} className="sr-only" />
-      <span className="mt-0.5 w-4 h-4 rounded-full border-2 border-[var(--surface-inverse)] flex items-center justify-center shrink-0">
-        {selected && <span className="w-2 h-2 rounded-full bg-[var(--surface-inverse)]" />}
+      <span className="mt-0.5 w-4 h-4 rounded-full border-2 border-(--cta-strong) flex items-center justify-center shrink-0">
+        {selected && <span className="w-2 h-2 rounded-full bg-(--cta-strong)" />}
       </span>
       <span className="space-y-1">
         <span className="block text-sm font-semibold tracking-wide text-[var(--text-primary)]">{title}</span>
@@ -149,7 +150,7 @@ function DiscountCodeBox({ storedCode, appliedCode, error, busy, onApply, onRemo
               apply();
             }
           }}
-          className="min-w-0 flex-1 h-10 rounded-lg border border-(--text-inverse)/20 bg-(--surface-elevated)/5 px-3 text-xs uppercase text-[var(--text-inverse)] placeholder:normal-case placeholder:text-(--text-inverse)/40 focus:outline-none focus:border-(--text-inverse)/50"
+          className="min-w-0 flex-1 h-10 rounded-lg border border-(--text-inverse)/20 bg-(--on-media-bg)/5 px-3 text-xs uppercase text-[var(--text-inverse)] placeholder:normal-case placeholder:text-(--text-inverse)/40 focus:outline-none focus:border-(--text-inverse)/50"
         />
         <button type="button" onClick={apply} disabled={busy || text.trim() === ""} className="h-10 shrink-0 rounded-lg border border-(--text-inverse)/30 px-3 text-xs font-semibold text-[var(--text-inverse)] disabled:opacity-50">
           {busy ? "Checking…" : "Apply"}
@@ -320,7 +321,7 @@ function AddressFields({ idPrefix, values, onChange, errors = {} }: AddressField
 }
 
 export function CheckoutSection({
-  logoSrc = "/theme-assets/stiletto/logo/logo.png",
+  logoSrc,
 }: CheckoutSectionProps) {
   const { cartItems } = useCartContext();
   const { store: storeData } = useStoreData();
@@ -333,6 +334,8 @@ export function CheckoutSection({
     codAvailable,
     subtotal,
     deliveryCharges,
+    delivery,
+    retryDelivery,
     deliveryCityKnown,
     discount,
     tax,
@@ -413,16 +416,7 @@ export function CheckoutSection({
       <div className="bg-[var(--surface-inverse)] text-[var(--text-inverse)] border-b border-[var(--surface-inverse)] sticky top-0 z-30 shrink-0">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between">
           <div className="flex items-center gap-4 sm:gap-6">
-            <Link href={paths.home} className="relative w-8 h-8 sm:w-10 sm:h-10 block shrink-0">
-              <Image
-                src={logoSrc}
-                alt="Store Logo"
-                fill
-                sizes="40px"
-                className="object-contain"
-                priority
-              />
-            </Link>
+            <BrandDisplay brand={{ name: storeData?.name ?? "", href: paths.home, logo: logoSrc }} compact className="h-8 sm:h-10 max-w-[160px]" />
 
             <Link
               href={paths.home}
@@ -447,9 +441,9 @@ export function CheckoutSection({
           className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch h-full lg:h-[calc(100vh-140px)]"
         >
           {/* Left Column: Customer Form */}
-          <div className="lg:col-span-7 h-full overflow-y-auto pr-2 space-y-8 [scrollbar-width:thin] [scrollbar-color:rgba(0,0,0,0.2)_transparent]">
+          <div className="lg:col-span-7 h-full overflow-y-auto pr-2 space-y-8 [scrollbar-width:thin] [scrollbar-color:var(--scrollbar-thumb)_transparent]">
             <div className="space-y-4">
-              <div className="flex items-center gap-2 border-b border-(--surface-inverse)/10 pb-3">
+              <div className="flex items-center gap-2 border-b border-(--ink-solid)/10 pb-3">
                 <MessageSquare className="w-5 h-5 text-(--text-primary)/80" />
                 <h2 className="text-sm uppercase tracking-[0.15em] font-semibold text-[var(--text-primary)]">
                   Contact Information
@@ -524,7 +518,7 @@ export function CheckoutSection({
                     setSameOnWhatsapp(e.target.checked);
                     clearFieldError("whatsapp");
                   }}
-                  className="w-4 h-4 rounded border-(--surface-inverse)/30 accent-[var(--surface-inverse)] cursor-pointer"
+                  className="w-4 h-4 rounded border-(--ink-solid)/30 accent-(--cta-strong) cursor-pointer"
                 />
                 <span className="text-xs sm:text-sm font-medium text-[var(--text-primary)]">Same number on WhatsApp</span>
               </label>
@@ -559,7 +553,7 @@ export function CheckoutSection({
             </div>
 
             <div className="space-y-4">
-              <div className="flex items-center gap-2 border-b border-(--surface-inverse)/10 pb-3">
+              <div className="flex items-center gap-2 border-b border-(--ink-solid)/10 pb-3">
                 <MapPin className="w-5 h-5 text-(--text-primary)/80" />
                 <h2 className="text-sm uppercase tracking-[0.15em] font-semibold text-[var(--text-primary)]">
                   Shipping Address
@@ -590,13 +584,13 @@ export function CheckoutSection({
                 }}
                 aria-invalid={fieldErrors.notes ? true : undefined}
                 aria-describedby={fieldErrors.notes ? "order-notes-error" : undefined}
-                className={`w-full bg-(--surface-inverse)/5 border border-(--surface-inverse)/10 rounded-xl px-4 py-3 text-sm text-[var(--text-primary)] placeholder:text-(--text-primary)/30 focus:outline-none focus:border-(--surface-inverse)/40 transition-colors resize-none ${fieldErrors.notes ? inputErrorClasses : ""}`}
+                className={`w-full bg-(--ink-solid)/5 border border-(--ink-solid)/10 rounded-xl px-4 py-3 text-sm text-[var(--text-primary)] placeholder:text-(--text-primary)/30 focus:outline-none focus:border-(--ink-solid)/40 transition-colors resize-none ${fieldErrors.notes ? inputErrorClasses : ""}`}
               />
               <FieldError id="order-notes-error" message={fieldErrors.notes} />
             </div>
 
             <div className="space-y-4">
-              <div className="flex items-center gap-2 border-b border-(--surface-inverse)/10 pb-3">
+              <div className="flex items-center gap-2 border-b border-(--ink-solid)/10 pb-3">
                 <Truck className="w-5 h-5 text-(--text-primary)/80" />
                 <h2 className="text-sm uppercase tracking-[0.15em] font-semibold text-[var(--text-primary)]">
                   Payment Method
@@ -608,7 +602,7 @@ export function CheckoutSection({
                   <PaymentOption
                     selected={paymentMethod === "cod"}
                     title="Cash on Delivery (COD)"
-                    description="Pay in cash when your parcel is delivered to your doorstep. No advance payment required."
+                    description="Pay in cash when your parcel arrives."
                     onSelect={() => setChosenPayment("cod")}
                   />
                 )}
@@ -642,7 +636,7 @@ export function CheckoutSection({
                     Your cart is currently empty.
                   </p>
                 ) : (
-                  <div className="flex-1 min-h-0 overflow-y-auto pr-2 space-y-3.5 [scrollbar-width:thin] [scrollbar-color:rgba(255,255,255,0.2)_transparent]">
+                  <div className="flex-1 min-h-0 overflow-y-auto pr-2 space-y-3.5 [scrollbar-width:thin] [scrollbar-color:var(--scrollbar-thumb-band)_transparent]">
                     {cartItems.map((item) => {
                       const itemUnitPrice = item.numericPrice || parseNumericPrice(item.price);
                       // The server's line total once it has answered; the cart's own price can be out of date.
@@ -653,9 +647,9 @@ export function CheckoutSection({
                       return (
                         <div
                           key={item.lineId}
-                          className="flex gap-3.5 items-center p-3 bg-(--surface-elevated)/5 border border-(--text-inverse)/10 rounded-xl group hover:border-(--text-inverse)/30 transition-colors shrink-0"
+                          className="flex gap-3.5 items-center p-3 bg-(--on-media-bg)/5 border border-(--text-inverse)/10 rounded-xl group hover:border-(--text-inverse)/30 transition-colors shrink-0"
                         >
-                          <div className="relative w-16 h-20 bg-(--surface-elevated)/10 rounded-lg overflow-hidden shrink-0">
+                          <div className="relative w-16 h-20 bg-(--on-media-bg)/10 rounded-lg overflow-hidden shrink-0">
                             <Image
                               src={item.image}
                               alt={item.title}
@@ -729,7 +723,7 @@ export function CheckoutSection({
                       Delivery Charges
                     </span>
                     <span className="text-[var(--text-inverse)] font-medium">
-                      {cartItems.length === 0 ? "Rs. 0" : deliveryCharges === 0 ? "Free" : formatCurrency(deliveryCharges)}
+                      {cartItems.length === 0 ? "Rs. 0" : delivery === "failed" ? "Not available" : delivery !== "ready" ? "Working out..." : deliveryCharges === 0 ? "Free" : formatCurrency(deliveryCharges)}
                     </span>
                   </div>
                   {cartItems.length > 0 ? (
@@ -755,7 +749,7 @@ export function CheckoutSection({
 
                   <div className="flex justify-between items-center pt-2 border-t border-(--text-inverse)/10 text-sm font-bold text-[var(--text-inverse)]">
                     <span>Total Amount</span>
-                    <span className="text-lg font-bold">{formatCurrency(grandTotal)}</span>
+                    <span className="text-lg font-bold">{delivery === "ready" || cartItems.length === 0 ? formatCurrency(grandTotal) : CHECKOUT_TOTAL_UNKNOWN}</span>
                   </div>
                 </div>
 
@@ -763,17 +757,28 @@ export function CheckoutSection({
                   <p role="alert" className="text-[11px] text-[var(--status-error-text)]">{blockReason}</p>
                 )}
 
+                {delivery !== "ready" && cartItems.length > 0 ? (
+                  <div role={delivery === "failed" ? "alert" : "status"} data-testid="delivery-note" className="flex flex-wrap items-center gap-x-3 text-[11px]">
+                    <p className={delivery === "failed" ? "text-[var(--status-error-text)]" : "text-(--text-inverse)/70"}>{CHECKOUT_DELIVERY_NOTE[delivery]}</p>
+                    {delivery === "failed" ? (
+                      <button type="button" onClick={retryDelivery} className="inline-flex min-h-11 items-center underline underline-offset-4">
+                        Try again
+                      </button>
+                    ) : null}
+                  </div>
+                ) : null}
+
                 <Button
                   type="submit"
-                  disabled={isSubmitting || cartItems.length === 0 || blockReason !== null}
-                  className="w-full h-11 bg-[var(--surface-elevated)] text-[var(--text-primary)] font-sans text-xs uppercase tracking-[0.15em] font-bold rounded-xl hover:bg-(--surface-elevated)/90 transition-all disabled:opacity-50"
+                  disabled={isSubmitting || cartItems.length === 0 || blockReason !== null || delivery !== "ready"}
+                  className="w-full h-11 bg-(--cta-band) text-(--cta-band-foreground) font-sans text-xs uppercase tracking-[0.15em] font-bold rounded-xl hover:bg-(--cta-band)/90 transition-all disabled:opacity-50"
                 >
                   {isChecking ? "We are checking your order…" : isSubmitting ? "Processing Order..." : canRetryUnconfirmed ? "Try Again" : paymentMethod === "card" ? "Pay with Card" : "Place Order (COD)"}
                 </Button>
 
                 <div className="flex items-center justify-center gap-2 text-[10px] text-(--text-inverse)/40">
                   <ShieldCheck className="w-3.5 h-3.5" />
-                  <span>{paymentMethod === "card" ? "Secure card payment by Stripe" : "100% Safe & Secure Cash on Delivery"}</span>
+                  <span>{paymentMethod === "card" ? "Card payment by Stripe" : "Cash on Delivery"}</span>
                 </div>
               </div>
             </div>

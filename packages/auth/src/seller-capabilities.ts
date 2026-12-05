@@ -196,6 +196,8 @@ export const SETTINGS_GROUP_CAPABILITY: Readonly<Record<string, SellerCapability
   domain: 'settings.domain',
   payout: 'settings.payout',
   tax: 'settings.tax',
+  // S11-B9a: storefront words and pictures, the same people as the rest of the look (owner and manager).
+  content: 'settings.write',
 });
 
 /** The capabilities a settings update needs: one per group sent (settings.write for every group the map does not name). */

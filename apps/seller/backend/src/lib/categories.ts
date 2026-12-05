@@ -4,10 +4,10 @@ import type { AuthContext } from '@/lib/auth';
 import { CATEGORY_ORDER_MAX, CATEGORY_SLUG_MAX } from '@/lib/contracts';
 import type { SellerCapability } from '@markaz/auth';
 import { resolveOwnedStoreId } from '@/lib/data-plane';
-import { Category, Product } from '@/lib/services';
+import { Category, Media, Product } from '@/lib/services';
 
 /** Machine-readable reasons for a refused category write. The dashboard reads them through the proxy. */
-export type CategoryErrorCode = 'CATEGORY_IN_USE' | 'CATEGORY_SLUG_TAKEN' | 'CATEGORY_SLUG_REQUIRED';
+export type CategoryErrorCode = 'CATEGORY_IN_USE' | 'CATEGORY_SLUG_TAKEN' | 'CATEGORY_SLUG_REQUIRED' | 'CATEGORY_BANNER_INVALID';
 
 /** The route error envelope with a code added: { errors: [{ message, code }] }. */
 export function categoryError(
@@ -21,6 +21,22 @@ export function categoryError(
 
 export const slugTaken = (): NextResponse =>
   categoryError(409, 'CATEGORY_SLUG_TAKEN', 'A category with this slug already exists in this store');
+
+/** S11-B9a: a category picture must be one of this store's own images (never another store's file, never a video). Null when there is nothing wrong. */
+export async function bannerProblem(storeId: string, banner: string | null | undefined): Promise<NextResponse | null> {
+  if (typeof banner !== 'string') return null;
+  const own = await Media.exists({ _id: banner, store: storeId, resourceType: { $ne: 'video' } } as never);
+  return own ? null : categoryError(422, 'CATEGORY_BANNER_INVALID', 'Choose a picture from your own media library.', { field: 'banner' });
+}
+
+/** The categories as the dashboard reads them: each one that has a picture also carries its address (`bannerUrl`). No query when none has one. */
+export async function withBannerUrls(storeId: string, docs: Record<string, unknown>[]): Promise<Record<string, unknown>[]> {
+  const ids = docs.flatMap((doc) => (typeof doc.banner === 'string' && doc.banner !== '' ? [doc.banner] : []));
+  if (ids.length === 0) return docs;
+  const rows = (await Media.find({ _id: { $in: ids }, store: storeId } as never).select('url').lean()) as unknown as Array<{ _id: unknown; url?: unknown }>;
+  const urls = new Map(rows.map((row) => [String(row._id), typeof row.url === 'string' ? row.url : null]));
+  return docs.map((doc) => (typeof doc.banner === 'string' && doc.banner !== '' ? { ...doc, bannerUrl: urls.get(doc.banner) ?? null } : doc));
+}
 
 /**
  * The store a category request is about, verified against the signed-in seller. A seller may own several stores, so

@@ -1,22 +1,22 @@
 import type { Metadata } from "next";
 import { cache } from "react";
 import { notFound } from "next/navigation";
-import { storePaths } from "@markaz/storefront-data";
+import { settingsPageOf, storePaths } from "@markaz/storefront-data";
 import { loadContentPage } from "@markaz/storefront-data/server";
 import { contentToPlainText } from "@markaz/platform-kit/content-markdown";
-import { CONTENT_PAGES } from "@/lib/content-pages";
 import { resolveStore } from "@/lib/tenancy/resolve-store";
 import { resolveTransport } from "@/lib/sources";
 import { getTenantTheme } from "@/lib/themes";
 
 type Params = { params: Promise<{ tenantKey: string; slug: string }> };
 
-/** The platform's default copy for an address, when it has some. */
-function defaultCopy(slug: string): { title: string; body: string } | undefined {
-  return Object.prototype.hasOwnProperty.call(CONTENT_PAGES, slug) ? CONTENT_PAGES[slug] : undefined;
+/** S11-B9d2: the About page made from the seller's settings, or the contact page. Never platform copy. */
+async function settingsPage(tenantKey: string, slug: string) {
+  const result = await resolveStore(tenantKey, "slug");
+  return result.outcome === "ok" ? settingsPageOf(slug, result.store.content ?? null) : null;
 }
 
-/** One read per request: the page and its metadata share it. A store that cannot be read has no page of its own, so its default copy still shows. */
+/** One read per request: the page and its metadata share it. */
 const loadPage = cache(async (tenantKey: string, slug: string) => {
   const transport = await resolveTransport({ kind: "tenant", key: tenantKey });
   return transport ? loadContentPage(transport, slug) : ({ status: "none" } as const);
@@ -25,7 +25,7 @@ const loadPage = cache(async (tenantKey: string, slug: string) => {
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { tenantKey, slug } = await params;
   const outcome = await loadPage(tenantKey, slug);
-  const title = outcome.status === "ok" ? outcome.page.title : outcome.status === "none" ? defaultCopy(slug)?.title : undefined;
+  const title = outcome.status === "ok" ? outcome.page.title : outcome.status === "none" ? (await settingsPage(tenantKey, slug))?.title : undefined;
   if (title === undefined) return {};
   const result = await resolveStore(tenantKey, "slug");
   const full = result.outcome === "ok" ? title + " | " + result.store.name : title;
@@ -33,9 +33,9 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 }
 
 /**
- * Sprint 7 (S7-B3): a static page. The store's own PUBLISHED page comes first, as the safe tree. A store with no page at that address falls back to the
- * platform's default copy (lib/content-pages.ts: about, contact). A page the seller has not published (a draft) is a 404 and never falls back: the seller
- * chose to have their own page there. A backend that cannot be reached shows the default copy when there is one, else the unavailable page.
+ * Sprint 7 (S7-B3): a static page. The store's own PUBLISHED page comes first, as the safe tree. A store with no page at that address has only what its
+ * settings make (S11-B9d2): /pages/about from the About text, else a 404; /pages/contact, the form and the store's contacts. A page the seller has not
+ * published (a draft) is a 404 and never falls back. A backend that cannot be reached shows the contact page, else the unavailable page.
  */
 export default async function TenantContentPage({ params }: Params) {
   const { tenantKey, slug } = await params;
@@ -47,12 +47,11 @@ export default async function TenantContentPage({ params }: Params) {
   }
   if (outcome.status === "draft") notFound();
 
-  const fallback = defaultCopy(slug);
-  if (outcome.status === "none" || outcome.status === "unavailable") {
-    if (fallback) return <Content title={fallback.title} body={fallback.body} slug={slug} />;
-    if (outcome.status === "unavailable") {
-      return <Unavailable message="We could not load this page just now. Please try again in a moment." retryHref={storePaths.page(slug)} />;
-    }
+  // With the pages unreachable only the contact page is drawn: the seller may have published their own About, and theirs wins.
+  const made = outcome.status === "none" || slug === "contact" ? await settingsPage(tenantKey, slug) : null;
+  if (made) return <Content title={made.title} body={made.body} imageUrl={made.imageUrl} slug={slug} />;
+  if (outcome.status === "unavailable") {
+    return <Unavailable message="We could not load this page just now. Please try again in a moment." retryHref={storePaths.page(slug)} />;
   }
   notFound();
 }

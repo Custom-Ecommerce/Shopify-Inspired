@@ -10,9 +10,9 @@ import type { ContactFormValues } from "@markaz/storefront-data";
  * The success message appears ONLY after the store has kept the message. The honeypot (`website`) is a field a person never sees: it is out of the layout,
  * out of the tab order and hidden from assistive technology.
  */
-const FIELD = "block min-h-11 w-full rounded-lg border border-[var(--separator-border)] bg-transparent px-3 py-2 font-sans text-[15px] text-[var(--featured-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/40";
+const FIELD = "block min-h-11 w-full rounded-lg border border-[var(--separator-border)] bg-transparent px-3 py-2 font-sans text-[15px] text-[var(--featured-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ink-solid)/40";
 const LABEL = "block font-sans text-[12px] uppercase tracking-[0.15em] text-[var(--featured-card-muted)] mb-2";
-const ERROR = "mt-1 font-sans text-[12px] text-red-700";
+const ERROR = "mt-1 font-sans text-[12px] text-(--st-red-700)";
 
 export function ContactForm() {
   const { status, errors, message, submit, reset } = useContactForm();
@@ -78,9 +78,9 @@ export function ContactForm() {
       </label>
       {errors.consent ? <p role="alert" className={ERROR}>{errors.consent}</p> : null}
 
-      {message ? <p role="alert" className="font-sans text-[14px] text-red-700">{message}</p> : null}
+      {message ? <p role="alert" className="font-sans text-[14px] text-(--st-red-700)">{message}</p> : null}
 
-      <button type="submit" disabled={sending} className="inline-flex min-h-11 items-center justify-center rounded-full bg-[var(--surface-inverse)] px-8 font-sans text-[13px] font-bold uppercase tracking-widest text-primary-foreground disabled:opacity-60">
+      <button type="submit" disabled={sending} className="inline-flex min-h-11 items-center justify-center rounded-full bg-(--cta-strong) px-8 font-sans text-[13px] font-bold uppercase tracking-widest text-(--cta-strong-soft-foreground) disabled:opacity-60">
         {sending ? "Sending..." : "Send message"}
       </button>
     </form>

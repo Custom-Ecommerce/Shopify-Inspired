@@ -52,6 +52,12 @@ export const SIGNUP_ADDRESS_LIMIT: RateLimitRule = { name: 'signup-address', lim
 export const SIGNUP_EMAIL_LIMIT: RateLimitRule = { name: 'signup-email', limit: 3, windowMs: 3_600_000 };
 export const DISCOUNT_CHECK_LIMIT: RateLimitRule = { name: 'discount-check', limit: 20, windowMs: 60_000 };
 
+/**
+ * S11-B9c: the platform banner. The storefront server asks, and it keeps the answer for a minute, so this is far above normal use; a seller's preview
+ * asks on every page.
+ */
+export const PLATFORM_BANNER_LIMIT: RateLimitRule = { name: 'platform-banner', limit: 300, windowMs: 60_000 };
+
 export interface RateLimitStore {
   /** Adds one to the key's counter, creating it if needed, and returns the new count. */
   hit(key: string, expiresAt: Date): Promise<number>;

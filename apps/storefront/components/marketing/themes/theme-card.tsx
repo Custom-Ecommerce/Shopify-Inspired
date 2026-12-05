@@ -1,11 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
 import { Card } from "@/components/shared/card";
 import { Reveal } from "@/components/shared/reveal";
 import { staggerDelay } from "@/components/shared/motion";
 import type { ThemeItem } from "@/content/marketing/themes";
-import { getThemeDemoUrl } from "@/lib/urls";
 import { ThemeDeviceStack } from "./theme-device-stack";
 
 const LINK =
@@ -13,8 +11,8 @@ const LINK =
 
 /**
  * Flat theme card, used on the home page and on /themes. It shows the real screenshot when
- * the theme has one in content/marketing/themes.ts, otherwise the device mockup. Two links:
- * the live demo (new tab) and the theme's detail page.
+ * the theme has one in content/marketing/themes.ts, otherwise the device mockup, and links
+ * to the theme's detail page. (The public theme demos were removed in S11-B9d1.)
  */
 export function ThemeCard({
   theme,
@@ -25,7 +23,6 @@ export function ThemeCard({
   index?: number;
   headingTag?: "h2" | "h3";
 }) {
-  const demoUrl = getThemeDemoUrl(theme.id);
   const tierLabel = "Free";
   const Heading = headingTag;
 
@@ -78,14 +75,6 @@ export function ThemeCard({
 
           {theme.comingSoon ? null : (
           <div className="mt-2 flex flex-wrap items-center gap-x-6 gap-y-1">
-            <a href={demoUrl} target="_blank" rel="noopener noreferrer" className={`${LINK} group/demo`}>
-              Live demo
-              <span className="sr-only"> of the {theme.name} theme (opens in a new tab)</span>
-              <ArrowUpRight
-                className="size-4 text-muted-foreground transition-transform duration-150 group-hover/demo:translate-x-0.5 group-hover/demo:-translate-y-0.5 motion-reduce:transition-none"
-                aria-hidden="true"
-              />
-            </a>
             <Link href={`/themes/${theme.id}`} className={LINK}>
               View details
               <span className="sr-only"> for the {theme.name} theme</span>

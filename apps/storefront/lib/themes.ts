@@ -1,8 +1,7 @@
 import "server-only";
 
-import { notFound } from "next/navigation";
 import type { ThemeModule } from "@markaz/storefront-theme-kit";
-import { DEFAULT_THEME_SLUG, getThemeEntry, resolveRenderTheme } from "@markaz/platform-kit/themes";
+import { DEFAULT_THEME_SLUG, resolveRenderTheme } from "@markaz/platform-kit/themes";
 import { resolveStore } from "@/lib/tenancy/resolve-store";
 
 type Loader = () => Promise<{ default: ThemeModule }>;
@@ -10,6 +9,9 @@ type Loader = () => Promise<{ default: ThemeModule }>;
 /** Themes that have a package on disk. A slug in the platform manifest without an entry here falls back to the default. */
 const LOADERS: Record<string, Loader> = {
   stiletto: () => import("@markaz/theme-stiletto"),
+  milli: () => import("@markaz/theme-milli"),
+  rang: () => import("@markaz/theme-rang"),
+  noor: () => import("@markaz/theme-noor"),
 };
 
 export function isInstalledTheme(slug: string): boolean {
@@ -44,11 +46,4 @@ export async function getTenantTheme(tenantKey: string): Promise<ThemeModule> {
   const result = await resolveStore(tenantKey, "slug");
   const slug = result.outcome === "ok" ? resolveEffectiveTheme(result.store.theme.activeTheme).slug : DEFAULT_THEME_SLUG;
   return getTheme(slug);
-}
-
-/** The theme for a demo host. Only available, installed themes have a demo; anything else is a 404. */
-export async function requireDemoTheme(themeSlug: string): Promise<ThemeModule> {
-  const entry = getThemeEntry(themeSlug);
-  if (!entry || entry.status !== "available" || !isInstalledTheme(themeSlug)) notFound();
-  return getTheme(themeSlug);
 }

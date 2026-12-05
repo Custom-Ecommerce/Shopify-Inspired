@@ -5,6 +5,8 @@ import { DEMO_CART_STORE } from "./cart-store";
 import type { CartStore } from "./cart-store";
 import { DEMO_FAVOURITES_KEY, createFavouritesStore } from "../domain/favourites";
 import type { FavouritesStore } from "../domain/favourites";
+import { DEMO_RECENT_KEY, DEMO_SEARCH_KEY, createRecentStore } from "../domain/recently-viewed";
+import type { RecentStore } from "../domain/recently-viewed";
 import { mockTransport } from "../transport/mock";
 import { SILENT_TRACKER } from "../domain/analytics";
 import type { StoreTracker } from "../domain/analytics";
@@ -19,6 +21,23 @@ const CartStoreContext = createContext<CartStore>(DEMO_CART_STORE);
 
 export const DEMO_FAVOURITES_STORE: FavouritesStore = createFavouritesStore(DEMO_FAVOURITES_KEY);
 const FavouritesStoreContext = createContext<FavouritesStore>(DEMO_FAVOURITES_STORE);
+
+export const DEMO_RECENT_STORE: RecentStore = createRecentStore(DEMO_RECENT_KEY);
+const RecentStoreContext = createContext<RecentStore>(DEMO_RECENT_STORE);
+export const RecentStoreProvider = RecentStoreContext.Provider;
+
+// S11-B6b: the words a shopper searched for, kept like the recently viewed ids (strings, newest first, one list per store).
+export const DEMO_SEARCH_STORE: RecentStore = createRecentStore(DEMO_SEARCH_KEY);
+const SearchStoreContext = createContext<RecentStore>(DEMO_SEARCH_STORE);
+export const SearchStoreProvider = SearchStoreContext.Provider;
+
+export function useSearchStoreApi(): RecentStore {
+  return useContext(SearchStoreContext);
+}
+
+export function useRecentStoreApi(): RecentStore {
+  return useContext(RecentStoreContext);
+}
 
 const CardAvailableContext = createContext(false);
 /** Cash on delivery is on unless a live store has switched it off (Sprint 4 EP-04.US03). The demo keeps it on. */

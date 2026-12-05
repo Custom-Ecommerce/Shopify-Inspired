@@ -10,11 +10,11 @@ export interface ThemeScreenshot {
 /**
  * Real theme screenshots, keyed by theme slug. Explicit and build-safe: nothing reads
  * the file system at render time.
- * TODO(assets): when the files exist in public/themes/, add an entry here, for example
- * perfecto: { desktop: "/themes/perfecto-desktop.webp", mobile: "/themes/perfecto-mobile.webp" }.
- * Until then each theme shows the flat device mockup.
+ * A theme without an entry shows the flat device mockup. S11-B9d1: the four connected themes (the seller portal's pictures).
  */
-const SCREENSHOTS: Record<string, ThemeScreenshot> = {};
+const SCREENSHOTS: Record<string, ThemeScreenshot> = Object.fromEntries(
+  ["stiletto", "milli", "rang", "noor"].map((slug) => [slug, { desktop: "/themes/" + slug + "-desktop.webp", mobile: "/themes/" + slug + "-mobile.webp" }]),
+);
 
 export interface ThemeItem {
   id: string;

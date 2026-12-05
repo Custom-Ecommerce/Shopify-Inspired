@@ -14,6 +14,12 @@ export default function CookiePolicyPage() {
       <p>This document is currently pending legal review and serves as a placeholder.</p>
       <h2>1. Introduction</h2>
       <p>Information regarding cookie policy will be detailed here.</p>
+      <h2>2. Functional cookies</h2>
+      <p>
+        <strong>mz_banner_closed</strong>: remembers that a shopper closed the announcement bar on a store, so it stays closed. It is set only when the
+        shopper closes the bar, on that store&apos;s own address, and holds only the number of the announcement. It lasts up to one year and is not used
+        for tracking or advertising. A new announcement is shown again.
+      </p>
     </LegalDocument>
   );
 }

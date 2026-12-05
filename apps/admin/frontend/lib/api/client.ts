@@ -48,6 +48,8 @@ import {
   type AdminCommissionRates,
   type AdminSubscriptionPlanList,
 } from "@/lib/contracts";
+import { adminPlatformBannerResponseSchema } from "@/lib/contracts";
+import type { AdminPlatformBannerResponse, PlatformBannerUpdateRequest } from "@markaz/contracts";
 import { auditStateToQuery, type AuditListState } from "@/lib/audit";
 import { sellerStateToQuery, type SellerListState } from "@/lib/sellers";
 import { syncStateToQuery, type SyncListState } from "@/lib/sync";
@@ -252,6 +254,16 @@ export function getSettings(signal?: AbortSignal): Promise<AdminPlatformSettings
 /** Changes the settings sent. The answer carries the new settings and the sync event queued for sellers, or null. */
 export function updateSettings(input: AdminSettingsUpdateRequest): Promise<AdminSettingsUpdateResponse> {
   return call("/api/settings", adminSettingsUpdateResponseSchema as Parser<AdminSettingsUpdateResponse>, { method: "PATCH", body: JSON.stringify(input) });
+}
+
+/** S11-B9c (D-132): the platform's announcement bar on seller storefronts. */
+export function getPlatformBanner(signal?: AbortSignal): Promise<AdminPlatformBannerResponse> {
+  return call("/api/storefront-banner", adminPlatformBannerResponseSchema as Parser<AdminPlatformBannerResponse>, { signal });
+}
+
+/** Saves the whole banner with the version it was loaded at (a clash is 409) and a reason. */
+export function updatePlatformBanner(input: PlatformBannerUpdateRequest): Promise<AdminPlatformBannerResponse> {
+  return call("/api/storefront-banner", adminPlatformBannerResponseSchema as Parser<AdminPlatformBannerResponse>, { method: "PUT", body: JSON.stringify(input) });
 }
 
 /** The platform's headline numbers: stores, sellers, ledger totals, and outbox health, in one call. */

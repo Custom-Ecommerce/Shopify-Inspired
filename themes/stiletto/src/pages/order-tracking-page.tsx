@@ -8,8 +8,8 @@ import { toTrackingSteps, trackingPlacedOn } from "../adapters/order";
 import { useStilettoChrome } from "../adapters/chrome-context";
 import { ReturnRequest } from "../components/misc/return-request";
 import { ReviewOrder } from "../components/misc/review-order";
-import Image from "next/image";
 import Link from "next/link";
+import { BrandDisplay } from "../components/brand/BrandDisplay";
 import { ArrowLeft, Package, Search, Truck, ExternalLink, AlertCircle, Loader2, PackageSearch, XCircle } from "lucide-react";
 
 /*
@@ -42,13 +42,11 @@ function TrackOrderContent({ initialOrderId }: { initialOrderId: string }) {
   };
 
   return (
-    <div className="min-h-screen bg-white text-black font-sans flex flex-col justify-between relative overflow-hidden">
+    <div className="min-h-screen bg-(--paper) text-(--ink-solid) font-sans flex flex-col justify-between relative overflow-hidden">
       {/* 1. TOP NAVBAR WITH BRANDING LOGO */}
       <header className="w-full bg-black text-white px-4 sm:px-8 py-3 flex items-center justify-between border-b border-gray-800 z-10 relative">
         <div className="flex items-center gap-3">
-          <div className="relative h-7 w-24 sm:w-28">
-            <Image src={content.navConfig.menuLogo ?? ""} alt={`${content.brandName} Logo`} fill className="object-contain object-left" priority />
-          </div>
+          <BrandDisplay brand={{ name: content.brandName, href: paths.home, logo: content.navConfig.menuLogo }} compact className="h-7 w-24 sm:w-28" />
 
           <Link
             href={paths.home}
@@ -66,13 +64,13 @@ function TrackOrderContent({ initialOrderId }: { initialOrderId: string }) {
       <main className="flex-grow flex items-center justify-center p-4 sm:p-6 md:p-8 z-10 relative">
         <div className="w-full max-w-7xl grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
           {/* LEFT COLUMN: LOOKUP FORM */}
-          <div className="lg:col-span-5 rounded-2xl border border-[var(--separator-border,#E5E5E5)] bg-white/95 backdrop-blur-sm shadow-lg p-6 min-h-[360px] lg:min-h-[420px] flex flex-col justify-between">
+          <div className="lg:col-span-5 rounded-2xl border border-[var(--separator-border)] bg-(--panel)/95 backdrop-blur-sm shadow-lg p-6 min-h-[360px] lg:min-h-[420px] flex flex-col justify-between">
             <div className="flex flex-col h-full justify-between space-y-4">
               <div className="text-left space-y-1">
-                <h1 className="font-heading text-xl sm:text-2xl uppercase tracking-wider text-[var(--featured-text,#111)] font-bold">
+                <h1 className="font-heading text-xl sm:text-2xl uppercase tracking-wider text-[var(--featured-text)] font-bold">
                   Track Your Order
                 </h1>
-                <p className="text-xs text-[var(--featured-card-muted,#666)] leading-relaxed">
+                <p className="text-xs text-[var(--featured-card-muted)] leading-relaxed">
                   Enter your order reference (for example ORD-7KQ4M2XA) and the phone number you ordered with.
                 </p>
               </div>
@@ -80,7 +78,7 @@ function TrackOrderContent({ initialOrderId }: { initialOrderId: string }) {
               <form onSubmit={handleTrackSubmit} className="flex-1 flex flex-col justify-between space-y-5 pt-2" noValidate>
                 <div className="space-y-4">
                   <div className="space-y-1.5">
-                    <label htmlFor="track-order-id" className="block text-[11px] uppercase tracking-wider font-bold text-[var(--featured-text,#111)]">
+                    <label htmlFor="track-order-id" className="block text-[11px] uppercase tracking-wider font-bold text-[var(--featured-text)]">
                       Order Reference
                     </label>
                     <input
@@ -92,12 +90,12 @@ function TrackOrderContent({ initialOrderId }: { initialOrderId: string }) {
                       value={lookup.values.orderId}
                       onChange={(e) => lookup.setField("orderId", e.target.value)}
                       aria-invalid={lookup.errors.orderId ? true : undefined}
-                      className="w-full h-11 bg-white/80 border border-[var(--separator-border,#CCC)] rounded-lg px-3.5 text-sm text-[var(--featured-text,#111)] focus:border-black focus:outline-none transition-all"
+                      className="w-full h-11 bg-(--panel)/80 border border-[var(--separator-border)] rounded-lg px-3.5 text-sm text-[var(--featured-text)] focus:border-(--ink-solid) focus:outline-none transition-all"
                     />
                   </div>
 
                   <div className="space-y-1.5">
-                    <label htmlFor="track-phone" className="block text-[11px] uppercase tracking-wider font-bold text-[var(--featured-text,#111)]">
+                    <label htmlFor="track-phone" className="block text-[11px] uppercase tracking-wider font-bold text-[var(--featured-text)]">
                       Phone Number Used For The Order
                     </label>
                     <input
@@ -110,7 +108,7 @@ function TrackOrderContent({ initialOrderId }: { initialOrderId: string }) {
                       value={lookup.values.phone}
                       onChange={(e) => lookup.setField("phone", e.target.value)}
                       aria-invalid={lookup.errors.phone ? true : undefined}
-                      className="w-full h-11 bg-white/80 border border-[var(--separator-border,#CCC)] rounded-lg px-3.5 text-sm text-[var(--featured-text,#111)] focus:border-black focus:outline-none transition-all"
+                      className="w-full h-11 bg-(--panel)/80 border border-[var(--separator-border)] rounded-lg px-3.5 text-sm text-[var(--featured-text)] focus:border-(--ink-solid) focus:outline-none transition-all"
                     />
                   </div>
                 </div>
@@ -118,7 +116,7 @@ function TrackOrderContent({ initialOrderId }: { initialOrderId: string }) {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full h-11 bg-black text-white text-xs uppercase tracking-widest font-bold rounded-lg hover:bg-gray-900 active:scale-[0.99] transition-all flex items-center justify-center gap-2 cursor-pointer shadow-sm disabled:opacity-50 mt-auto"
+                  className="w-full h-11 bg-(--cta-strong) text-(--cta-strong-foreground) text-xs uppercase tracking-widest font-bold rounded-lg hover:bg-(--cta-strong-hover) active:scale-[0.99] transition-all flex items-center justify-center gap-2 cursor-pointer shadow-sm disabled:opacity-50 mt-auto"
                 >
                   {loading ? (
                     <>
@@ -138,18 +136,18 @@ function TrackOrderContent({ initialOrderId }: { initialOrderId: string }) {
 
           {/* RIGHT COLUMN: STATUS PANEL */}
           <div
-            className="lg:col-span-7 rounded-2xl border border-[var(--separator-border,#E5E5E5)] bg-white/95 backdrop-blur-sm shadow-lg p-6 min-h-[320px] lg:min-h-[420px] flex flex-col justify-center"
+            className="lg:col-span-7 rounded-2xl border border-[var(--separator-border)] bg-(--panel)/95 backdrop-blur-sm shadow-lg p-6 min-h-[320px] lg:min-h-[420px] flex flex-col justify-center"
             aria-live="polite"
           >
             {/* IDLE */}
             {!hasSearched && !loading && (
               <div className="text-center py-8 space-y-3">
-                <div className="w-14 h-14 rounded-full bg-gray-100/80 flex items-center justify-center mx-auto text-gray-400">
+                <div className="w-14 h-14 rounded-full bg-(--st-gray-100)/80 flex items-center justify-center mx-auto text-(--st-gray-400)">
                   <PackageSearch className="w-7 h-7" />
                 </div>
                 <div className="space-y-1">
-                  <h3 className="text-sm font-bold uppercase tracking-wider text-gray-800">No Order Selected</h3>
-                  <p className="text-xs text-gray-500 max-w-sm mx-auto leading-relaxed">
+                  <h3 className="text-sm font-bold uppercase tracking-wider text-(--st-gray-800)">No Order Selected</h3>
+                  <p className="text-xs text-(--st-gray-500) max-w-sm mx-auto leading-relaxed">
                     Enter your order reference and phone number to see where your parcel is.
                   </p>
                 </div>
@@ -159,37 +157,37 @@ function TrackOrderContent({ initialOrderId }: { initialOrderId: string }) {
             {/* LOADING */}
             {loading && (
               <div className="text-center py-8 space-y-3">
-                <Loader2 className="w-8 h-8 animate-spin mx-auto text-gray-800" />
-                <p className="text-xs uppercase tracking-wider font-bold text-gray-600">Checking Your Order...</p>
+                <Loader2 className="w-8 h-8 animate-spin mx-auto text-(--st-gray-800)" />
+                <p className="text-xs uppercase tracking-wider font-bold text-(--st-gray-600)">Checking Your Order...</p>
               </div>
             )}
 
             {/* ERROR / NOT FOUND */}
             {error && !loading && (
-              <div role="alert" className="p-5 rounded-xl bg-rose-50/90 border border-rose-200 text-rose-900 space-y-2.5 my-auto">
-                <div className="flex items-center gap-2 font-bold text-xs uppercase tracking-wider text-rose-700">
-                  <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+              <div role="alert" className="p-5 rounded-xl bg-(--st-rose-50)/90 border border-(--st-rose-200) text-(--st-rose-900) space-y-2.5 my-auto">
+                <div className="flex items-center gap-2 font-bold text-xs uppercase tracking-wider text-(--st-rose-700)">
+                  <AlertCircle className="w-4 h-4 text-(--st-rose-600) shrink-0" />
                   <span>Order Not Found</span>
                 </div>
-                <p className="text-xs text-rose-800 leading-relaxed">{error}</p>
+                <p className="text-xs text-(--st-rose-800) leading-relaxed">{error}</p>
               </div>
             )}
 
             {/* CANCELLED: the status only */}
             {tracking && !loading && tracking.status === "cancelled" && (
               <div className="space-y-3 my-auto text-center py-6">
-                <XCircle className="w-10 h-10 mx-auto text-rose-600" />
-                <p className="text-[10px] text-gray-500 font-mono uppercase tracking-wider break-all">Order {tracking.orderId}</p>
-                <p className="text-base font-bold uppercase tracking-widest text-rose-700">Cancelled</p>
+                <XCircle className="w-10 h-10 mx-auto text-(--st-rose-600)" />
+                <p className="text-[10px] text-(--st-gray-500) font-mono uppercase tracking-wider break-all">Order {tracking.orderId}</p>
+                <p className="text-base font-bold uppercase tracking-widest text-(--st-rose-700)">Cancelled</p>
               </div>
             )}
 
             {/* RETURNED: the status only (returns are handled outside this flow) */}
             {tracking && !loading && tracking.status === "returned" && (
               <div className="space-y-3 my-auto text-center py-6">
-                <Package className="w-10 h-10 mx-auto text-gray-500" />
-                <p className="text-[10px] text-gray-500 font-mono uppercase tracking-wider break-all">Order {tracking.orderId}</p>
-                <p className="text-base font-bold uppercase tracking-widest text-gray-700">Returned</p>
+                <Package className="w-10 h-10 mx-auto text-(--st-gray-500)" />
+                <p className="text-[10px] text-(--st-gray-500) font-mono uppercase tracking-wider break-all">Order {tracking.orderId}</p>
+                <p className="text-base font-bold uppercase tracking-widest text-(--st-gray-700)">Returned</p>
               </div>
             )}
 
@@ -215,10 +213,10 @@ function TrackOrderContent({ initialOrderId }: { initialOrderId: string }) {
 
                 {/* Courier and tracking (only while dispatched or delivered; the server sends nothing otherwise) */}
                 {(tracking.courier || tracking.trackingNumber) && (
-                  <div className="p-3 bg-emerald-50/90 border border-emerald-200 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-emerald-900">
+                  <div className="p-3 bg-(--st-emerald-50)/90 border border-(--st-emerald-200) rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-(--st-emerald-900)">
                     <div className="min-w-0">
                       {tracking.courier && (
-                        <span className="font-bold block uppercase text-[10px] text-emerald-700">Courier: {tracking.courier}</span>
+                        <span className="font-bold block uppercase text-[10px] text-(--st-emerald-700)">Courier: {tracking.courier}</span>
                       )}
                       {tracking.trackingNumber && (
                         <span className="font-mono text-[11px] break-all">Tracking number: {tracking.trackingNumber}</span>
@@ -245,17 +243,17 @@ function TrackOrderContent({ initialOrderId }: { initialOrderId: string }) {
                       <span
                         aria-hidden="true"
                         className={`w-5 h-5 rounded-full flex items-center justify-center text-[11px] shrink-0 mt-0.5 font-bold ${
-                          step.done ? "bg-emerald-500 text-white" : "bg-gray-200 text-gray-600"
+                          step.done ? "bg-emerald-500 text-white" : "bg-(--st-gray-200) text-(--st-gray-600)"
                         }`}
                       >
                         {step.done ? "✓" : ""}
                       </span>
                       <div className="min-w-0">
-                        <p className="text-xs font-bold text-black uppercase tracking-wider">
+                        <p className="text-xs font-bold text-(--ink-solid) uppercase tracking-wider">
                           {step.label}
                           {step.current ? <span className="sr-only"> (current step)</span> : null}
                         </p>
-                        <p className="text-[11px] text-gray-500">{step.date ?? (step.done ? "Done" : "Not yet")}</p>
+                        <p className="text-[11px] text-(--st-gray-500)">{step.date ?? (step.done ? "Done" : "Not yet")}</p>
                       </div>
                     </li>
                   ))}
@@ -276,7 +274,7 @@ function TrackOrderContent({ initialOrderId }: { initialOrderId: string }) {
 
 export function OrderTrackingPage({ orderId }: OrderTrackingPageProps) {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-white flex items-center justify-center text-xs text-gray-500">Loading order tracking...</div>}>
+    <Suspense fallback={<div className="min-h-screen bg-(--paper) flex items-center justify-center text-xs text-(--st-gray-500)">Loading order tracking...</div>}>
       <TrackOrderContent initialOrderId={orderId ?? ""} />
     </Suspense>
   );

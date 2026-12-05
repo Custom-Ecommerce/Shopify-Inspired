@@ -1,11 +1,12 @@
 /* @markaz/storefront:phase2a-flat-premium-hero */
 import * as React from "react";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { HeroStage } from "./hero-stage";
 import { AnnouncementBadge } from "./announcement-badge";
 import { ArrowRight } from "lucide-react";
 import { Container } from "@/components/shared/container";
-import { getSellerPortalUrl, getThemeDemoUrl } from "@/lib/urls";
+import { getSellerPortalUrl } from "@/lib/urls";
 
 const HERO_TRUST_POINTS = [
   "COD with WhatsApp verification",
@@ -39,7 +40,7 @@ export function PremiumHero() {
                 </a>
               </Button>
               <Button asChild variant="outline" size="xl" className="w-full rounded-full shadow-none sm:w-auto">
-                <a href={getThemeDemoUrl()}>See a live store</a>
+                <Link href="/themes">See the themes</Link>
               </Button>
             </div>
 

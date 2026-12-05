@@ -30,6 +30,7 @@ const DETAIL_PROJECTION = {
   seoTitle: 1,
   seoDescription: 1,
   seoImage: 1,
+  isFeatured: 1,
 };
 
 /** A preview also reads what its tag is made from. */

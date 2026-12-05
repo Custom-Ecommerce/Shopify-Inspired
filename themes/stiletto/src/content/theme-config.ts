@@ -47,7 +47,9 @@ export function applyHeroConfig(hero: HeroProps, config: StorefrontThemeConfig):
     ...hero,
     ...(config.heroTitle ? { titleText: config.heroTitle } : {}),
     ...(config.heroSubtitle ? { subHeading: config.heroSubtitle } : {}),
-    ...(config.heroImageUrl ? { imageSrc: config.heroImageUrl } : {}),
+    // S11-B9d1: a seller who gave only a phone picture gets it everywhere.
+    ...(config.heroImageUrl || config.heroImageMobileUrl ? { imageSrc: (config.heroImageUrl ?? config.heroImageMobileUrl) as string } : {}),
+    ...(config.heroImageUrl && config.heroImageMobileUrl ? { imageSrcMobile: config.heroImageMobileUrl } : {}),
     ...(config.heroCtaLabel ? { buttonText: config.heroCtaLabel } : {}),
     ...(config.heroCtaLink ? { buttonLink: config.heroCtaLink } : {}),
   };

@@ -2,7 +2,7 @@ import { test, before, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import mongoose from 'mongoose';
 import { NextRequest } from 'next/server';
-import { Category, Product, Store, signSession } from '@/lib/services';
+import { Category, Media, Product, Store, signSession } from '@/lib/services';
 import { SELLER_AUDIENCE } from '@/lib/accounts';
 
 const SECRET = 'x'.repeat(40);
@@ -287,7 +287,8 @@ test('create makes the slug from the name, goes last, and is bound to the store 
 });
 
 test('create and update refuse a store, isDemo, and unknown fields in the body', async () => {
-  for (const extra of [{ store: STORE_B }, { storeId: STORE_B }, { isDemo: true }, { banner: CAT_A1 }]) {
+  // S11-B9a: `banner` is a field of its own now (a media id, checked against the store); a link is still refused.
+  for (const extra of [{ store: STORE_B }, { storeId: STORE_B }, { isDemo: true }, { banner: 'https://evil.test/a.png' }]) {
     const created = await createPOST(request('POST', '/api/categories', { body: { name: 'New', ...extra } }));
     assert.equal(created.status, 422, JSON.stringify(extra));
     const updated = await itemPATCH(request('PATCH', '/api/categories/' + CAT_A1, { body: { name: 'New', ...extra } }), ctx(CAT_A1));
@@ -295,6 +296,42 @@ test('create and update refuse a store, isDemo, and unknown fields in the body',
   }
   assert.equal(categories.length, 4);
   assert.equal(row(CAT_A1)?.name, 'Zari');
+});
+
+test('S11-B9a: a category picture must be the store own image; a foreign file or a video is a 422 and nothing is written; null removes it', async () => {
+  const MediaStub = Media as unknown as { exists: (filter: Filter) => Promise<unknown>; find: (filter: Filter) => StubQuery };
+  const saved = { exists: MediaStub.exists, find: MediaStub.find };
+  const OWN = '65a0000000000000000000f1';
+  const FOREIGN = '65a0000000000000000000f2';
+  const asked: Filter[] = [];
+  MediaStub.exists = async (filter) => {
+    asked.push(filter);
+    return filter._id === OWN && filter.store === STORE_A ? { _id: OWN } : null;
+  };
+  MediaStub.find = () => query([{ _id: OWN, url: 'https://res.cloudinary.com/demo/lawn.jpg' }], false);
+  try {
+    const refused = await itemPATCH(request('PATCH', '/api/categories/' + CAT_A1, { body: { banner: FOREIGN } }), ctx(CAT_A1));
+    assert.equal(refused.status, 422);
+    assert.equal(await errorCode(refused), 'CATEGORY_BANNER_INVALID');
+    assert.equal((row(CAT_A1) as unknown as Record<string, unknown>).banner ?? null, null);
+    assert.equal((await createPOST(request('POST', '/api/categories', { body: { name: 'New', banner: FOREIGN } }))).status, 422);
+    assert.equal(categories.length, 4);
+    assert.deepEqual(asked[0], { _id: FOREIGN, store: STORE_A, resourceType: { $ne: 'video' } });
+
+    assert.equal((await itemPATCH(request('PATCH', '/api/categories/' + CAT_A1, { body: { banner: OWN } }), ctx(CAT_A1))).status, 200);
+    assert.equal((row(CAT_A1) as unknown as Record<string, unknown>).banner, OWN);
+    const read = (await (await itemGET(request('GET', '/api/categories/' + CAT_A1), ctx(CAT_A1))).json()) as Record<string, unknown>;
+    assert.equal(read.banner, OWN);
+    assert.equal(read.bannerUrl, 'https://res.cloudinary.com/demo/lawn.jpg');
+
+    asked.length = 0;
+    assert.equal((await itemPATCH(request('PATCH', '/api/categories/' + CAT_A1, { body: { banner: null } }), ctx(CAT_A1))).status, 200);
+    assert.equal((row(CAT_A1) as unknown as Record<string, unknown>).banner, null);
+    assert.equal(asked.length, 0, 'removing a picture asks nothing');
+  } finally {
+    MediaStub.exists = saved.exists;
+    MediaStub.find = saved.find;
+  }
 });
 
 test('a slug clash inside a store is a 409, and an explicit slug is checked the same way', async () => {

@@ -183,8 +183,11 @@ assert.equal(can('seller', 'update', 'categories', ['name']), true);
 assert.equal(can('seller', 'delete', 'categories'), true);
 });
 
-test('a seller may not set the store, isDemo, or banner of a category', () => {
-for (const field of ['store', 'isDemo', 'banner']) {
+// S11-B10: since S11-B9a (owner-approved B9 plan, finding 4) the seller sets the category picture (banner); the route checks it is the store's own image.
+test('a seller may not set the store or isDemo of a category, and may set its banner', () => {
+assert.equal(can('seller', 'create', 'categories', ['name', 'banner']), true);
+assert.equal(can('seller', 'update', 'categories', ['banner']), true);
+for (const field of ['store', 'isDemo']) {
 assert.equal(can('seller', 'create', 'categories', ['name', field]), false, field);
 assert.equal(can('seller', 'update', 'categories', [field]), false, field);
 }

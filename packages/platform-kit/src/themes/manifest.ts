@@ -29,6 +29,12 @@ export type ThemeTier = (typeof THEME_TIERS)[number];
 export const THEME_STATUSES = ["available", "coming_soon", "archived"] as const;
 export type ThemeStatus = (typeof THEME_STATUSES)[number];
 
+/** S11-D: what a theme suits, in short English. Shown only by the hosts (Theme Lab, seller preview), never on a live store. */
+export interface ThemeBestFor {
+  readonly niches: readonly string[];
+  readonly summary: string;
+}
+
 export interface ThemeManifestEntry {
   readonly slug: string;
   readonly label: string;
@@ -51,6 +57,7 @@ export interface ThemeManifestEntry {
    * this flag is treated as NOT supporting it, so a store whose only payment method is card cannot use it.
    */
   readonly supportsCardCheckout?: boolean;
+  readonly bestFor?: ThemeBestFor;
 }
 
 /**
@@ -67,6 +74,40 @@ export const THEME_MANIFEST = [
     installed: true,
     supportsCardCheckout: true,
     previewImage: "/theme-previews/stiletto.svg",
+    bestFor: { niches: ["Fashion", "Streetwear", "Footwear", "Accessories"], summary: "A bold, high-contrast look led by big, full-screen hero pictures and films." },
+  },
+  {
+    // S11-B6, connected in S11-B9d1. Card checkout is not flagged until a card order has been tested.
+    slug: "milli",
+    label: "Milli",
+    tier: "free",
+    status: "available",
+    isDefault: false,
+    installed: true,
+    previewImage: "/theme-previews/milli.webp",
+    bestFor: { niches: ["Fashion and lawn", "Home and decor", "Grocery", "Gifts"], summary: "A clean all-rounder: quiet type and large pictures that let the products speak." },
+  },
+  {
+    // S11-B7, connected in S11-B9d1.
+    slug: "rang",
+    label: "Rang",
+    tier: "free",
+    status: "available",
+    isDefault: false,
+    installed: true,
+    previewImage: "/theme-previews/rang.webp",
+    bestFor: { niches: ["Grocery", "Gifts", "Kids", "Home and decor", "Electronics"], summary: "Bright colour blocks and quick browsing for shops with large catalogues." },
+  },
+  {
+    // S11-B8, connected in S11-B9d1.
+    slug: "noor",
+    label: "Noor",
+    tier: "free",
+    status: "available",
+    isDefault: false,
+    installed: true,
+    previewImage: "/theme-previews/noor.webp",
+    bestFor: { niches: ["Jewellery", "Bridal", "Perfume", "Premium fashion"], summary: "A quiet, editorial look with large type and full-width pictures, for luxury and boutique shops." },
   },
   {
     slug: "farooq",
@@ -144,7 +185,7 @@ export function themeSupportsCardCheckout(slug: unknown): boolean {
 }
 
 /**
- * Sprint 7 (D-115): the themes a seller can choose: installed, `available` and not hidden from sellers. Today that is Stiletto only.
+ * Sprint 7 (D-115): the themes a seller can choose: installed, `available` and not hidden from sellers. Since S11-B9d1: Stiletto, Milli, Rang and Noor.
  * GET /api/themes and the settings writer both use this one list.
  */
 export function listSellerThemes(): readonly ThemeManifestEntry[] {

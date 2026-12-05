@@ -10,6 +10,8 @@ const iconMap: Record<FeatureIconName, React.ReactNode> = {
 };
 
 export function Features({ data }: FeaturesProps) {
+  if (data.length === 0) return null;
+
   return (
     <section data-source="static" data-source-note="Feature highlights are theme content." data-section="features" className="bg-[var(--features-bg)] py-16 px-6">
       <div className="max-w-container-max mx-auto">

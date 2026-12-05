@@ -13,7 +13,7 @@ export function CartPage(_props: CartPageProps) {
     setIsCartOpen(true);
   }, [setIsCartOpen]);
   return (
-    <div className="min-h-screen bg-[var(--featured-bg,#FAF9F6)]">
+    <div className="min-h-screen bg-[var(--featured-bg)]">
       <StilettoHeader />
 
       <main className="relative">

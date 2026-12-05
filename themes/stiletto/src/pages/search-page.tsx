@@ -9,13 +9,12 @@ import { StilettoFooter, StilettoHeader } from "./shell";
 export function SearchPage({ query, results }: SearchPageProps) {
   const mapped = results.map((p) => toStilettoProduct(p));
   return (
-    <div className="min-h-screen bg-[var(--featured-bg,#FAF9F6)]">
+    <div className="min-h-screen bg-[var(--featured-bg)]">
       <StilettoHeader />
 
       <main className="relative">
         <CollectionHeader
           title={query ? `Search: ${query}` : "Search"}
-          description="Search runs over the products currently loaded for this store."
           itemCount={mapped.length}
         />
 

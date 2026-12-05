@@ -1,0 +1,9 @@
+{
+  "emerald": { "light": { "primary": "oklch(0.43 0.09 160)", "primaryForeground": "oklch(0.99 0 0)" }, "dark": { "primary": "oklch(0.8 0.13 162)", "primaryForeground": "oklch(0.17 0.03 162)" } },
+  "teal": { "light": { "primary": "oklch(0.45 0.08 205)", "primaryForeground": "oklch(0.99 0 0)" }, "dark": { "primary": "oklch(0.81 0.11 198)", "primaryForeground": "oklch(0.17 0.03 200)" } },
+  "sky": { "light": { "primary": "oklch(0.47 0.17 260)", "primaryForeground": "oklch(0.99 0 0)" }, "dark": { "primary": "oklch(0.77 0.12 250)", "primaryForeground": "oklch(0.17 0.04 255)" } },
+  "indigo": { "light": { "primary": "oklch(0.4 0.17 300)", "primaryForeground": "oklch(0.99 0 0)" }, "dark": { "primary": "oklch(0.76 0.12 305)", "primaryForeground": "oklch(0.17 0.04 305)" } },
+  "rose": { "light": { "primary": "oklch(0.5 0.195 18)", "primaryForeground": "oklch(0.99 0 0)" }, "dark": { "primary": "oklch(0.76 0.15 14)", "primaryForeground": "oklch(0.17 0.04 14)" } },
+  "maroon": { "light": { "primary": "oklch(0.37 0.12 18)", "primaryForeground": "oklch(0.99 0 0)" }, "dark": { "primary": "oklch(0.72 0.12 20)", "primaryForeground": "oklch(0.17 0.04 20)" } },
+  "amber": { "light": { "primary": "oklch(0.5 0.11 55)", "primaryForeground": "oklch(0.99 0 0)" }, "dark": { "primary": "oklch(0.82 0.13 75)", "primaryForeground": "oklch(0.2 0.04 70)" } }
+}

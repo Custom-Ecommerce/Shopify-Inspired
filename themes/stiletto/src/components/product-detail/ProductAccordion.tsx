@@ -68,7 +68,8 @@ export function ProductAccordion({
         )}
       </div>
 
-      {/* 2. Central Shipping & Returns Tab */}
+      {/* 2. Central Shipping & Returns Tab: only when there is something true to say (no placeholder for shoppers). */}
+      {shippingDetails.length > 0 ? (
       <div>
         <button
           type="button"
@@ -81,14 +82,11 @@ export function ProductAccordion({
 
         {openSection === "shipping" && (
           <div className="pb-6 font-sans text-[13px] leading-relaxed text-[var(--featured-card-muted)] space-y-2">
-            {shippingDetails.length > 0 ? (
-              shippingDetails.map((line, i) => <p key={i}>• {line}</p>)
-            ) : (
-              <p>Standard shipping details are not configured for this store yet.</p>
-            )}
+            {shippingDetails.map((line, i) => <p key={i}>• {line}</p>)}
           </div>
         )}
       </div>
+      ) : null}
     </div>
   );
 }

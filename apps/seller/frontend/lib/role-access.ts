@@ -35,6 +35,8 @@ export function roleCan(role: unknown, capability: SellerCapability): boolean {
 export const MENU_CAPABILITY: Readonly<Record<string, SellerCapability | null>> = Object.freeze({
   "/": "alerts.read",
   "/products": "products.read",
+  // S11-B9b: it edits the store's look and words, so only who may save settings sees it.
+  "/online-store": "settings.write",
   "/categories": "categories.read",
   "/media": "media.read",
   "/orders": "orders.read",

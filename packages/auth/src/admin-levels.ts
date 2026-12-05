@@ -43,6 +43,8 @@ export const ADMIN_CAPABILITIES = [
   'contact.read',
   // Sprint 8 (S8-B6): the referrals list and the rewards export (read only).
   'referrals.read',
+  // S11-B9c (D-132): the announcement bar on every seller storefront. Owner level only: no other level lists it.
+  'platform_banner.write',
 ] as const;
 export type AdminCapability = (typeof ADMIN_CAPABILITIES)[number];
 

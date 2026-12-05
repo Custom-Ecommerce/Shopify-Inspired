@@ -1,0 +1,37 @@
+{
+  "name": "@markaz/theme-lab",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Sprint 11 (D-126): design and test storefront themes on seeded fake data. Never deployed; no database, no secrets, no network.",
+  "scripts": {
+    "dev": "next dev -p 3100",
+    "start": "next start -p 3100",
+    "build": "next build",
+    "type-check": "tsc --noEmit",
+    "test": "node test/run-checks.mjs",
+    "screenshots": "node scripts/screenshots.mjs"
+  },
+  "dependencies": {
+    "@markaz/contracts": "workspace:*",
+    "@markaz/platform-kit": "workspace:*",
+    "@markaz/storefront-data": "workspace:*",
+    "@markaz/storefront-theme-kit": "workspace:*",
+    "@markaz/theme-milli": "workspace:*",
+    "@markaz/theme-noor": "workspace:*",
+    "@markaz/theme-rang": "workspace:*",
+    "@markaz/theme-stiletto": "workspace:*",
+    "next": "^15.5.27",
+    "react": "19.0.1",
+    "react-dom": "19.0.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^20",
+    "@types/react": "19.2.18",
+    "@types/react-dom": "^19",
+    "playwright": "1.49.1",
+    "tailwindcss": "^4",
+    "tsx": "^4.19.1",
+    "typescript": "^5"
+  }
+}

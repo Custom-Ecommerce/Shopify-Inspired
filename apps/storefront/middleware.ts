@@ -66,7 +66,7 @@ export async function middleware(request: NextRequest) {
   const platformHostnames = process.env.PLATFORM_HOSTNAMES || '127.0.0.1,[::1]';
   const classified = classifyHost(host, { rootDomain, platformHostnames });
 
-  if (url.pathname === '/store-not-found' || url.pathname === '/store-unavailable') {
+  if (url.pathname === '/store-not-found' || url.pathname === '/store-unavailable' || url.pathname === '/store-temporarily-unavailable') {
     return NextResponse.next();
   }
 
@@ -183,24 +183,21 @@ export async function middleware(request: NextRequest) {
     return res;
   }
 
-  // T2: Demo (theme.<slug>.<root>)
+  // theme.<slug>.<root> held the public theme demos, removed in S11-B9d1 (owner decision): an old link goes to the theme's page.
   if (labels.length === 2 && labels[0] === 'theme') {
     const themeSlug = labels[1];
-    const themeKeys: string[] = THEME_MANIFEST.map((t) => t.slug);
-    
-    if (themeKeys.includes(themeSlug)) {
-      requestHeaders.set('x-markaz-tier', 'T2');
-      requestHeaders.set('x-markaz-kind', 'demo');
-      requestHeaders.set('x-markaz-theme', themeSlug);
-      requestHeaders.set('x-markaz-noindex', 'true');
-      const res = NextResponse.rewrite(new URL('/demo/' + themeSlug + url.pathname + url.search, request.url), { request: { headers: requestHeaders } });
-      res.headers.set('x-robots-tag', 'noindex');
-      return res;
-    } else {
-      return NextResponse.rewrite(new URL('/themes?unknown=' + encodeURIComponent(themeSlug), request.url));
+    const known = THEME_MANIFEST.some((t) => t.slug === themeSlug);
+    const target = known ? '/themes/' + themeSlug : '/themes';
+    // As for www above: in local development the apex is the server's own origin and Next turns that Location into a relative one, which comes
+    // back here for ever, so the theme's page is served in place.
+    if (rootDomain.includes('localhost')) {
+      requestHeaders.set('x-markaz-tier', 'T1');
+      requestHeaders.set('x-markaz-kind', 'marketing');
+      return NextResponse.rewrite(new URL(target, request.url), { request: { headers: requestHeaders } });
     }
+    return redirectTo('https://' + rootDomain + target, 307);
   }
-  
+
   return new NextResponse(null, { status: 404 });
 }
 /* @theme-integration-patch:middleware */

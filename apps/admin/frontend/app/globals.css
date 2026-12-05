@@ -315,6 +315,18 @@
   0% { transform: translateX(-100%); }
   100% { transform: translateX(100%); }
 }
+/* S11-B10: the platform banner preview draws a sample store page in light or dark, whatever mode the console is in (the same greys as before). */
+.banner-preview-light {
+  --banner-preview-page: oklch(1 0 0);
+  --banner-preview-mark: oklch(0.87 0 0);
+  --banner-preview-soft: oklch(0.922 0 0);
+}
+.banner-preview-dark {
+  --banner-preview-page: oklch(0.145 0 0);
+  --banner-preview-mark: oklch(0.371 0 0);
+  --banner-preview-soft: oklch(0.269 0 0);
+}
+
 @keyframes drawChart {
   from { stroke-dashoffset: 600; }
   to { stroke-dashoffset: 0; }

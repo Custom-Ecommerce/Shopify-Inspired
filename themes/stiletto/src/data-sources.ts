@@ -1,4 +1,4 @@
-/** Single source of truth for the section badges. The same table wrote the data-source attributes into the components. */
+/** Where each section's content comes from; the same table wrote the data-source attributes into the components. Nothing draws them on the page (S11-A2). */
 export type DataSourceBadge = "dynamic" | "static" | "partial";
 
 export interface SectionSource {

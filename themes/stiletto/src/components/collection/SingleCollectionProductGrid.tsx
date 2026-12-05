@@ -22,7 +22,7 @@ export function SingleCollectionProductGrid({
         {/* Clean Header without border line */}
         <div className="flex items-baseline justify-between mb-8">
           <h2 className="font-heading text-[22px] md:text-[32px] uppercase tracking-[0.12em] text-[var(--featured-text)] font-medium">
-            Curated Pieces
+            Products
           </h2>
           <span className="font-sans text-[11px] md:text-[12px] uppercase tracking-[0.18em] text-[var(--featured-card-muted)] font-medium">
             {products.length} {products.length === 1 ? "Product" : "Products"}

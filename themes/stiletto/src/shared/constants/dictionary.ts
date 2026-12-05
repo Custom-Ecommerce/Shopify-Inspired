@@ -21,14 +21,10 @@ export const productCardDictionary = {
 } as const;
 
 export const footerDictionary = {
-  navLinks: ["Shop", "Collections", "About", "Contact"] as const,
+  shop: "Shop",
+  collections: "Collections",
+  track: "Track order",
   firstNamePlaceholder: "First name",
   lastNamePlaceholder: "Last name",
   emailPlaceholder: "Your email",
-  socialLinks: [
-    { platform: "facebook", href: "#" },
-    { platform: "instagram", href: "#" },
-    { platform: "twitter", href: "#" },
-    { platform: "site", href: "#" },
-  ] as const,
 } as const;

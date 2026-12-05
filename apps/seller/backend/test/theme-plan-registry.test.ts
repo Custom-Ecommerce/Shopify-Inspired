@@ -63,7 +63,8 @@ test('S11-B1: GET /api/themes on the Free plan lists every theme a seller can ch
   const res = await themesGET(new NextRequest('http://seller.test/api/themes', { headers: { authorization: 'Bearer ' + token } }));
   assert.equal(res.status, 200);
   const { themes } = (await res.json()) as { themes: Array<Record<string, unknown>> };
-  assert.deepEqual(themes.map((theme) => theme.slug), ['stiletto']);
+  // S11-B9d1: all four themes are connected.
+  assert.deepEqual(themes.map((theme) => theme.slug), ['stiletto', 'milli', 'rang', 'noor']);
   for (const theme of themes) {
     assert.equal('premium' in theme, false, String(theme.slug));
     assert.equal('locked' in theme, false, String(theme.slug));
@@ -112,7 +113,9 @@ test('the public record carries the validated config with the defaults filled in
   const none = await toStorefrontStoreDto({ _id: STORE, slug: 'zara', name: 'Zara' });
   assert.deepEqual(none.themeConfig, {
     primaryColor: '#111111', accentColor: '#633e2b', fontFamily: 'theme', heroTitle: null, heroSubtitle: null, heroImageUrl: null, heroCtaLabel: null, heroCtaLink: null,
-    announcementText: null, announcementEnabled: true, showFeatured: true, showCategories: true, showReviews: true, showBlog: true,
+    announcementText: null, announcementEnabled: true, showFeatured: true, showCategories: true, showReviews: true, showBlog: true, colorMode: 'light', accentPreset: 'default',
+    // S11-B9a: the phone hero picture and the About switch.
+    heroImageMobileUrl: null, showAbout: true,
   });
   const set = await toStorefrontStoreDto({ _id: STORE, slug: 'zara', name: 'Zara', storefront: { themeConfig: { primaryColor: '#abc', heroTitle: 'Eid', heroImage: HERO, showBlog: false } } });
   assert.equal(set.themeConfig!.primaryColor, '#aabbcc');
@@ -136,4 +139,24 @@ test('a stored config that fails its rules never reaches the public record: the 
   assert.equal(dto.themeConfig!.heroTitle, null);
   assert.equal(dto.themeConfig!.heroCtaLink, null);
   assert.equal(dto.themeConfig!.announcementText, null);
+});
+
+test('S11-B9a the public record sends content and a return window only when the seller saved them', async () => {
+  MediaModel.findOne = (filter: any) => ({ select: () => ({ lean: async () => (String(filter._id) === HERO && String(filter.store) === STORE ? { url: 'https://res.cloudinary.com/x/hero.png' } : null) }) });
+  const none = await toStorefrontStoreDto({ _id: STORE, slug: 'zara', name: 'Zara' });
+  assert.equal('content' in none, false);
+  assert.equal('returnWindowDays' in none.commerce, false, 'the built-in default window is never claimed');
+  assert.equal(none.commerce.freeDeliveryThreshold, null, 'no free-delivery limit is invented');
+
+  const set = await toStorefrontStoreDto({
+    _id: STORE,
+    slug: 'zara',
+    name: 'Zara',
+    storefront: { returnWindowDays: 14, content: { tagline: 'From Lahore', aboutImage: HERO, footerNote: '<b>x</b>' }, themeConfig: { heroImageMobile: HERO } },
+  });
+  assert.equal(set.commerce.returnWindowDays, 14);
+  assert.deepEqual(set.content, { tagline: 'From Lahore', faviconUrl: null, aboutTitle: null, aboutText: null, aboutImageUrl: 'https://res.cloudinary.com/x/hero.png', openingHours: null, footerNote: null });
+  assert.equal(set.themeConfig!.heroImageMobileUrl, 'https://res.cloudinary.com/x/hero.png');
+  assert.equal(JSON.stringify(set).includes(HERO), false, 'media ids stay on the seller side');
+  assert.equal('returnWindowDays' in (await toStorefrontStoreDto({ _id: STORE, slug: 'zara', name: 'Zara', storefront: { returnWindowDays: 0 } })).commerce, false);
 });

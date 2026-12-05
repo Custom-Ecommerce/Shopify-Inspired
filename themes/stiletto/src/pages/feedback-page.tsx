@@ -7,8 +7,10 @@ import type { FeedbackPageProps } from "@markaz/storefront-data";
 import { useReviewRequest } from "@markaz/storefront-data/client";
 import Link from "next/link";
 import { paths } from "../adapters/paths";
+import { PLACEHOLDER_IMAGE } from "../adapters/images";
 import { useStilettoChrome } from "../adapters/chrome-context";
 import { useStoreData } from "../shared/context/StoreDataContext";
+import { BrandDisplay } from "../components/brand/BrandDisplay";
 import { CheckCircle2, ArrowLeft, ShoppingBag } from "lucide-react";
 
 function FeedbackFormContent() {
@@ -64,19 +66,11 @@ function FeedbackFormContent() {
   };
 
   return (
-    <div className="min-h-screen bg-white text-[var(--featured-text,#111)] flex flex-col justify-between">
+    <div className="min-h-screen bg-(--paper) text-[var(--featured-text)] flex flex-col justify-between">
       {/* 1. TOP MINIMAL NAVBAR WITH COMPACT LOGO + BACK LINK */}
       <header className="w-full bg-black text-white px-4 sm:px-8 py-3 flex items-center justify-between border-b border-gray-800">
         <div className="flex items-center gap-2">
-          <div className="relative h-7 w-24 sm:w-28 ml-3 md:ml-0">
-            <Image
-              src={content.navConfig.menuLogo ?? ""}
-              alt={`${content.brandName} Logo`}
-              fill
-              className="object-contain object-left"
-              priority
-            />
-          </div>
+          <BrandDisplay brand={{ name: content.brandName, href: paths.home, logo: content.navConfig.menuLogo }} compact className="h-7 w-24 sm:w-28 ml-3 md:ml-0" />
 
           <Link
             href={paths.home}
@@ -94,36 +88,33 @@ function FeedbackFormContent() {
 
       {/* 2. MAIN CARD CONTAINER */}
       <main className="flex-grow flex items-center justify-center p-4 sm:p-8">
-        <div className="w-full max-w-7xl rounded-xl border border-[var(--separator-border,#E5E5E5)] bg-white shadow-xl overflow-hidden grid grid-cols-1 md:grid-cols-12 relative">
+        <div className="w-full max-w-7xl rounded-xl border border-[var(--separator-border)] bg-(--panel) shadow-xl overflow-hidden grid grid-cols-1 md:grid-cols-12 relative">
 
           
 
           {/* LEFT PANEL: PRODUCT DETAILS */}
-          <div className="md:col-span-5 p-6 sm:p-8 border-b md:border-b-0 md:border-r border-[var(--separator-border,#E5E5E5)] flex flex-col justify-between relative z-10">
+          <div className="md:col-span-5 p-6 sm:p-8 border-b md:border-b-0 md:border-r border-[var(--separator-border)] flex flex-col justify-between relative z-10">
             <div>
               <div className="flex items-center justify-between mb-4">
                 {orderId ? (
-                  <span className="px-2.5 py-1 rounded bg-black text-white text-[10px] uppercase font-bold tracking-widest">
+                  <span className="px-2.5 py-1 rounded bg-(--cta-strong) text-(--cta-strong-foreground) text-[10px] uppercase font-bold tracking-widest">
                     Order #{orderId}
                   </span>
                 ) : (
-                  <span className="px-2.5 py-1 rounded bg-emerald-100 text-emerald-800 text-[10px] uppercase font-bold tracking-widest">
+                  <span className="px-2.5 py-1 rounded bg-(--st-emerald-100) text-(--st-emerald-800) text-[10px] uppercase font-bold tracking-widest">
                     Product Feedback
                   </span>
                 )}
-                <span className="text-[10px] uppercase font-bold tracking-widest text-emerald-600 font-semibold">
-                  ✓ Verified Buyer
-                </span>
               </div>
 
-              <h2 className="font-heading text-lg sm:text-xl uppercase tracking-tight text-[var(--featured-text,#111)] font-bold mb-4 leading-tight">
+              <h2 className="font-heading text-lg sm:text-xl uppercase tracking-tight text-[var(--featured-text)] font-bold mb-4 leading-tight">
                 {productData?.title || productHandle.replace(/-/g, " ") || "Product Review"}
               </h2>
 
               {/* Main Image View */}
-              <div className="relative aspect-square w-full overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm mb-3">
+              <div className="relative aspect-square w-full overflow-hidden rounded-lg border border-(--st-gray-200) bg-(--panel) shadow-sm mb-3">
                 <Image
-                  src={activeImageList[activeImageIndex] || activeImageList[0]}
+                  src={activeImageList[activeImageIndex] || activeImageList[0] || PLACEHOLDER_IMAGE}
                   alt="Product Gallery View"
                   fill
                   className="object-cover object-center transition-all duration-300"
@@ -141,8 +132,8 @@ function FeedbackFormContent() {
                       onClick={() => setActiveImageIndex(idx)}
                       className={`relative w-12 h-12 sm:w-14 sm:h-14 rounded overflow-hidden border-2 transition-all flex-shrink-0 ${
                         activeImageIndex === idx
-                          ? "border-black scale-105 shadow"
-                          : "border-gray-200 opacity-60 hover:opacity-100"
+                          ? "border-(--ink-solid) scale-105 shadow"
+                          : "border-(--st-gray-200) opacity-60 hover:opacity-100"
                       }`}
                     >
                       <Image
@@ -157,7 +148,7 @@ function FeedbackFormContent() {
               )}
             </div>
 
-            <p className="text-[10px] text-[var(--featured-card-muted,#666)] mt-6 uppercase tracking-wider font-medium text-center md:text-left">
+            <p className="text-[10px] text-[var(--featured-card-muted)] mt-6 uppercase tracking-wider font-medium text-center md:text-left">
               ⚡ Thank you for shopping with us!
             </p>
           </div>
@@ -165,17 +156,17 @@ function FeedbackFormContent() {
           {/* RIGHT PANEL: FORM OR TALL SUCCESS CONTAINER */}
           <div className="md:col-span-7 p-6 sm:p-8 flex flex-col justify-center relative z-10 min-h-[440px]">
             {submitted ? (
-              <div className="w-full h-full min-h-[380px] p-8 text-center rounded-xl border border-emerald-200 bg-emerald-50/70 flex flex-col items-center justify-center shadow-inner my-auto">
-                <CheckCircle2 className="w-16 h-16 text-emerald-600 mb-4 animate-bounce" />
-                <h2 className="text-2xl font-extrabold text-emerald-900 uppercase tracking-wide">
+              <div className="w-full h-full min-h-[380px] p-8 text-center rounded-xl border border-(--st-emerald-200) bg-(--st-emerald-50)/70 flex flex-col items-center justify-center shadow-inner my-auto">
+                <CheckCircle2 className="w-16 h-16 text-(--st-emerald-600) mb-4 animate-bounce" />
+                <h2 className="text-2xl font-extrabold text-(--st-emerald-900) uppercase tracking-wide">
                   Feedback Submitted!
                 </h2>
-                <p className="text-xs text-emerald-700 mt-3 max-w-sm leading-relaxed">
+                <p className="text-xs text-(--st-emerald-700) mt-3 max-w-sm leading-relaxed">
                   Thank you for helping our community. Your review is now live on the product page.
                 </p>
                 <Link
                   href={productHandle ? paths.product(productHandle) : paths.home}
-                  className="inline-flex items-center gap-2 mt-8 px-7 py-3.5 bg-black text-white text-xs uppercase font-bold tracking-widest rounded-lg hover:bg-gray-900 active:scale-[0.98] transition-all shadow-md"
+                  className="inline-flex items-center gap-2 mt-8 px-7 py-3.5 bg-(--cta-strong) text-(--cta-strong-foreground) text-xs uppercase font-bold tracking-widest rounded-lg hover:bg-(--cta-strong-hover) active:scale-[0.98] transition-all shadow-md"
                 >
                   <ShoppingBag className="w-4 h-4" />
                   <span>View Product Page</span>
@@ -183,17 +174,17 @@ function FeedbackFormContent() {
               </div>
             ) : (
               <>
-                <h1 className="font-heading text-xl sm:text-2xl uppercase tracking-wider text-[var(--featured-text,#111)] mb-1">
+                <h1 className="font-heading text-xl sm:text-2xl uppercase tracking-wider text-[var(--featured-text)] mb-1">
                   Write A Review
                 </h1>
-                <p className="text-xs text-[var(--featured-card-muted,#666)] mb-6">
-                  Share your experience regarding fabric quality, fit, and packaging.
+                <p className="text-xs text-[var(--featured-card-muted)] mb-6">
+                  Share your experience with this product.
                 </p>
 
                 <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-5">
                   {/* Rating */}
                   <div>
-                    <label className="block text-[11px] uppercase tracking-wider font-bold text-[var(--featured-text,#111)] mb-1.5">
+                    <label className="block text-[11px] uppercase tracking-wider font-bold text-[var(--featured-text)] mb-1.5">
                       Your Rating:
                     </label>
                     <div className="flex gap-2 text-2xl">
@@ -203,7 +194,7 @@ function FeedbackFormContent() {
                           type="button"
                           onClick={() => setRating(star)}
                           className={`transition-transform active:scale-125 focus:outline-none ${
-                            star <= rating ? "text-amber-400" : "text-gray-300"
+                            star <= rating ? "text-amber-400" : "text-(--st-gray-300)"
                           }`}
                         >
                           ★
@@ -215,7 +206,7 @@ function FeedbackFormContent() {
                   {/* Order number and phone: the credential that proves the order was delivered to this shopper */}
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
-                      <label htmlFor="feedback-order" className="block text-[11px] uppercase tracking-wider font-bold text-[var(--featured-text,#111)] mb-1.5">
+                      <label htmlFor="feedback-order" className="block text-[11px] uppercase tracking-wider font-bold text-[var(--featured-text)] mb-1.5">
                         Order Number:
                       </label>
                       <input
@@ -225,11 +216,11 @@ function FeedbackFormContent() {
                         value={orderNumber}
                         onChange={(e) => setOrderNumber(e.target.value)}
                         placeholder="e.g. ORD-ABCD2345"
-                        className="w-full h-11 px-3.5 text-xs rounded border border-[var(--separator-border,#CCC)] bg-transparent text-[var(--featured-text,#111)] focus:border-[var(--featured-text,#111)] focus:outline-none transition-all"
+                        className="w-full h-11 px-3.5 text-xs rounded border border-[var(--separator-border)] bg-transparent text-[var(--featured-text)] focus:border-[var(--featured-text)] focus:outline-none transition-all"
                       />
                     </div>
                     <div>
-                      <label htmlFor="feedback-phone" className="block text-[11px] uppercase tracking-wider font-bold text-[var(--featured-text,#111)] mb-1.5">
+                      <label htmlFor="feedback-phone" className="block text-[11px] uppercase tracking-wider font-bold text-[var(--featured-text)] mb-1.5">
                         Phone Number:
                       </label>
                       <input
@@ -241,14 +232,14 @@ function FeedbackFormContent() {
                         value={phone}
                         onChange={(e) => setPhone(e.target.value)}
                         placeholder="e.g. 0300 1234567"
-                        className="w-full h-11 px-3.5 text-xs rounded border border-[var(--separator-border,#CCC)] bg-transparent text-[var(--featured-text,#111)] focus:border-[var(--featured-text,#111)] focus:outline-none transition-all"
+                        className="w-full h-11 px-3.5 text-xs rounded border border-[var(--separator-border)] bg-transparent text-[var(--featured-text)] focus:border-[var(--featured-text)] focus:outline-none transition-all"
                       />
                     </div>
                   </div>
 
                   {/* Name */}
                   <div>
-                    <label className="block text-[11px] uppercase tracking-wider font-bold text-[var(--featured-text,#111)] mb-1.5">
+                    <label className="block text-[11px] uppercase tracking-wider font-bold text-[var(--featured-text)] mb-1.5">
                       Your Name:
                     </label>
                     <input
@@ -257,13 +248,13 @@ function FeedbackFormContent() {
                       value={author}
                       onChange={(e) => setAuthor(e.target.value)}
                       placeholder="e.g. Fatima K."
-                      className="w-full h-11 px-3.5 text-xs rounded border border-[var(--separator-border,#CCC)] bg-transparent text-[var(--featured-text,#111)] focus:border-[var(--featured-text,#111)] focus:outline-none transition-all"
+                      className="w-full h-11 px-3.5 text-xs rounded border border-[var(--separator-border)] bg-transparent text-[var(--featured-text)] focus:border-[var(--featured-text)] focus:outline-none transition-all"
                     />
                   </div>
 
                   {/* Detailed Review */}
                   <div>
-                    <label className="block text-[11px] uppercase tracking-wider font-bold text-[var(--featured-text,#111)] mb-1.5">
+                    <label className="block text-[11px] uppercase tracking-wider font-bold text-[var(--featured-text)] mb-1.5">
                       Your Detailed Review:
                     </label>
                     <textarea
@@ -271,18 +262,18 @@ function FeedbackFormContent() {
                       rows={4}
                       value={comment}
                       onChange={(e) => setComment(e.target.value)}
-                      placeholder="How was the fabric quality, sizing accuracy, and packaging?"
-                      className="w-full p-3.5 text-xs rounded border border-[var(--separator-border,#CCC)] bg-transparent text-[var(--featured-text,#111)] focus:border-[var(--featured-text,#111)] focus:outline-none transition-all leading-relaxed"
+                      placeholder="How was it?"
+                      className="w-full p-3.5 text-xs rounded border border-[var(--separator-border)] bg-transparent text-[var(--featured-text)] focus:border-[var(--featured-text)] focus:outline-none transition-all leading-relaxed"
                     />
                   </div>
 
                   {review.status === "not_found" ? (
-                    <p role="alert" className="text-xs text-rose-700">
+                    <p role="alert" className="text-xs text-(--st-rose-700)">
                       We could not find this order. Please check the order number and phone.
                     </p>
                   ) : null}
                   {review.message ? (
-                    <p role="alert" className="text-xs text-rose-700">
+                    <p role="alert" className="text-xs text-(--st-rose-700)">
                       {review.message}
                     </p>
                   ) : null}
@@ -291,7 +282,7 @@ function FeedbackFormContent() {
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="w-full h-12 bg-[var(--featured-text,#111)] text-white text-xs uppercase tracking-widest font-bold rounded hover:opacity-95 active:scale-[0.99] transition-all disabled:opacity-50 cursor-pointer shadow-sm"
+                    className="w-full h-12 bg-(--cta) text-(--cta-foreground) text-xs uppercase tracking-widest font-bold rounded hover:opacity-95 active:scale-[0.99] transition-all disabled:opacity-50 cursor-pointer shadow-sm"
                   >
                     {isSubmitting ? "Submitting Review..." : "Submit Review"}
                   </button>
@@ -310,7 +301,7 @@ export function FeedbackPage(_props: FeedbackPageProps) {
   return (
     <Suspense
       fallback={
-        <div className="p-12 text-center text-xs text-[var(--featured-card-muted,#666)]">
+        <div className="p-12 text-center text-xs text-[var(--featured-card-muted)]">
           Loading Feedback Page...
         </div>
       }

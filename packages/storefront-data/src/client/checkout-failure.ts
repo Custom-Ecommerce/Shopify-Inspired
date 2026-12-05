@@ -49,6 +49,44 @@ export function checkoutServerFieldError(failure: CheckoutFailure | null): { fie
   return { field, message: text.charAt(0).toUpperCase() + text.slice(1) };
 }
 
+/** A refusal whose message is written for developers ("lines.0.qty: ...") and so is not shown as it stands. */
+const TECHNICAL_MESSAGE = /^[\w.]+:\s/;
+
+/**
+ * Sprint 11 (S11-B3, FIX NOW A): the banner sentence for a checkout failure, theme-neutral (it used to be Stiletto's own). Every theme shows the same words.
+ */
+export function checkoutFailureMessage(f: CheckoutFailure): string {
+  switch (f.kind) {
+    case "empty_cart":
+      return "Your cart is empty!";
+    case "out_of_stock":
+      return (f.productTitle ?? "An item in your cart") + " is out of stock. Please remove it and try again.";
+    case "unknown_product":
+      return (f.productTitle ?? "An item in your cart") + " is no longer available. Please remove it and try again.";
+    case "invalid_quantity":
+      return "One of the quantities in your cart is not valid.";
+    case "rate_limited":
+      return "Too many attempts. Please wait a moment and try again.";
+    case "store_inactive":
+      return "This store is not taking orders right now.";
+    case "invalid_request":
+      return TECHNICAL_MESSAGE.test(f.message) ? "Please check your details and try again." : f.message;
+    case "payment_method_unavailable":
+      return "Cash on delivery is not available for this store.";
+    case "payment_not_started":
+    // Sprint 5 EP-11.US02: the server's neutral sentence is shown as it is.
+    case "contact_blocked":
+      return f.message;
+    case "unconfirmed":
+      return "We could not confirm your order. Please try again; you will not be charged twice.";
+    // discount_rejected is shown beside the code box (useCheckoutFlow's codeError), never in the banner.
+    case "idempotency_conflict":
+    case "unavailable":
+    default:
+      return "Could not place order. Please try again.";
+  }
+}
+
 /**
  * Turns a thrown error into the failure the UI shows. Only refusals carry a reason. Anything else (network,
  * timeout, a backend bug) is "unavailable". The switch is exhaustive: a rejection code added to

@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import mongoose from 'mongoose';
 import { z } from 'zod';
-import { STORE_SLUG_MAX_LENGTH, STORE_SLUG_MIN_LENGTH } from '@markaz/platform-kit/reservation';
+import { STORE_SLUG_MAX_LENGTH, STORE_SLUG_MIN_LENGTH, isReservedLabel } from '@markaz/platform-kit/reservation';
 import { authenticate } from '@/lib/auth';
 import { seedStoreDemoData } from '@/lib/demo-data';
 import { HttpError, handleRouteError, isDuplicateKeyError, parseIntParam } from '@/lib/http';
@@ -25,7 +25,9 @@ const createStoreSchema = z
       .trim()
       .min(STORE_SLUG_MIN_LENGTH)
       .max(STORE_SLUG_MAX_LENGTH)
-      .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'slug may only contain lowercase letters, digits and single hyphens'),
+      .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'slug may only contain lowercase letters, digits and single hyphens')
+      // S11-B9a: a theme name or another reserved word is answered by the storefront itself, so a store with it could never be opened.
+      .refine((value) => !isReservedLabel(value), 'slug is a reserved word and cannot be used'),
     owner: z.string().optional(),
   })
   .strict();

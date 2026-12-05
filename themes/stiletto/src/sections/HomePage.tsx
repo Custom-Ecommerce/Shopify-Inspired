@@ -9,7 +9,6 @@ import type { VideoStoryProps } from "../types/components/misc/VideoStory";
 import type { TestimonialsProps } from "../types/components/misc/Testimonials";
 import type { FeatureItem } from "../types/components/misc/Features";
 import type { FooterConfig } from "../types/components/footer/Footer";
-import type { PromoBannerProps } from "../types/components/promo-banner/PromoBanner";
 import type { ProductShowcaseBanner } from "../types/components/showcase/ProductShowcase";
 import {
   CategoryCarousel,
@@ -19,7 +18,6 @@ import {
   Marquee,
   Philosophy,
   ProductShowcase,
-  PromoBanner,
   Testimonials,
   VideoStory,
   Features,
@@ -54,18 +52,19 @@ export interface HomePageProps {
   homeConfig: {
     hero: HeroProps;
     marquee: string[];
-    philosophy: PhilosophyProps;
-    videoStory: VideoStoryProps;
+    philosophy: PhilosophyProps | null;
+    videoStory: VideoStoryProps | null;
   };
   testimonials: TestimonialsProps;
   featuresConfig: FeatureItem[];
   footerConfig: FooterConfig;
-  promoBanner: PromoBannerProps;
   productShowcase: {
-    banner: ProductShowcaseBanner;
+    banner: ProductShowcaseBanner | null;
   };
   /** Sprint 7 (S7-B7): the sections the seller switched on. Absent means all on (the theme demo and older callers). */
   sections?: { featured: boolean; categories: boolean; reviews: boolean; blog: boolean };
+  /** S11-B9d1: the products the seller marked to feature. */
+  picks?: NormalizedProduct[];
 }
 
 export function HomePage({
@@ -76,9 +75,9 @@ export function HomePage({
   testimonials,
   featuresConfig,
   footerConfig,
-  promoBanner,
   productShowcase,
   sections,
+  picks = [],
 }: HomePageProps) {
   const { hero, marquee, philosophy, videoStory } = homeConfig;
   const show = { featured: true, categories: true, reviews: true, ...sections };
@@ -98,15 +97,11 @@ export function HomePage({
       <main className="relative w-full">
         <Hero {...hero} />
         <Marquee messages={marquee} />
-        <Philosophy {...philosophy} />
+        {philosophy ? <Philosophy {...philosophy} /> : null}
 
         <div className="w-full h-4 md:h-5 bg-[var(--separator-bg)] border-t border-[var(--separator-border)]" />
 
         {show.categories && <CategoryCarousel title="Shop by Category" items={categories} />}
-
-        {/* <div className="w-full h-4 md:h-5 bg-[var(--separator-bg)] border-t border-[var(--separator-border)]" />
-        <PromoBanner {...promoBanner} />
-        <div className="w-full h-4 md:h-5 bg-[var(--separator-bg)] border-t border-[var(--separator-border)]" /> */}
 
         <ProductShowcase banner={productShowcase.banner} products={products} />
 
@@ -118,10 +113,13 @@ export function HomePage({
             title="Featured Products"
             buttonText="View All"
             buttonLink={paths.catalog}
-            tabs={categories.map((cat) => ({
-              label: cat.title,
-              products: products.filter((p) => productMatchesCategory(p, cat)),
-            }))}
+            tabs={[
+              ...(picks.length > 0 ? [{ label: "Featured", products: picks }] : []),
+              ...categories.map((cat) => ({
+                label: cat.title,
+                products: products.filter((p) => productMatchesCategory(p, cat)),
+              })),
+            ]}
           />
 
           <div className="w-full h-4 md:h-5 bg-[var(--separator-bg)] border-t border-[var(--separator-border)]" />
@@ -129,7 +127,7 @@ export function HomePage({
         )}
 
         {show.reviews && <Testimonials {...testimonials} />}
-        <VideoStory {...videoStory} />
+        {videoStory ? <VideoStory {...videoStory} /> : null}
         <Features data={featuresConfig} />
         <Footer config={footerConfig} />
       </main>

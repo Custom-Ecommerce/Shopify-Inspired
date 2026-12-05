@@ -9,7 +9,7 @@ import { StilettoFooter, StilettoHeader } from "./shell";
 export function BlogPage({ articles, page, totalPages }: BlogPageProps) {
   const pageHref = (n: number) => (n <= 1 ? storePaths.blog : storePaths.blog + "?page=" + n);
   return (
-    <div className="min-h-screen bg-[var(--featured-bg,#FAF9F6)]">
+    <div className="min-h-screen bg-[var(--featured-bg)]">
       <StilettoHeader />
 
       <main className="relative">
@@ -29,7 +29,7 @@ export function BlogPage({ articles, page, totalPages }: BlogPageProps) {
                 <li key={article.id} className="min-w-0">
                   <Link href={article.href} className="group flex flex-col gap-4">
                     {article.coverUrl ? (
-                      <span className="block aspect-[4/3] w-full overflow-hidden rounded-2xl border border-[var(--separator-border)] bg-black/5">
+                      <span className="block aspect-[4/3] w-full overflow-hidden rounded-2xl border border-[var(--separator-border)] bg-(--ink-solid)/5">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img src={article.coverUrl} alt="" loading="lazy" className="size-full object-cover transition-transform duration-500 group-hover:scale-105" />
                       </span>

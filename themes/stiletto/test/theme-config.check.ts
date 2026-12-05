@@ -14,7 +14,7 @@ import { fileURLToPath } from "node:url";
 import { STOREFRONT_THEME_CONFIG_DEFAULTS, THEME_FONT_STACKS } from "@markaz/storefront-data";
 import { applyAnnouncementConfig, applyHeroConfig, applyStoreLinks, stilettoThemeView } from "../src/content/theme-config";
 import { buildStilettoContent } from "../src/content";
-import { demo } from "../src/demo";
+import { demo, stilettoSample } from "../src/demo";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const source = (path: string) => readFileSync(join(here, "..", "src", ...path.split("/")), "utf8");
@@ -80,13 +80,15 @@ assert.equal(live.homeConfig.hero.titleText, "Eid sale");
 assert.equal(live.sections.reviews, false);
 assert.deepEqual(live.navConfig.announcement.messages, ["Free delivery"]);
 const plain = buildStilettoContent(store, [], links);
-assert.equal(plain.homeConfig.hero.titleText, undefined);
+// S11-B10: since S11-B9d2 (D-130, owner decision 2) a store with no hero title of its own shows its name, never the theme's sample title.
+assert.equal(plain.homeConfig.hero.titleText, "Zara");
+assert.equal(plain.homeConfig.hero.title, "", "no theme title reaches a live store");
 assert.deepEqual(plain.sections, { featured: true, categories: true, reviews: true, blog: true });
 assert.deepEqual(plain.navConfig.announcement.messages, ["Hello"], "a store with no config keeps its own announcement");
 
 const demoStore = demo.store as unknown as Record<string, unknown>;
 assert.equal(demoStore.themeConfig, undefined, "the demo store has no config");
-const demoContent = buildStilettoContent({ name: demo.store.name, logoUrl: null, announcement: null, currency: "PKR", locale: "en-PK", mode: "demo" }, [], []);
+const demoContent = buildStilettoContent({ name: demo.store.name, logoUrl: null, announcement: null, currency: "PKR", locale: "en-PK", mode: "demo", sample: stilettoSample }, [], []);
 assert.deepEqual(demoContent.sections, { featured: true, categories: true, reviews: true, blog: true }, "demo: every section on");
 assert.equal(demoContent.homeConfig.hero.titleText, undefined, "demo: the theme's own hero");
 assert.ok(demoContent.homeConfig.hero.title.includes("ELEVATED"), "demo: the theme's own title");

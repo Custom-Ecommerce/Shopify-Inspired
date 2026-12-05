@@ -18,7 +18,7 @@ export function ProductPage({ slug, product, reviews }: ProductPageProps) {
   useProductViewEvent(product ? slug : null);
   if (!product || !mapped) return <UnavailablePage message="We could not load this product just now. Please try again in a moment." />;
   return (
-    <div className="min-h-screen bg-[var(--featured-bg,#FAF9F6)]">
+    <div className="min-h-screen bg-[var(--featured-bg)]">
       <StilettoHeader />
 
       <main className="relative pt-20 md:pt-20">

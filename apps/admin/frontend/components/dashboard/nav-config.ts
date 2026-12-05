@@ -1,4 +1,4 @@
-export type NavIconKey = "overview" | "stores" | "products" | "sellers" | "subscriptions" | "commission" | "sync" | "audit" | "settings";
+export type NavIconKey = "overview" | "stores" | "products" | "sellers" | "subscriptions" | "commission" | "sync" | "audit" | "settings" | "banner";
 
 export interface NavItem {
   label: string;
@@ -45,6 +45,8 @@ export const NAV_GROUPS: NavGroup[] = [
       { label: "Sync", href: "/sync", icon: "sync", status: "live", capability: "sync.read" },
       { label: "Audit log", href: "/audit", icon: "audit", status: "live", capability: "audit.read" },
       { label: "Settings", href: "/settings", icon: "settings", status: "live", capability: "settings.read" },
+      // S11-B9c (D-132). Everyone who may read the settings may see it; only an owner may change it.
+      { label: "Platform banner", href: "/platform-banner", icon: "banner", status: "live", capability: "settings.read" },
       { label: "Admin users", href: "/users", icon: "sellers", status: "live", capability: "users.manage" },
       { label: "Retention", href: "/retention", icon: "settings", status: "live", capability: "settings.write" },
     ],

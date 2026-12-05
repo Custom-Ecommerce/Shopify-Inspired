@@ -2,7 +2,7 @@ import { test, before, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import mongoose from 'mongoose';
 import { NextRequest } from 'next/server';
-import { AuditLog, Media, Product, signSession, Store, StoreArticle, StorePage } from '@/lib/services';
+import { AuditLog, Category, Media, Product, signSession, Store, StoreArticle, StorePage } from '@/lib/services';
 import { SELLER_AUDIENCE } from '@/lib/accounts';
 import { MEDIA_USAGE_ITEM_CAP, findMediaUsage, listMediaFeatures, registerMediaFeature, unregisterMediaFeature, type MediaFeature } from '../src/lib/media-usage';
 import { mediaUsage, removeMediaIfUnused } from '../src/lib/media-cleanup';
@@ -35,6 +35,7 @@ const StoreModel = Store as any;
 const AuditModel = AuditLog as any;
 const ArticleModel = StoreArticle as any;
 const PageModel = StorePage as any;
+const CategoryModel = Category as any;
 
 let media: Array<Record<string, any>> = [];
 let products: Array<Record<string, any>> = [];
@@ -125,6 +126,7 @@ beforeEach(() => {
     audit: AuditModel.create,
     article: Object.fromEntries(['countDocuments', 'find'].map((m) => [m, ArticleModel[m]])),
     page: Object.fromEntries(['countDocuments', 'find'].map((m) => [m, PageModel[m]])),
+    category: Object.fromEntries(['countDocuments', 'find'].map((m) => [m, CategoryModel[m]])),
   };
   (mongoose as any).connect = async () => mongoose;
   // The Cloudinary destroy call: recorded, always answered ok.
@@ -165,6 +167,9 @@ beforeEach(() => {
   // Sprint 7 (S7-B3): and the pages feature; no page uses any file here either.
   PageModel.countDocuments = async () => 0;
   PageModel.find = () => chain(() => []);
+  // S11-B9a: and the category pictures; no category uses any file here unless a test says so.
+  CategoryModel.countDocuments = async () => 0;
+  CategoryModel.find = () => chain(() => []);
   StoreModel.findOne = (filter: any) => chain(() => (stores[String(filter._id)] ? structuredClone(stores[String(filter._id)]) : null));
   StoreModel.exists = async (filter: any) => (stores[String(filter._id)] && String(stores[String(filter._id)]!.owner) === String(filter.owner) ? { _id: filter._id } : null);
   AuditModel.create = async (doc: Record<string, any>) => {
@@ -180,6 +185,7 @@ beforeEach(() => {
     AuditModel.create = saved.audit;
     for (const [m, fn] of Object.entries(saved.article)) ArticleModel[m] = fn;
     for (const [m, fn] of Object.entries(saved.page)) PageModel[m] = fn;
+    for (const [m, fn] of Object.entries(saved.category)) CategoryModel[m] = fn;
     delete process.env.OUTBOX_CRON_SECRET;
     unregisterMediaFeature('fake-articles');
   };
@@ -212,6 +218,28 @@ function fakeFeature(usedIds: () => string[]): MediaFeature {
 }
 
 // ------------------------------------------------------------------------------------------------------ the registry
+
+test('S11-B9a: a category picture, the browser icon, the About picture and the phone hero are all in use, so none can be deleted', async () => {
+  CategoryModel.countDocuments = async (filter: any) => (filter.banner === MEDIA_A_FREE && filter.store === STORE_A ? 1 : 0);
+  CategoryModel.find = (filter: any) => chain(() => (filter.banner === MEDIA_A_FREE ? [{ _id: oid(401), name: 'Lawn' }] : []));
+  const category = await findMediaUsage(STORE_A, MEDIA_A_FREE);
+  assert.deepEqual(category.features.map((f) => [f.key, f.count, f.items[0]!.title]), [['categories', 1, 'Lawn']]);
+  assert.equal((await remove(MEDIA_A_FREE)).status, 409);
+
+  CategoryModel.countDocuments = async () => 0;
+  CategoryModel.find = () => chain(() => []);
+  for (const [storefront, title] of [
+    [{ content: { favicon: MEDIA_A_FREE } }, 'Browser icon'],
+    [{ content: { aboutImage: MEDIA_A_FREE } }, 'About picture'],
+    [{ themeConfig: { heroImageMobile: MEDIA_A_FREE } }, 'Home page hero picture (phone)'],
+  ] as const) {
+    stores[STORE_A]!.storefront = storefront;
+    const found = await findMediaUsage(STORE_A, MEDIA_A_FREE);
+    assert.equal(found.inUse, true, title);
+    assert.ok(found.features.some((f) => f.key === 'branding' && f.items.some((item) => item.title === title)), title);
+  }
+  assert.equal((await findMediaUsage(STORE_B, MEDIA_A_FREE)).inUse, false, 'the question is always for one store');
+});
 
 test('the registry has the built-in features: products, store settings and (Sprint 7) articles', () => {
   const keys = listMediaFeatures().map((f) => f.key);

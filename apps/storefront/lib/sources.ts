@@ -1,7 +1,6 @@
 import { signedClientAddressHeaders } from "@markaz/platform-kit/signed-client-address";
 import "server-only";
 
-import type { ThemeSlug } from "@markaz/platform-kit/themes";
 import {
   TransportConfigError,
   normalizeBaseUrl,
@@ -11,10 +10,8 @@ import {
   selectTransport,
   type BffStoreLookup,
   type StorefrontTransport,
-  createMockTransport,
 } from "@markaz/storefront-data/server";
 import { resolveStore } from "@/lib/tenancy/resolve-store";
-import { getTheme } from "@/lib/themes";
 
 /**
  * Where a storefront request's data comes from (blueprint section 2.2). Routes build one of these
@@ -22,7 +19,6 @@ import { getTheme } from "@/lib/themes";
  */
 export type StorefrontSource =
   | { kind: "tenant"; key: string } // T3: slug
-  | { kind: "demo"; themeSlug: ThemeSlug } // T2: fixtures, checkout disabled
   | { kind: "domain"; host: string }; // T4: custom domain (needs by=domain, finding F4)
 
 // Read once when the server loads this module. A typo in an env value fails the build or the boot,
@@ -31,12 +27,10 @@ const DATA_SOURCE = parseDataSourceSetting(process.env.STOREFRONT_DATA_SOURCE);
 const REMOTE_MODE = parseRemoteMode(process.env.STOREFRONT_REMOTE_MODE);
 resolveTransportKind({ sourceKind: "tenant", dataSource: DATA_SOURCE, nodeEnv: process.env.NODE_ENV });
 
-const demoTransports = new Map<string, StorefrontTransport>();
-
 /**
  * Development only: STOREFRONT_DATA_SOURCE=mock makes live (tenant) stores read fixtures, for working without a seller
- * backend. It never applies to a demo host, which always reads fixtures. A production boot refuses it (see above), so in
- * production this is always false and a live store always reads the seller backend.
+ * backend. A production boot refuses it (see above), so in production this is always false and a live store always reads
+ * the seller backend.
  */
 function tenantsUseFixtures(): boolean {
   return DATA_SOURCE === "mock" && process.env.NODE_ENV !== "production";
@@ -57,25 +51,11 @@ function warnTenantFixtures(key: string): void {
   );
 }
 
-/** A theme that ships its own demo catalogue gets a mock transport over it; any other theme keeps the shared fixtures. */
-async function demoTransportFor(themeSlug: string): Promise<StorefrontTransport> {
-  const cached = demoTransports.get(themeSlug);
-  if (cached) return cached;
-  const theme = await getTheme(themeSlug);
-  const transport = theme.demo ? createMockTransport(theme.demo.fixtures) : selectTransport("mock");
-  demoTransports.set(themeSlug, transport);
-  return transport;
-}
-
 /**
  * Returns the transport for a source, or null when a tenant's store is not serving. The tenant
  * layout normally redirects first, so callers turn null into notFound().
  */
 export async function resolveTransport(source: StorefrontSource): Promise<StorefrontTransport | null> {
-  // A demo host always reads the theme's own fixtures. STOREFRONT_DATA_SOURCE is not consulted for it, so "remote"
-  // cannot break a demo and the seller backend is never called from one.
-  if (source.kind === "demo") return demoTransportFor(source.themeSlug);
-
   // Live stores read the seller backend. The only exception is the development override, which prints a warning.
   if (tenantsUseFixtures()) {
     warnTenantFixtures(source.kind === "tenant" ? source.key : source.host);

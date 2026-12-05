@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { ThemeModule } from "@markaz/storefront-theme-kit";
-import { storePaths } from "@markaz/storefront-data";
+import { storePageLinks, storePaths } from "@markaz/storefront-data";
 import type { FooterLink, FooterVM, NavVM, StoreChromeVM, StoreVM } from "@markaz/storefront-data";
 import type { TenantSnapshot } from "@/context/tenant-context";
 
@@ -40,7 +40,13 @@ export function StoreShell({
     },
     social: snapshot.social ?? null,
     deliveryEstimate: snapshot.commerce.deliveryEstimate ?? null,
+    freeDeliveryOver: snapshot.commerce.freeDeliveryThreshold,
     themeConfig: snapshot.themeConfig ?? null,
+    tagline: snapshot.content?.tagline ?? null,
+    about: snapshot.content ? { title: snapshot.content.aboutTitle, text: snapshot.content.aboutText, imageUrl: snapshot.content.aboutImageUrl } : null,
+    openingHours: snapshot.content?.openingHours ?? null,
+    footerNote: snapshot.content?.footerNote ?? null,
+    returnWindowDays: snapshot.commerce.returnWindowDays ?? null,
   };
   const nav: NavVM = {
     links: [
@@ -52,7 +58,8 @@ export function StoreShell({
     links: [
       { label: "Track order", href: storePaths.track() },
       { label: "Cart", href: storePaths.cart },
-      ...contentLinks,
+      // S11-B9d2: the published pages, then About (only when the seller wrote one) and Contact.
+      ...storePageLinks(contentLinks, snapshot.content ?? null),
     ],
     copyright: "© " + new Date().getFullYear() + " " + snapshot.storeName,
   };

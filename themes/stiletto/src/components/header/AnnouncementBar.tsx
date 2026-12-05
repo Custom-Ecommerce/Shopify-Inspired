@@ -27,7 +27,7 @@ export function AnnouncementBar({ announcement }: AnnouncementBarProps) {
           />
         )}
 
-        <div className="text-[10px] md:text-[11px] uppercase tracking-widest font-sans font-medium text-center flex-1 overflow-hidden h-[16px] flex items-center justify-center">
+        <div className="text-[10px] md:text-[11px] uppercase tracking-widest font-sans font-medium text-center flex-1 overflow-hidden min-h-[16px] break-words flex items-center justify-center">
           <AnimatePresence mode="wait">
             <motion.span
               key={index}

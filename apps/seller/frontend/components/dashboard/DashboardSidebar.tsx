@@ -29,6 +29,7 @@ import { fetchUnreadCount, unreadBadge } from "@/lib/support";
 import {
   LayoutDashboard,
   Package,
+  Palette,
   FolderTree,
   ShoppingCart,
   Archive,
@@ -70,6 +71,8 @@ export const NAV_GROUPS = [
     links: [
       { href: "/", label: "Overview", icon: LayoutDashboard, exact: true },
       { href: "/products", label: "Products", icon: Package },
+      // S11-B9b: the storefront's theme, look and words.
+      { href: "/online-store", label: "Online store", icon: Palette },
       { href: "/categories", label: "Categories", icon: FolderTree },
       // Sprint 7 (S7-B2): the store's pictures and videos, with where each is used.
       { href: "/media", label: "Media", icon: Images },

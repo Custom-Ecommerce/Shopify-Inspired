@@ -1,0 +1,122 @@
+/*
+ * Rang tokens (light and dark): the one file of the theme with colours. The accent table is THEME_APPEARANCE.rang (docs/themes/rang/accents.json is its
+ * source); an accent replaces --primary, --primary-foreground, --ring and the four blocks together. Sizes, motion and layers are in rang.css.
+ *
+ * White shop, dyed blocks. For the default accent: block 1 turmeric (offers, sale badge), block 2 turquoise (service, banners), block 3 rani pink,
+ * block 4 indigo (footer, reviews). A block has its own text colour and is used only with it. The indigo is also the ink: text is not black.
+ */
+:root {
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.25 0.09 277);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.25 0.09 277);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.25 0.09 277);
+  --primary: oklch(0.53 0.215 355);
+  --primary-foreground: oklch(0.99 0.004 350);
+  --secondary: oklch(0.955 0.022 350);
+  --secondary-foreground: oklch(0.25 0.09 277);
+  --muted: oklch(0.962 0.009 285);
+  --muted-foreground: oklch(0.49 0.055 280);
+  --accent: oklch(0.945 0.027 350);
+  --accent-foreground: oklch(0.25 0.09 277);
+  --destructive: oklch(0.52 0.2 29);
+  --destructive-foreground: oklch(0.99 0 0);
+  --border: oklch(0.905 0.016 285);
+  --input: oklch(0.62 0.04 282);
+  --ring: oklch(0.53 0.215 355);
+
+  /* Blocks */
+  --block-1: oklch(0.855 0.165 86);
+  --block-1-foreground: oklch(0.25 0.09 277);
+  --block-3: oklch(0.53 0.215 355);
+  --block-3-foreground: oklch(0.99 0.004 350);
+  --block-4: oklch(0.33 0.13 275);
+  --block-4-foreground: oklch(0.975 0.01 285);
+  --block-2: oklch(0.85 0.11 196);
+  --block-2-foreground: oklch(0.25 0.09 277);
+
+  /* Behind product pictures, and over them */
+  --media: oklch(0.957 0.012 285);
+  --on-media: oklch(0.99 0 0);
+  --media-scrim: oklch(0.2 0.07 277 / 0.62);
+
+  --announcement: var(--primary);
+  --announcement-foreground: var(--primary-foreground);
+  --success: oklch(0.48 0.11 156);
+  --warning: oklch(0.52 0.115 62);
+  --star: oklch(0.64 0.145 68);
+
+  --surface: oklch(0.975 0.008 290);
+  --subtle: oklch(0.4 0.07 278);
+  --sale: oklch(0.52 0.2 22);
+  --sale-foreground: oklch(0.99 0 0);
+  --success-foreground: oklch(0.99 0 0);
+  --warning-foreground: oklch(0.99 0 0);
+  --on-media-foreground: oklch(0.25 0.09 277);
+  --overlay: oklch(0.2 0.08 277 / 0.5);
+  --shimmer: oklch(1 0 0 / 0.75);
+  --shadow-lg: 0 28px 70px -20px oklch(0.25 0.09 277 / 0.45);
+  --radius: 1.25rem;
+  --font-sans: var(--font-rang-body, "Figtree"), var(--font-rang-urdu, "Noto Naskh Arabic"), system-ui, sans-serif;
+  --font-heading: var(--font-rang-display, "Bricolage Grotesque"), var(--font-rang-urdu-display, "Noto Nastaliq Urdu"), system-ui, sans-serif;
+  --shadow-sm: 0 1px 2px oklch(0.25 0.09 277 / 0.1);
+  --shadow-md: 0 18px 40px -16px oklch(0.25 0.09 277 / 0.32);
+}
+
+:root.dark {
+  --background: oklch(0.17 0.04 278);
+  --foreground: oklch(0.95 0.012 285);
+  --card: oklch(0.21 0.045 278);
+  --card-foreground: oklch(0.95 0.012 285);
+  --popover: oklch(0.235 0.05 278);
+  --popover-foreground: oklch(0.95 0.012 285);
+  --primary: oklch(0.75 0.165 355);
+  --primary-foreground: oklch(0.18 0.055 355);
+  --secondary: oklch(0.265 0.05 280);
+  --secondary-foreground: oklch(0.95 0.012 285);
+  --muted: oklch(0.235 0.04 278);
+  --muted-foreground: oklch(0.74 0.035 283);
+  --accent: oklch(0.28 0.055 340);
+  --accent-foreground: oklch(0.95 0.012 285);
+  --destructive: oklch(0.73 0.165 29);
+  --destructive-foreground: oklch(0.17 0.04 29);
+  --border: oklch(0.31 0.045 280);
+  --input: oklch(0.55 0.05 282);
+  --ring: oklch(0.75 0.165 355);
+
+  --block-1: oklch(0.77 0.14 86);
+  --block-1-foreground: oklch(0.19 0.045 275);
+  --block-3: oklch(0.46 0.16 355);
+  --block-3-foreground: oklch(0.98 0.008 355);
+  --block-4: oklch(0.25 0.08 275);
+  --block-4-foreground: oklch(0.965 0.014 275);
+  --block-2: oklch(0.4 0.075 196);
+  --block-2-foreground: oklch(0.965 0.02 196);
+
+  --media: oklch(0.245 0.035 280);
+  --on-media: oklch(0.99 0 0);
+  --media-scrim: oklch(0.12 0.05 277 / 0.66);
+
+  --announcement: var(--block-3);
+  --announcement-foreground: var(--block-3-foreground);
+  --success: oklch(0.77 0.13 156);
+  --warning: oklch(0.82 0.13 80);
+  --star: oklch(0.8 0.15 80);
+
+  --surface: oklch(0.205 0.043 278);
+  --subtle: oklch(0.84 0.025 285);
+  --sale: oklch(0.76 0.15 22);
+  --sale-foreground: oklch(0.18 0.05 22);
+  --success-foreground: oklch(0.18 0.04 156);
+  --warning-foreground: oklch(0.2 0.05 70);
+  --on-media-foreground: oklch(0.25 0.09 277);
+  --overlay: oklch(0.08 0.03 277 / 0.72);
+  --shimmer: oklch(1 0 0 / 0.07);
+  --shadow-lg: 0 28px 70px -20px oklch(0 0 0 / 0.8);
+  --radius: 1.25rem;
+  --font-sans: var(--font-rang-body, "Figtree"), var(--font-rang-urdu, "Noto Naskh Arabic"), system-ui, sans-serif;
+  --font-heading: var(--font-rang-display, "Bricolage Grotesque"), var(--font-rang-urdu-display, "Noto Nastaliq Urdu"), system-ui, sans-serif;
+  --shadow-sm: 0 1px 2px oklch(0 0 0 / 0.45);
+  --shadow-md: 0 18px 40px -16px oklch(0 0 0 / 0.7);
+}

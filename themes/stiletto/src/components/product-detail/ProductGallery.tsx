@@ -3,6 +3,7 @@
 import React, { useEffect, useState, useRef, MouseEvent } from "react";
 import Image from "next/image";
 import { ZoomIn, X } from "lucide-react";
+import { PLACEHOLDER_IMAGE } from "../../adapters/images";
 
 interface ProductGalleryProps {
   images: { id?: string | null; url: string; alt: string }[];
@@ -19,7 +20,7 @@ export function ProductGallery({ images, title, activeImageId = null }: ProductG
   const containerRef = useRef<HTMLDivElement>(null);
 
   const displayImages =
-    images && images.length > 0 ? images : [{ url: "/placeholder.jpg", alt: title }];
+    images && images.length > 0 ? images : [{ url: PLACEHOLDER_IMAGE, alt: title }];
 
   const activeImage = displayImages[activeImageIndex] || displayImages[0]!;
 
@@ -78,7 +79,7 @@ export function ProductGallery({ images, title, activeImageId = null }: ProductG
           aria-label="Toggle Magnifier"
           className={`absolute bottom-3 right-3 z-20 w-10 h-10 rounded-full flex items-center justify-center transition-all shadow-md ${
             isZoomActive
-              ? "bg-[var(--featured-text)] text-[var(--text-inverse)] scale-105"
+              ? "bg-(--cta) text-(--cta-foreground) scale-105"
               : "bg-(--surface-elevated)/90 text-[var(--featured-text)] hover:bg-[var(--surface-elevated)] hover:scale-105"
           }`}
         >

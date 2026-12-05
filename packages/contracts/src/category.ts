@@ -52,6 +52,9 @@ const descriptionSchema = z
   .max(CATEGORY_DESCRIPTION_MAX, 'The description can be at most ' + CATEGORY_DESCRIPTION_MAX + ' characters.')
   .nullable();
 
+/** S11-B9a: the category picture, one of the store's own images (the route checks that); null removes it. */
+const bannerSchema = z.union([objectIdSchema, z.null()], { error: 'Choose a picture from your media library.' });
+
 /** Create. A missing slug is made from the name; a missing order puts the category last. The store is never sent. */
 export const categoryCreateRequestSchema = z
   .object({
@@ -59,6 +62,7 @@ export const categoryCreateRequestSchema = z
     slug: slugSchema.optional(),
     order: orderSchema.optional(),
     description: descriptionSchema.optional(),
+    banner: bannerSchema.optional(),
   })
   .strict();
 
@@ -69,6 +73,7 @@ export const categoryUpdateRequestSchema = z
     slug: slugSchema.optional(),
     order: orderSchema.optional(),
     description: descriptionSchema.optional(),
+    banner: bannerSchema.optional(),
   })
   .strict()
   .refine((value) => Object.keys(value).length > 0, { message: 'Change at least one field.' });

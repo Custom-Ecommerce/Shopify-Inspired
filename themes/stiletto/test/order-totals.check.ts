@@ -9,66 +9,32 @@
  */
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { orderTotalRows } from "../src/adapters/order-totals";
+import { orderTotalRows } from "@markaz/storefront-data";
 
 const checks: Array<[string, () => void]> = [];
 const check = (name: string, run: () => void): void => {
   checks.push([name, run]);
 };
 
-const base = { subtotal: 3000, discount: 0, deliveryCharges: 250, total: 3250 };
 const source = (file: string): string => readFileSync(new URL("../" + file, import.meta.url), "utf8");
+const stiletto = (amount: number): string => `Rs. ${Math.round(amount).toLocaleString("en-PK")}`;
 
-check("an order with no tax reads exactly as it did: subtotal, delivery, total", () => {
-  const rows = orderTotalRows({ ...base });
-  assert.deepEqual(rows.map((row) => row.key), ["subtotal", "delivery", "total"]);
-  assert.equal(rows.at(-1)?.strong, true);
-  assert.equal(rows.some((row) => row.key === "tax"), false);
-  const zero = orderTotalRows({ ...base, taxAmount: 0, taxMode: "exclusive", taxLabel: "Tax" });
-  assert.deepEqual(zero, rows, "a tax of 0 shows no line");
+// S11-B3 (FIX NOW A): the row logic and its full checks moved to packages/storefront-data (test/order-confirmation.check.ts). Stiletto keeps its "Rs. 1,299" look.
+check("Stiletto's rows still read exactly as before through its own formatter", () => {
+  const rows = orderTotalRows({ subtotal: 3000, discount: 300, deliveryCharges: 250, total: 3460, taxAmount: 510, taxMode: "exclusive", taxLabel: "GST" }, stiletto);
+  assert.deepEqual(rows.map((row) => [row.key, row.value]), [["subtotal", "Rs. 3,000"], ["discount", "-Rs. 300"], ["delivery", "Rs. 250"], ["tax", "Rs. 510"], ["total", "Rs. 3,460"]]);
 });
 
-check("an exclusive tax shows as the store's label, between delivery and the total, and the total includes it", () => {
-  const rows = orderTotalRows({ ...base, total: 3760, taxAmount: 510, taxMode: "exclusive", taxLabel: "GST" });
-  assert.deepEqual(rows.map((row) => row.key), ["subtotal", "delivery", "tax", "total"]);
-  const tax = rows.find((row) => row.key === "tax");
-  assert.equal(tax?.label, "GST");
-  assert.equal(tax?.value, "Rs. 510");
-  assert.equal(rows.at(-1)?.value, "Rs. 3,760");
-});
-
-check("an inclusive tax shows as 'Tax (included)' and the total is the unchanged one", () => {
-  const rows = orderTotalRows({ ...base, taxAmount: 436, taxMode: "inclusive", taxLabel: "Tax" });
-  const tax = rows.find((row) => row.key === "tax");
-  assert.equal(tax?.label, "Tax (included)");
-  assert.equal(tax?.value, "Rs. 436");
-  assert.equal(rows.at(-1)?.value, "Rs. 3,250");
-  assert.equal(orderTotalRows({ ...base, taxAmount: 436, taxMode: "inclusive", taxLabel: "VAT" }).find((row) => row.key === "tax")?.label, "VAT (included)");
-});
-
-check("a missing label falls back to 'Tax'; the discount row stays above delivery", () => {
-  const rows = orderTotalRows({ ...base, discount: 300, total: 3510, taxAmount: 459, taxMode: "exclusive", taxLabel: null });
-  assert.deepEqual(rows.map((row) => row.key), ["subtotal", "discount", "delivery", "tax", "total"]);
-  assert.equal(rows.find((row) => row.key === "tax")?.label, "Tax");
-  assert.equal(rows.find((row) => row.key === "discount")?.value, "-Rs. 300");
-  assert.equal(orderTotalRows({ ...base, taxAmount: 10, taxMode: "exclusive" }).find((row) => row.key === "tax")?.label, "Tax");
-});
-
-check("delivery still reads 'Free' at 0 and is never part of the tax rows", () => {
-  const rows = orderTotalRows({ subtotal: 6000, discount: 0, deliveryCharges: 0, total: 6600, taxAmount: 600, taxMode: "exclusive", taxLabel: "Tax" });
-  assert.equal(rows.find((row) => row.key === "delivery")?.value, "Free");
-  assert.equal(rows.find((row) => row.key === "tax")?.value, "Rs. 600");
-});
-
-check("the order confirmation page renders its money rows from the adapter", () => {
+check("the order confirmation page renders its money rows from the shared rows", () => {
   const page = source("src/pages/order-confirmation-page.tsx");
-  assert.match(page, /orderTotalRows\(order\)/);
+  assert.match(page, /orderTotalRows\(order, money\)/);
+  assert.match(page, /from "@markaz\/storefront-data\/client"/);
   assert.doesNotMatch(page, /label="Delivery"/, "the rows are not hand-written in the page any more");
 });
 
 check("the checkout summary and the cart drawer show the tax line only when the server quoted one", () => {
   const adapter = source("src/adapters/checkout.ts");
-  assert.match(adapter, /priced \? priced\.tax : null/, "the adapter takes the tax from the server's quote and never calculates it");
+  assert.match(adapter, /tax: flow\.tax/, "the adapter passes on the shared hook's tax, which is the server's quote");
   assert.doesNotMatch(adapter, /taxAmount \*|ratePercent/, "no tax arithmetic in the theme");
   const checkout = source("src/components/checkout/checkout-section.tsx");
   assert.match(checkout, /\{tax && \(/);

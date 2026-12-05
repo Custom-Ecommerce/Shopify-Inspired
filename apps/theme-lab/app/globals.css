@@ -1,0 +1,20 @@
+/* The Theme Lab's own shell. A theme brings its own stylesheet (scoped to html[data-theme] by the storefront's postcss plugin). */
+@import "tailwindcss" source(none);
+@source "./";
+@source "../components";
+
+:root {
+  --lab-bg: #f4f4f5;
+  --lab-panel: #ffffff;
+  --lab-ink: #18181b;
+  --lab-muted: #52525b;
+  --lab-line: #d4d4d8;
+  --lab-accent: #2563eb;
+}
+
+html:not([data-theme]) body {
+  margin: 0;
+  background: var(--lab-bg);
+  color: var(--lab-ink);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}

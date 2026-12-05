@@ -75,6 +75,8 @@ export const ADMIN_PLATFORM_SETTINGS_WRITABLE_FIELDS = [
 'referralRewardMonths', 'referralMonthlyCap',
 // Sprint 9 (EP-31.US01.T08): the app version gate.
 'minSellerAppVersion', 'minAdminAppVersion',
+// S11-B9c (D-132): the announcement bar on seller storefronts (its own route and capability).
+'storefrontBanner',
 ] as const;
 
 // Sprint 6 EP-14 (D-118): subscription plans are data. What a seller (or the public) may read of a plan: the plan facts, never the Stripe
@@ -103,7 +105,8 @@ export const ADMIN_PAYMENT_WRITABLE_FIELDS = ['status', 'decidedBy', 'decidedAt'
 export const ADMIN_ORDERS_VIEW_FIELDS = ['orderNumber', 'store', 'storeName', 'status', 'paymentMethod', 'total', 'city', 'createdAt', 'updatedAt', 'itemCount', 'items', 'totals', 'statusHistory', 'paymentStatus', 'confirmationStatus'] as const;
 
 // What a seller may set on a category of their store. store and isDemo are never client-writable.
-export const SELLER_CATEGORY_WRITABLE_FIELDS = ['name', 'slug', 'order', 'description'] as const;
+// S11-B9a: banner, the category picture (the route checks the media is the store's own image).
+export const SELLER_CATEGORY_WRITABLE_FIELDS = ['name', 'slug', 'order', 'description', 'banner'] as const;
 
 // What an anonymous storefront may read of a category.
 export const PUBLIC_CATEGORY_READABLE_FIELDS = ['name', 'slug', 'order', 'description', 'banner'] as const;

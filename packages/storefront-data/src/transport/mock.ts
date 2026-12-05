@@ -29,6 +29,7 @@ import { OrderRejectedError, TransportUnavailableError } from "./errors";
 import type { ProductListPage, ProductQuery } from "./types";
 import type { StorefrontArticle, StorefrontArticleList, StorefrontPage, StorefrontPageLink, StorefrontPageLookup } from "./content-types";
 import { discountRefusalMessage, normalizePhoneE164 } from "@markaz/contracts/checkout";
+import { quoteDelivery } from "@markaz/contracts/store-settings";
 
 // Hardcoded dummy catalogue. Includes edge cases (no image, discount, out of stock,
 // low stock, no reviews, free delivery, very long title) so themes are exercised from day one.
@@ -173,6 +174,16 @@ export interface MockFixtures {
   /** Sprint 7 (S7-B3): sample published articles and pages, for a theme's demo. Without them the demo has no blog and no pages. */
   articles?: StorefrontArticle[];
   pages?: StorefrontPage[];
+  /**
+   * S11-B6b: when given, the demo quote and order charge delivery as the seller backend does (the largest of the lines' own delivery charges; free from
+   * `freeOver`), so a demo cart agrees with its product pages. Absent: no delivery is charged, as before.
+   */
+  delivery?: { freeOver: number | null };
+  /**
+   * S11-B7: sample orders the demo starts with, so a look-up can find them. A delivered one can be reviewed once per product, as on a live store. Only the
+   * Theme Lab gives these; a theme's own demo has none, so its orders stay the ones placed in the visit.
+   */
+  orders?: StorefrontOrder[];
 }
 
 /**
@@ -200,9 +211,12 @@ export function createMockTransport(fixtures: MockFixtures): StorefrontTransport
       defaultVariantId: product.defaultVariantId,
       hasVariants: product.hasVariants,
       primaryImage: product.primaryImage,
+      ...(product.images[1] ? { hoverImage: { url: product.images[1].url, alt: product.images[1].alt } } : {}),
       categories: product.categories,
       avgRating: product.avgRating,
       reviewCount: product.reviewCount,
+      // S11-B9d1: as the live wire sends it, only when the seller featured the product.
+      ...(product.featured === true ? { featured: true } : {}),
     };
   }
 
@@ -227,10 +241,19 @@ export function createMockTransport(fixtures: MockFixtures): StorefrontTransport
   const ORDER_DELAY_MS = 300;
   const orderBook = new Map<string, SubmitOrderResult>();
   // The same orders keyed by order id, so lookupOrder can find them.
-  const orderById = new Map<string, StorefrontOrder>();
+  const orderById = new Map<string, StorefrontOrder>((fixtures.orders ?? []).map((order) => [order.orderId, order]));
+  // "order id/product id" of every review written in this visit: one per product per order.
+  const reviewed = new Set<string>();
   let orderSequence = 1000;
 
   const roundMoney = (value: number): number => Math.round((value + Number.EPSILON) * 100) / 100;
+
+  /** The delivery charge of these products' lines, by the SAME rule the seller backend uses (quoteDelivery). 0 when the fixtures do not ask for it. */
+  function deliveryFor(productIds: readonly string[], subtotal: number): number {
+    if (!fixtures.delivery || productIds.length === 0) return 0;
+    const lineCharges = productIds.map((id) => FIXTURES.find((item) => item.id === id)?.deliveryCharge ?? null);
+    return quoteDelivery({ defaultRate: 0, freeOver: fixtures.delivery.freeOver, itemsAfterDiscount: subtotal, lineCharges }).charge;
+  }
 
   /** The variant a line means, as the seller backend resolves it. Null when the id does not belong to the product. */
   function variantOf(product: StorefrontProductDetail, variantId: string | undefined): StorefrontProductVariant | null {
@@ -241,7 +264,7 @@ export function createMockTransport(fixtures: MockFixtures): StorefrontTransport
 
   /**
    * Mock of POST /cart/quote. Prices come from the fixtures. The fixtures carry availability but no counts, so the mock
-   * never reports insufficient_stock, and it charges no delivery. A demo has no discount codes, so every code is unknown.
+   * never reports insufficient_stock. Delivery is charged only when the fixtures say so (MockFixtures.delivery). A demo has no discount codes.
    */
   async function quoteCart(input: CartQuoteInput): Promise<CartQuote> {
     await delay(120);
@@ -289,13 +312,14 @@ export function createMockTransport(fixtures: MockFixtures): StorefrontTransport
       };
     });
     const subtotal = roundMoney(lines.reduce((sum, line) => sum + (line.lineTotal ?? 0), 0));
+    const deliveryCharges = deliveryFor(lines.filter((line) => line.issue === null).map((line) => line.productId), subtotal);
     return {
       lines,
       subtotal,
-      deliveryCharges: 0,
+      deliveryCharges,
       discount: 0,
       taxAmount: 0,
-      total: subtotal,
+      total: roundMoney(subtotal + deliveryCharges),
       canCheckout: lines.length > 0 && lines.every((line) => line.issue === null),
       discountCode: null,
       discountError: input.discountCode ? { reason: "unknown", message: discountRefusalMessage("unknown") } : null,
@@ -336,19 +360,21 @@ export function createMockTransport(fixtures: MockFixtures): StorefrontTransport
       });
     }
 
-    const total = roundMoney(items.reduce((sum, item) => sum + item.lineTotal, 0));
+    const subtotal = roundMoney(items.reduce((sum, item) => sum + item.lineTotal, 0));
+    const deliveryCharges = deliveryFor(items.map((item) => item.productId), subtotal);
+    const total = roundMoney(subtotal + deliveryCharges);
     orderSequence += 1;
     const orderId = "ORD-" + orderSequence;
     const now = new Date().toISOString();
 
-    // The mock charges no delivery, so the total is the subtotal. Payment is always cash on delivery here.
+    // Payment is always cash on delivery here.
     orderById.set(orderId, {
       orderId,
       status: "pending",
       paymentMethod: "cod",
       paymentStatus: "unpaid",
-      subtotal: total,
-      deliveryCharges: 0,
+      subtotal,
+      deliveryCharges,
       discount: 0,
       taxAmount: 0,
       taxMode: null,
@@ -423,18 +449,22 @@ export function createMockTransport(fixtures: MockFixtures): StorefrontTransport
     throw new ReturnRefusedError("This order has not been delivered yet, so it cannot be returned.", "not_delivered");
   }
 
-  /** Mock of the review eligibility: the demo's orders never leave pending, so nothing can be reviewed and the reason says so. */
+  /** Mock of the review eligibility: only a delivered order (a lab sample; an order placed in the visit never leaves pending) can be reviewed. */
   async function getReviewEligibility(input: OrderLookupInput): Promise<StorefrontReviewEligibility | null> {
     const order = await lookupOrder(input);
     if (!order) return null;
-    return { eligible: false, reason: "not_delivered", items: [] };
+    if (order.status !== "delivered") return { eligible: false, reason: "not_delivered", items: [] };
+    const items = order.items.filter((item) => !reviewed.has(order.orderId + "/" + item.productId)).map((item) => ({ productId: item.productId, productTitle: item.title }));
+    return { eligible: items.length > 0, reason: null, items };
   }
 
   /** Mock of POST reviews: refused the way the backend refuses an order that was not delivered. */
   async function submitReview(input: SubmitReviewInput): Promise<StorefrontReviewCreated | null> {
     const order = await lookupOrder({ orderId: input.orderId, phone: input.phone });
     if (!order) return null;
-    throw new ReviewRefusedError("You can review the items once this order has been delivered.", "not_delivered");
+    if (order.status !== "delivered") throw new ReviewRefusedError("You can review the items once this order has been delivered.", "not_delivered");
+    reviewed.add(order.orderId + "/" + input.productId);
+    return { id: "demo-review-" + reviewed.size, status: "approved" };
   }
 
   /** Mock of a product's reviews: the fixtures' samples for that slug (newest first, 10 a page), else none. */

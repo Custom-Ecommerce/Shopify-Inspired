@@ -1,0 +1,30 @@
+{
+  "emerald": {
+    "light": {"primary": "oklch(0.52 0.13 158)", "primaryForeground": "oklch(0.99 0 0)", "blocks": [{"background": "oklch(0.865 0.17 108)", "foreground": "oklch(0.24 0.05 170)"}, {"background": "oklch(0.885 0.085 165)", "foreground": "oklch(0.24 0.05 170)"}, {"background": "oklch(0.52 0.13 158)", "foreground": "oklch(0.99 0 0)"}, {"background": "oklch(0.31 0.065 172)", "foreground": "oklch(0.975 0.012 172)"}]},
+    "dark": {"primary": "oklch(0.8 0.16 158)", "primaryForeground": "oklch(0.17 0.04 158)", "blocks": [{"background": "oklch(0.77 0.145 108)", "foreground": "oklch(0.19 0.045 172)"}, {"background": "oklch(0.4 0.075 165)", "foreground": "oklch(0.965 0.02 165)"}, {"background": "oklch(0.46 0.13 158)", "foreground": "oklch(0.98 0.008 158)"}, {"background": "oklch(0.25 0.065 172)", "foreground": "oklch(0.965 0.014 172)"}]}
+  },
+  "teal": {
+    "light": {"primary": "oklch(0.52 0.095 200)", "primaryForeground": "oklch(0.99 0 0)", "blocks": [{"background": "oklch(0.82 0.115 45)", "foreground": "oklch(0.23 0.045 222)"}, {"background": "oklch(0.895 0.065 200)", "foreground": "oklch(0.23 0.045 222)"}, {"background": "oklch(0.52 0.095 200)", "foreground": "oklch(0.99 0 0)"}, {"background": "oklch(0.3 0.062 222)", "foreground": "oklch(0.975 0.012 222)"}]},
+    "dark": {"primary": "oklch(0.82 0.13 192)", "primaryForeground": "oklch(0.17 0.04 195)", "blocks": [{"background": "oklch(0.77 0.098 45)", "foreground": "oklch(0.19 0.045 222)"}, {"background": "oklch(0.4 0.065 200)", "foreground": "oklch(0.965 0.02 200)"}, {"background": "oklch(0.46 0.095 200)", "foreground": "oklch(0.98 0.008 200)"}, {"background": "oklch(0.25 0.062 222)", "foreground": "oklch(0.965 0.014 222)"}]}
+  },
+  "sky": {
+    "light": {"primary": "oklch(0.53 0.16 250)", "primaryForeground": "oklch(0.99 0 0)", "blocks": [{"background": "oklch(0.875 0.16 92)", "foreground": "oklch(0.23 0.075 262)"}, {"background": "oklch(0.885 0.065 232)", "foreground": "oklch(0.23 0.075 262)"}, {"background": "oklch(0.53 0.16 250)", "foreground": "oklch(0.99 0 0)"}, {"background": "oklch(0.29 0.09 262)", "foreground": "oklch(0.975 0.012 262)"}]},
+    "dark": {"primary": "oklch(0.78 0.13 240)", "primaryForeground": "oklch(0.17 0.04 245)", "blocks": [{"background": "oklch(0.77 0.136 92)", "foreground": "oklch(0.19 0.045 262)"}, {"background": "oklch(0.4 0.065 232)", "foreground": "oklch(0.965 0.02 232)"}, {"background": "oklch(0.46 0.16 250)", "foreground": "oklch(0.98 0.008 250)"}, {"background": "oklch(0.25 0.08 262)", "foreground": "oklch(0.965 0.014 262)"}]}
+  },
+  "indigo": {
+    "light": {"primary": "oklch(0.47 0.22 283)", "primaryForeground": "oklch(0.99 0 0)", "blocks": [{"background": "oklch(0.825 0.15 70)", "foreground": "oklch(0.22 0.085 292)"}, {"background": "oklch(0.865 0.085 305)", "foreground": "oklch(0.22 0.085 292)"}, {"background": "oklch(0.47 0.22 283)", "foreground": "oklch(0.99 0 0)"}, {"background": "oklch(0.27 0.1 305)", "foreground": "oklch(0.975 0.012 305)"}]},
+    "dark": {"primary": "oklch(0.75 0.13 288)", "primaryForeground": "oklch(0.17 0.05 285)", "blocks": [{"background": "oklch(0.77 0.128 70)", "foreground": "oklch(0.19 0.045 305)"}, {"background": "oklch(0.4 0.075 305)", "foreground": "oklch(0.965 0.02 305)"}, {"background": "oklch(0.46 0.16 283)", "foreground": "oklch(0.98 0.008 283)"}, {"background": "oklch(0.25 0.08 305)", "foreground": "oklch(0.965 0.014 305)"}]}
+  },
+  "rose": {
+    "light": {"primary": "oklch(0.55 0.215 16)", "primaryForeground": "oklch(0.99 0 0)", "blocks": [{"background": "oklch(0.845 0.12 62)", "foreground": "oklch(0.24 0.07 8)"}, {"background": "oklch(0.905 0.05 12)", "foreground": "oklch(0.24 0.07 8)"}, {"background": "oklch(0.55 0.215 16)", "foreground": "oklch(0.99 0 0)"}, {"background": "oklch(0.31 0.1 6)", "foreground": "oklch(0.975 0.012 6)"}]},
+    "dark": {"primary": "oklch(0.75 0.16 14)", "primaryForeground": "oklch(0.17 0.05 14)", "blocks": [{"background": "oklch(0.77 0.102 62)", "foreground": "oklch(0.19 0.045 6)"}, {"background": "oklch(0.4 0.05 12)", "foreground": "oklch(0.965 0.02 12)"}, {"background": "oklch(0.46 0.16 16)", "foreground": "oklch(0.98 0.008 16)"}, {"background": "oklch(0.25 0.08 6)", "foreground": "oklch(0.965 0.014 6)"}]}
+  },
+  "maroon": {
+    "light": {"primary": "oklch(0.42 0.16 20)", "primaryForeground": "oklch(0.99 0 0)", "blocks": [{"background": "oklch(0.805 0.12 82)", "foreground": "oklch(0.23 0.06 25)"}, {"background": "oklch(0.905 0.048 62)", "foreground": "oklch(0.23 0.06 25)"}, {"background": "oklch(0.42 0.16 20)", "foreground": "oklch(0.99 0 0)"}, {"background": "oklch(0.255 0.065 340)", "foreground": "oklch(0.975 0.012 340)"}]},
+    "dark": {"primary": "oklch(0.73 0.14 24)", "primaryForeground": "oklch(0.17 0.05 22)", "blocks": [{"background": "oklch(0.77 0.102 82)", "foreground": "oklch(0.19 0.045 340)"}, {"background": "oklch(0.4 0.048 62)", "foreground": "oklch(0.965 0.02 62)"}, {"background": "oklch(0.46 0.16 20)", "foreground": "oklch(0.98 0.008 20)"}, {"background": "oklch(0.25 0.065 340)", "foreground": "oklch(0.965 0.014 340)"}]}
+  },
+  "amber": {
+    "light": {"primary": "oklch(0.55 0.14 52)", "primaryForeground": "oklch(0.99 0 0)", "blocks": [{"background": "oklch(0.845 0.165 80)", "foreground": "oklch(0.23 0.055 55)"}, {"background": "oklch(0.865 0.08 182)", "foreground": "oklch(0.23 0.055 55)"}, {"background": "oklch(0.55 0.14 52)", "foreground": "oklch(0.99 0 0)"}, {"background": "oklch(0.31 0.058 205)", "foreground": "oklch(0.975 0.012 205)"}]},
+    "dark": {"primary": "oklch(0.83 0.16 74)", "primaryForeground": "oklch(0.2 0.05 65)", "blocks": [{"background": "oklch(0.77 0.14 80)", "foreground": "oklch(0.19 0.045 205)"}, {"background": "oklch(0.4 0.075 182)", "foreground": "oklch(0.965 0.02 182)"}, {"background": "oklch(0.46 0.14 52)", "foreground": "oklch(0.98 0.008 52)"}, {"background": "oklch(0.25 0.058 205)", "foreground": "oklch(0.965 0.014 205)"}]}
+  }
+}

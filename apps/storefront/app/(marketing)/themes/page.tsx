@@ -7,7 +7,7 @@ import { buildPageMetadata } from "@/lib/seo";
 export const metadata = buildPageMetadata({
   title: "Themes",
   description:
-    "Choose a theme for your Markazify store. Open a live demo on your phone, see how each theme looks, then pick the one that fits your brand.",
+    "Choose a theme for your Markazify store. See how each theme looks, then pick the one that fits your brand.",
   path: "/themes",
 });
 
@@ -17,7 +17,7 @@ export default function ThemesPage() {
       <PageHeader
         eyebrow="Themes"
         title="Themes for your brand"
-        lead="Open a live demo of any theme on your phone before you choose it for your store."
+        lead="See each theme on a laptop and a phone before you choose it for your store."
       />
 
       <div className="mx-auto w-full max-w-7xl px-4 pb-(--section-y) sm:px-6 lg:px-8">

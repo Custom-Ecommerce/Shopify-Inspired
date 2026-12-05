@@ -8,6 +8,7 @@
     "./checkout": "./src/checkout.ts",
     "./store-settings": "./src/store-settings.ts",
     "./theme-config": "./src/theme-config.ts",
+    "./theme-tokens": "./src/theme-tokens.ts",
     "./tax": "./src/tax.ts",
     "./team": "./src/team.ts",
     "./api-keys": "./src/api-keys.ts",
@@ -25,7 +26,8 @@
     "./admin-orders": "./src/admin-orders.ts",
     "./admin-overview": "./src/admin-overview.ts",
     "./subscription-payments": "./src/subscription-payments.ts",
-    "./support": "./src/support.ts"
+    "./support": "./src/support.ts",
+    "./platform-banner": "./src/platform-banner.ts"
   },
   "scripts": {
     "build": "tsc",

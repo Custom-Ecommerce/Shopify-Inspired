@@ -28,7 +28,7 @@ export function FavouritesPage() {
   const cards = useMemo(() => products.map((product) => toStilettoProduct(product)), [products]);
 
   return (
-    <div className="min-h-screen bg-[var(--featured-bg,#FAF9F6)]">
+    <div className="min-h-screen bg-[var(--featured-bg)]">
       <StilettoHeader />
 
       <main className="relative pt-20 md:pt-0">

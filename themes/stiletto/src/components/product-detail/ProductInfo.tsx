@@ -127,7 +127,7 @@ export function ProductInfo({ product, detail, onVariantImage }: ProductInfoProp
                   onClick={() => setSelected((current) => toggleOption(current, optionIndex, value.value))}
                   className={`min-w-[44px] min-h-[40px] px-3 py-1 font-sans text-[12px] uppercase tracking-[0.05em] rounded border transition-all disabled:cursor-not-allowed disabled:opacity-50 ${
                     value.selected
-                      ? "bg-[var(--featured-text)] text-[var(--text-inverse)] border-[var(--featured-text)] font-semibold"
+                      ? "bg-(--cta) text-(--cta-foreground) border-(--cta) font-semibold"
                       : "bg-transparent text-[var(--featured-text)] border-[var(--separator-border)]"
                   }`}
                 >
@@ -187,7 +187,7 @@ export function ProductInfo({ product, detail, onVariantImage }: ProductInfoProp
           type="button"
           onClick={handleAddToCart}
           disabled={block !== null}
-          className="w-full h-[54px] bg-[var(--featured-text)] text-[var(--text-inverse)] font-sans text-[13px] uppercase tracking-[0.15em] font-bold rounded hover:opacity-95 active:scale-[0.99] transition-all disabled:opacity-50 cursor-pointer"
+          className="w-full h-[54px] bg-(--cta) text-(--cta-foreground) font-sans text-[13px] uppercase tracking-[0.15em] font-bold rounded hover:opacity-95 active:scale-[0.99] transition-all disabled:opacity-50 cursor-pointer"
         >
           {block !== null ? BLOCK_LABELS[block] : `Add ${quantity > 1 ? `${quantity} ` : ""}to Cart`}
         </button>

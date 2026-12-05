@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import type { NormalizedCategory } from "../../types";
+import { PLACEHOLDER_IMAGE } from "../../adapters/images";
 
 export function CategoryCard({ title, image, href }: NormalizedCategory) {
   return (
@@ -10,7 +11,7 @@ export function CategoryCard({ title, image, href }: NormalizedCategory) {
       <div className="relative rounded-2xl overflow-hidden flex flex-col h-full bg-[var(--surface-inverse)] shadow-sm">
         <div className="relative w-full aspect-[4/5] md:aspect-[3/4] bg-[var(--category-card-bg)] overflow-hidden">
           <Image
-            src={image || "/placeholder.jpg"}
+            src={image || PLACEHOLDER_IMAGE}
             alt={title}
             fill
             sizes="(min-width: 1024px) 21vw, (min-width: 768px) 28vw, 40vw"

@@ -1,12 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import { FormAlert } from "@/components/auth/AccountCard";
 import { PageHeader } from "@/components/dashboard/shared/PageHeader";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useActiveStoreId, useDashboard } from "@/lib/dashboard-context";
+import { useActiveStoreId, useDashboard, useStoreHref } from "@/lib/dashboard-context";
 import { settingsTabsFor } from "@/lib/role-menu";
 import { useStoreFetch } from "@/lib/hooks/use-store-fetch";
 import type { StoreSettings } from "@markaz/contracts/store-settings";
@@ -19,7 +19,6 @@ import { ProfileTab } from "./ProfileTab";
 import { SeoTab } from "./SeoTab";
 import type { SaveResult } from "./shared";
 import { TaxTab } from "./TaxTab";
-import { ThemeTab } from "./ThemeTab";
 
 export const SETTINGS_TABS = [
   { value: "profile", label: "Profile & Branding" },
@@ -63,6 +62,13 @@ export function StoreSettingsView() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const dirtyRef = useRef(false);
   const [, force] = useState(0);
+  const router = useRouter();
+  const href = useStoreHref();
+
+  // S11-B9b: the theme and its look moved to the Online store page; old links and the Theme tab go there.
+  useEffect(() => {
+    if (tab === "theme") router.replace(href("/online-store"));
+  }, [tab, router, href]);
 
   const load = useCallback(async () => {
     setLoadError(null);
@@ -158,7 +164,7 @@ export function StoreSettingsView() {
           {tab === "profile" ? <ProfileTab settings={settings} save={save} onDirty={onDirty} /> : null}
           {tab === "delivery" ? <DeliveryTab settings={settings} save={save} onDirty={onDirty} /> : null}
           {tab === "payments" ? <PaymentsTab settings={settings} save={save} onDirty={onDirty} /> : null}
-          {tab === "theme" ? <ThemeTab settings={settings} save={save} onDirty={onDirty} /> : null}
+          {tab === "theme" ? <p className="text-sm text-muted-foreground">Opening your online store…</p> : null}
           {tab === "seo" ? <SeoTab settings={settings} save={save} onDirty={onDirty} /> : null}
           {tab === "messages" ? <MessagesTab settings={settings} save={save} onDirty={onDirty} /> : null}
           {tab === "fraud" ? <FraudTab settings={settings} save={save} onDirty={onDirty} /> : null}

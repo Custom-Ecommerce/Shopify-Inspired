@@ -43,7 +43,8 @@ for (const bad of [{ primaryColor: "red" }, { heroTitle: "<b>x</b>" }, { heroSub
 // ---- a store 404 is rendered in the browser, where an inline script never runs: the theme scope must also be applied from React
 const components = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "apps", "storefront", "components");
 const scope = readFileSync(join(components, "theme-scope.tsx"), "utf8");
-assert.match(scope, /<ThemeScopeApply slug=\{slug\} classes=\{classes\} \/>/, "ThemeScope also applies the scope from React");
+// S11-B10: since S11-B3 the fallback also carries the resolved light or dark mode.
+assert.match(scope, /<ThemeScopeApply slug=\{slug\} classes=\{classes\} mode=\{mode\} \/>/, "ThemeScope also applies the scope (and the mode) from React");
 const apply = readFileSync(join(components, "theme-scope-apply.tsx"), "utf8");
 assert.match(apply, /^"use client";/, "the fallback runs in the browser");
 assert.match(apply, /setAttribute\("data-theme", slug\)/, "it sets the attribute the theme styles are scoped to");

@@ -12,6 +12,7 @@ import {
   SheetTrigger,
 } from "../../shared/components/primitives/sheet";
 import { BrandDisplay } from "../../components/brand/BrandDisplay";
+import { ModeToggle } from "./ModeToggle";
 
 
 
@@ -79,6 +80,10 @@ export function MobileMenuSheet({ brand, menuLogo, navLinks }: MobileMenuSheetPr
                 <ChevronRight className="w-4 h-4 opacity-50 text-[var(--nav-mobile-text)]" />
               </Link>
             ))}
+            {/* D-129: the light / dark switch lives here on a phone (the header has no room for it). */}
+            <div className="py-4">
+              <ModeToggle variant="row" />
+            </div>
           </div>
         </SheetContent>
       </Sheet>

@@ -225,6 +225,7 @@ export const ROUTE_CAPABILITIES: Readonly<Record<string, RouteAccess>> = Object.
   'storefront/v1/stores/[id]/orders/track POST': 'public',
   'storefront/v1/stores/[id]/pages GET': 'public',
   'storefront/v1/stores/[id]/pages/[slug] GET': 'public',
+  'storefront/v1/stores/[id]/platform-banner GET': 'public',
   'storefront/v1/stores/[id]/products GET': 'public',
   'storefront/v1/stores/[id]/products/[slug] GET': 'public',
   'storefront/v1/stores/[id]/products/[slug]/reviews GET': 'public',

@@ -20,6 +20,26 @@ export type CheckoutFieldErrors = Partial<Record<CheckoutField, string>>;
 
 export const EMPTY_CHECKOUT_VALUES: CheckoutValues = { customerName: "", phone: "", whatsapp: "", address: "", city: "", email: "", note: "" };
 
+/** The city a quote is asked for: two characters or more, else none. */
+export const quoteCityOf = (typed: string): string => (typed.trim().length >= 2 ? typed.trim() : "");
+
+/** S11-B9d2: whether the shopper can be shown what the order costs. */
+export type CheckoutDelivery = "ready" | "working" | "failed";
+
+export function checkoutDeliveryOf(input: { status: "idle" | "loading" | "ready" | "unavailable"; hasQuote: boolean; quotedCity: string; typedCity: string }): CheckoutDelivery {
+  // A city typed and not yet quoted is still being worked out, whatever the last answer was.
+  if (input.quotedCity !== quoteCityOf(input.typedCity)) return "working";
+  if (input.status === "unavailable") return "failed";
+  return input.status === "ready" && input.hasQuote ? "ready" : "working";
+}
+
+/** What a theme says in place of the delivery charge and the total, and beside the switched-off button. */
+export const CHECKOUT_DELIVERY_NOTE: Record<Exclude<CheckoutDelivery, "ready">, string> = {
+  working: "Working out delivery...",
+  failed: "Delivery could not be worked out, so the order cannot be placed yet.",
+};
+export const CHECKOUT_TOTAL_UNKNOWN = "Not available yet";
+
 /** The guest checkout rules: the contract's schema, the same one the BFF and the seller backend run. */
 export const checkoutFormSchema = storefrontCheckoutCustomerSchema;
 

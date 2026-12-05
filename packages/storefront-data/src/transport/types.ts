@@ -36,6 +36,10 @@ export interface StorefrontProductSummary {
   defaultVariantId: string;
   hasVariants: boolean;
   primaryImage: StorefrontImage | null;
+  /** The second picture (card rollover). Absent when the product has one picture or an older backend answers. */
+  hoverImage?: StorefrontImage | null;
+  /** S11-B9a: the seller featured this product. Absent when not. */
+  featured?: boolean;
   categories: { id: string; slug: string; name: string }[];
   avgRating: number;
   reviewCount: number;

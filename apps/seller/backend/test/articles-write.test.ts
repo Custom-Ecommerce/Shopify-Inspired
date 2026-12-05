@@ -2,7 +2,7 @@ import { test, before, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import mongoose from 'mongoose';
 import { NextRequest } from 'next/server';
-import { AuditLog, Media, Product, signSession, Store, StoreArticle, StorePage } from '@/lib/services';
+import { AuditLog, Category, Media, Product, signSession, Store, StoreArticle, StorePage } from '@/lib/services';
 import { SELLER_AUDIENCE } from '@/lib/accounts';
 import { settleRevalidations } from '../src/lib/revalidate';
 import { findMediaUsage } from '../src/lib/media-usage';
@@ -31,6 +31,7 @@ const T0 = new Date('2026-11-01T10:00:00Z');
 
 const ArticleModel = StoreArticle as any;
 const PageModel = StorePage as any;
+const CategoryModel = Category as any;
 const MediaModel = Media as any;
 const ProductModel = Product as any;
 const StoreModel = Store as any;
@@ -112,6 +113,7 @@ beforeEach(() => {
     store: Object.fromEntries(['findOne', 'findById', 'exists'].map((m) => [m, StoreModel[m]])),
     audit: AuditModel.create,
     page: Object.fromEntries(['countDocuments', 'find'].map((m) => [m, PageModel[m]])),
+    category: Object.fromEntries(['countDocuments', 'find'].map((m) => [m, CategoryModel[m]])),
   };
   (mongoose as any).connect = async () => mongoose;
   globalThis.fetch = (async (url: string) => {
@@ -158,6 +160,9 @@ beforeEach(() => {
   // Sprint 7 (S7-B3): the registry also asks the pages feature; no page uses any file in this test.
   PageModel.countDocuments = async () => 0;
   PageModel.find = () => chain(() => []);
+  // S11-B9a: the media registry also asks the category pictures; none here.
+  CategoryModel.countDocuments = async () => 0;
+  CategoryModel.find = () => chain(() => []);
   ProductModel.countDocuments = async () => 0;
   ProductModel.find = () => chain(() => []);
   StoreModel.findOne = (filter: any) => chain(() => (stores[String(filter._id)] ? structuredClone(stores[String(filter._id)]) : null));
@@ -176,6 +181,7 @@ beforeEach(() => {
     for (const [m, fn] of Object.entries(saved.store)) StoreModel[m] = fn;
     AuditModel.create = saved.audit;
     for (const [m, fn] of Object.entries(saved.page)) PageModel[m] = fn;
+    for (const [m, fn] of Object.entries(saved.category)) CategoryModel[m] = fn;
     delete process.env.STOREFRONT_URL;
     delete process.env.REVALIDATE_SECRET;
   };

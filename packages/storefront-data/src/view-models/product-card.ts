@@ -8,6 +8,8 @@ export interface ProductCardVM {
   slug: string;
   title: string;
   image: { url: string; alt: string } | null;
+  /** A second picture for a card's rollover. Absent when there is none: a theme then shows `image` only. */
+  hoverImage?: { url: string; alt: string };
   /** The from price: the cheapest variant's. */
   price: Money;
   /** True when the price is only where the variants start, so a card says "from". */
@@ -43,6 +45,7 @@ export function toProductCardVM(dto: StorefrontProductSummary): ProductCardVM {
     slug: dto.slug,
     title: dto.title,
     image: dto.primaryImage ? { url: dto.primaryImage.url, alt: dto.primaryImage.alt } : null,
+    ...(dto.hoverImage ? { hoverImage: { url: dto.hoverImage.url, alt: dto.hoverImage.alt } } : {}),
     price: toMoney(dto.price),
     priceFrom: dto.hasVariants,
     compareAt: compareAtAmount === null ? null : toMoney(compareAtAmount),

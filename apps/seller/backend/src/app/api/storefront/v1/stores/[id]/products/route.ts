@@ -14,7 +14,7 @@ import { servesStore } from '@/lib/storefront/store-guard';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-/** Only what StorefrontProductSummary needs. media is cut to its first entry (the primary image). */
+/** Only what StorefrontProductSummary needs. media is cut to its first two entries (the primary image and the rollover picture). */
 const LIST_PROJECTION = {
   title: 1,
   slug: 1,
@@ -29,7 +29,8 @@ const LIST_PROJECTION = {
   categories: 1,
   avgRating: 1,
   reviewCount: 1,
-  media: { $slice: 1 },
+  media: { $slice: 2 },
+  isFeatured: 1,
 };
 
 /** A preview also reads what its tag is made from. */

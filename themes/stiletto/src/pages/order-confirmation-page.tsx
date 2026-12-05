@@ -4,16 +4,14 @@ import { CheckCircle2, Loader2, MessageCircle, Search, ShoppingBag, XCircle } fr
 import Link from "next/link";
 import React, { Suspense } from "react";
 import type { OrderConfirmationPageProps, StorefrontOrder } from "@markaz/storefront-data";
-import { useOrderLookup } from "@markaz/storefront-data/client";
+import { orderTotalRows, paymentSummary, useConfirmedOrder, useOrderLookup, whatHappensNext } from "@markaz/storefront-data/client";
 import { paths } from "../adapters/paths";
-import { orderTotalRows } from "../adapters/order-totals";
-import { paymentSummary, whatHappensNext } from "../adapters/last-order";
-import { useConfirmedOrder } from "../adapters/order-payment";
 
+/** Stiletto's own "Rs. 1,299" look, kept as it was (S11-B3). New themes show Money.formatted from the view models instead. */
 const money = (amount: number) => `Rs. ${Math.round(amount).toLocaleString("en-PK")}`;
 
-const shell = "min-h-screen bg-white text-black flex items-center justify-center p-4 font-sans";
-const card = "max-w-md w-full bg-black text-white rounded-2xl p-6 sm:p-8 space-y-6 shadow-2xl border border-black";
+const shell = "min-h-screen bg-(--paper) text-(--ink-solid) flex items-center justify-center p-4 font-sans";
+const card = "max-w-md w-full bg-black text-white rounded-2xl p-6 sm:p-8 space-y-6 shadow-2xl border border-(--card-edge)";
 
 function Row({ label, value, strong = false }: { label: string; value: string; strong?: boolean }) {
   return (
@@ -57,7 +55,7 @@ function OrderDetails({ order, sellerWhatsappLink }: { order: StorefrontOrder; s
           ))}
         </ul>
         <div className="space-y-2 pt-2 border-t border-white/10">
-          {orderTotalRows(order).map((row) => (
+          {orderTotalRows(order, money).map((row) => (
             <Row key={row.key} label={row.label} value={row.value} strong={row.strong} />
           ))}
         </div>
@@ -81,7 +79,7 @@ function OrderDetails({ order, sellerWhatsappLink }: { order: StorefrontOrder; s
             href={sellerWhatsappLink}
             target="_blank"
             rel="noopener noreferrer"
-            className="w-full h-11 bg-[#25D366] hover:bg-[#1ebe5b] text-black text-xs uppercase tracking-widest font-bold rounded-xl flex items-center justify-center gap-2 transition-colors"
+            className="w-full h-11 bg-(--whatsapp) hover:bg-(--whatsapp-hover) text-black text-xs uppercase tracking-widest font-bold rounded-xl flex items-center justify-center gap-2 transition-colors"
           >
             <MessageCircle className="w-4 h-4" />
             Message the seller on WhatsApp
@@ -153,7 +151,7 @@ function ConfirmationContent({ orderId, sellerWhatsappLink }: { orderId: string;
       {order ? (
         <OrderDetails order={order} sellerWhatsappLink={sellerWhatsappLink} />
       ) : confirmed.status === "loading" ? (
-        <p className="text-sm text-gray-500">Loading your order...</p>
+        <p className="text-sm text-(--st-gray-500)">Loading your order...</p>
       ) : (
         <AskForDetails lookup={lookup} />
       )}
@@ -163,7 +161,7 @@ function ConfirmationContent({ orderId, sellerWhatsappLink }: { orderId: string;
 
 export function OrderConfirmationPage({ orderId, sellerWhatsappLink }: OrderConfirmationPageProps) {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-white flex items-center justify-center text-black">Loading order confirmation...</div>}>
+    <Suspense fallback={<div className="min-h-screen bg-(--paper) flex items-center justify-center text-(--ink-solid)">Loading order confirmation...</div>}>
       <ConfirmationContent orderId={orderId} sellerWhatsappLink={sellerWhatsappLink} />
     </Suspense>
   );

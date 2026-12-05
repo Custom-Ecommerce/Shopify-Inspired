@@ -2,11 +2,13 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { authenticate } from '@/lib/auth';
 import {
+  bannerProblem,
   categoryError,
   categorySlugFromName,
   nextCategoryOrder,
   resolveCategoryStoreId,
   slugTaken,
+  withBannerUrls,
 } from '@/lib/categories';
 import { categoryCreateRequestSchema } from '@/lib/contracts';
 import { HttpError, handleRouteError, isDuplicateKeyError, parseIntParam } from '@/lib/http';
@@ -42,7 +44,7 @@ export async function GET(request: NextRequest): Promise<Response> {
       Category.find(filter).sort({ order: 1, name: 1 }).skip((page - 1) * limit).limit(limit).lean(),
       Category.countDocuments(filter),
     ]);
-    const docs = (rows as unknown as Record<string, unknown>[]).map((row) => toWire(plainDoc(row)));
+    const docs = await withBannerUrls(storeId, (rows as unknown as Record<string, unknown>[]).map((row) => toWire(plainDoc(row)) as Record<string, unknown>));
     return NextResponse.json(listEnvelope(docs, { page, limit, totalDocs }), {
       headers: { 'Cache-Control': 'no-store' },
     });
@@ -69,6 +71,8 @@ export async function POST(request: NextRequest): Promise<Response> {
     if (slug === '') {
       return categoryError(422, 'CATEGORY_SLUG_REQUIRED', 'This name cannot be turned into a slug. Enter one yourself.');
     }
+    const picture = await bannerProblem(storeId, body.data.banner);
+    if (picture) return picture;
 
     try {
       const created = await Category.create({

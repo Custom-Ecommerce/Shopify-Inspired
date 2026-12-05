@@ -38,6 +38,8 @@ export interface ProductRow {
   media?: Array<PopulatedMedia | null> | null;
   avgRating?: number | null;
   reviewCount?: number | null;
+  /** S11-B9a: the seller's "Feature this product" tick. */
+  isFeatured?: boolean | null;
   /** Read in a preview only, for the tag. A live read does not ask for them. */
   isPublished?: boolean | null;
   isDemo?: boolean | null;
@@ -60,6 +62,9 @@ export function toProductSummaryDto(row: ProductRow) {
   const cheapest = variants.find((variant) => variant.price === row.minPrice) ?? null;
   const defaultVariant = variants.find((variant) => variantAvailability(variant) !== 'out_of_stock') ?? variants[0];
 
+  const second = row.media?.[1] ?? null;
+  const hoverUrl = second && typeof second.url === 'string' && second.url !== '' ? second.url : null;
+
   return {
     id: String(row._id),
     slug: row.slug,
@@ -71,6 +76,10 @@ export function toProductSummaryDto(row: ProductRow) {
     defaultVariantId: defaultVariant ? String(defaultVariant._id) : '',
     hasVariants: variants.length > 1,
     primaryImage: url ? { url, alt: first?.alt || row.title } : null,
+    // Only when there is one, so a product with a single picture answers exactly as before.
+    ...(hoverUrl ? { hoverImage: { url: hoverUrl, alt: second?.alt || row.title } } : {}),
+    // S11-B9a: only when ticked, for the same reason.
+    ...(row.isFeatured === true ? { featured: true } : {}),
     categories: (row.categories ?? [])
       .filter((c): c is PopulatedCategory => !!c && typeof c.slug === 'string' && c.slug !== '')
       .map((c) => ({ id: String(c._id), slug: c.slug as string, name: c.name ?? c.slug ?? '' })),

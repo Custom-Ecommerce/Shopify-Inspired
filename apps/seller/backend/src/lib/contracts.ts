@@ -31,6 +31,9 @@ export const { mediaUploadFieldsSchema, mediaRenameRequestSchema, MEDIA_NAME_MAX
 // Sprint 7 (D-115): a theme a seller cannot choose.
 export const { THEME_NOT_AVAILABLE, THEME_NOT_AVAILABLE_MESSAGE } = contracts;
 
+// S11-B9a (D-130): the storefront content group.
+export const { STORE_CONTENT_KEYS, STORE_FAVICON_MIN_SIZE, STORE_FAVICON_TYPES, storeContentUpdateSchema } = contracts;
+
 // PB-7: admin moderation.
 export const {
   moderationDeleteRequestSchema,

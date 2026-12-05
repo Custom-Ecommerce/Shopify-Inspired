@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { authenticate } from '@/lib/auth';
-import { categoryError, countProductsInCategory, resolveCategoryStoreId, slugTaken } from '@/lib/categories';
+import { bannerProblem, categoryError, countProductsInCategory, resolveCategoryStoreId, slugTaken, withBannerUrls } from '@/lib/categories';
 import { categoryUpdateRequestSchema, objectIdSchema } from '@/lib/contracts';
 import { HttpError, handleRouteError, isDuplicateKeyError, jsonError } from '@/lib/http';
 import { connectSellerDb } from '@/lib/mongo';
@@ -35,7 +35,8 @@ export async function GET(request: NextRequest, context: Ctx): Promise<Response>
 
     const doc = await Category.findOne({ _id: id, store: storeId }).lean();
     if (!doc) throw categoryNotFound();
-    return NextResponse.json(toWire(plainDoc(doc)));
+    const [wire] = await withBannerUrls(storeId, [toWire(plainDoc(doc)) as Record<string, unknown>]);
+    return NextResponse.json(wire);
   } catch (err) {
     return handleRouteError(err);
   }
@@ -56,6 +57,8 @@ export async function PATCH(request: NextRequest, context: Ctx): Promise<Respons
     await requireDatabase();
     const storeId = await resolveCategoryStoreId(request, ctx, 'categories.write');
     const reorderOnly = Object.keys(body.data).every((field) => field === 'order');
+    const picture = await bannerProblem(storeId, body.data.banner);
+    if (picture) return picture;
 
     try {
       const updated = await Category.findOneAndUpdate(

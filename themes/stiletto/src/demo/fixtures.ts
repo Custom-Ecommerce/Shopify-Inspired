@@ -27,7 +27,7 @@ const products: MockProductInput[] = [
     ],
     "avgRating": 0,
     "reviewCount": 0,
-    "description": "Harper Blazer In Navy from the Stiletto demo collection.",
+    "description": "Harper Blazer In Navy from the Stiletto collection.",
     "highlights": [],
     "images": [
       {
@@ -77,7 +77,7 @@ const products: MockProductInput[] = [
     ],
     "avgRating": 0,
     "reviewCount": 0,
-    "description": "Classic Check Blazer from the Stiletto demo collection.",
+    "description": "Classic Check Blazer from the Stiletto collection.",
     "highlights": [],
     "images": [
       {
@@ -123,7 +123,7 @@ const products: MockProductInput[] = [
     ],
     "avgRating": 0,
     "reviewCount": 0,
-    "description": "Piper Dress In Noir from the Stiletto demo collection.",
+    "description": "Piper Dress In Noir from the Stiletto collection.",
     "highlights": [],
     "images": [
       {
@@ -169,7 +169,7 @@ const products: MockProductInput[] = [
     ],
     "avgRating": 0,
     "reviewCount": 0,
-    "description": "Oversized Leather Jacket from the Stiletto demo collection.",
+    "description": "Oversized Leather Jacket from the Stiletto collection.",
     "highlights": [],
     "images": [
       {
@@ -215,7 +215,7 @@ const products: MockProductInput[] = [
     ],
     "avgRating": 0,
     "reviewCount": 0,
-    "description": "Dakota Maxi Skirt from the Stiletto demo collection.",
+    "description": "Dakota Maxi Skirt from the Stiletto collection.",
     "highlights": [],
     "images": [
       {
@@ -261,7 +261,7 @@ const products: MockProductInput[] = [
     ],
     "avgRating": 0,
     "reviewCount": 0,
-    "description": "Everyday Cotton Bra & Panty Set from the Stiletto demo collection.",
+    "description": "Everyday Cotton Bra & Panty Set from the Stiletto collection.",
     "highlights": [],
     "images": [
       {
@@ -301,7 +301,7 @@ const products: MockProductInput[] = [
     ],
     "avgRating": 0,
     "reviewCount": 0,
-    "description": "Seamless Comfort Set from the Stiletto demo collection.",
+    "description": "Seamless Comfort Set from the Stiletto collection.",
     "highlights": [],
     "images": [
       {

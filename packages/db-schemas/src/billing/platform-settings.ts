@@ -11,6 +11,35 @@ export const PLATFORM_SETTINGS_GLOBAL_TYPE = 'platformSettings' as const;
  * This model is therefore a view on that shared collection. It is not a key/value table.
  * Read-only from this package: staff change defaults in the admin UI, and this code reads them.
  */
+/**
+ * S11-B9c (D-132): the one announcement bar on seller storefronts. Optional: a document from before it has none, which reads as switched off. The rules
+ * and the limits live in @markaz/contracts (platform-banner.ts); the admin backend checks them before every write.
+ */
+const storefrontBannerSchema = new Schema(
+  {
+    enabled: { type: Boolean },
+    textEn: { type: String, maxlength: 90 },
+    textUr: { type: String, maxlength: 90 },
+    linkUrl: { type: String, maxlength: 300 },
+    buttonEn: { type: String, maxlength: 30 },
+    buttonUr: { type: String, maxlength: 30 },
+    style: { type: String, enum: ['info', 'promo'] },
+    scroll: { type: Boolean },
+    startsAt: { type: String },
+    endsAt: { type: String },
+    audience: { type: new Schema({ mode: { type: String, enum: ['all', 'plans'] }, planKeys: { type: [String] } }, { _id: false }) },
+    dismissible: { type: Boolean },
+    /** One more when what a shopper sees changes: the key of a shopper's "closed". */
+    version: { type: Number, min: 0 },
+    /** One more on every save: the compare-and-set of the console. */
+    revision: { type: Number, min: 0 },
+    /** The admin account that saved it last. Never sent to a storefront. */
+    updatedBy: { type: String },
+    updatedAt: { type: String },
+  },
+  { _id: false },
+);
+
 const platformSettingsSchema = new Schema(
   {
     globalType: { type: String, required: true },
@@ -41,6 +70,7 @@ const platformSettingsSchema = new Schema(
     /** Sprint 9 (EP-31.US01.T08): the oldest version of each phone app that is still served. Missing means every version. */
     minSellerAppVersion: { type: String, maxlength: 32 },
     minAdminAppVersion: { type: String, maxlength: 32 },
+    storefrontBanner: { type: storefrontBannerSchema, default: undefined },
   },
   { timestamps: true, collection: 'globals' },
 );

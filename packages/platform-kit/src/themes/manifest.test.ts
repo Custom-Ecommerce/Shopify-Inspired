@@ -20,9 +20,9 @@ import { checkStoreSlug } from "../reservation";
 
 describe("theme manifest", () => {
   it("S11-B1 (D-127): holds exactly Stiletto, farooq (coming soon) and the two archived legacy slugs; the removed themes are gone", () => {
-    assert.deepEqual([...THEME_SLUGS].sort(), ["farooq", "minimal", "perfecto", "stiletto"]);
-    assert.deepEqual(THEME_OPTIONS.map((option) => option.value).sort(), ["farooq", "minimal", "perfecto", "stiletto"]);
-    assert.deepEqual(listGalleryThemes().map((entry) => entry.slug).sort(), ["farooq", "stiletto"]);
+    assert.deepEqual([...THEME_SLUGS].sort(), ["farooq", "milli", "minimal", "noor", "perfecto", "rang", "stiletto"]);
+    assert.deepEqual(THEME_OPTIONS.map((option) => option.value).sort(), ["farooq", "milli", "minimal", "noor", "perfecto", "rang", "stiletto"]);
+    assert.deepEqual(listGalleryThemes().map((entry) => entry.slug).sort(), ["farooq", "milli", "noor", "rang", "stiletto"]);
   });
 
   it("has unique slugs, each a valid store slug", () => {
@@ -47,20 +47,42 @@ describe("theme manifest", () => {
     assert.ok(listInstalledThemes().some((entry) => entry.slug === DEFAULT_THEME_SLUG));
   });
 
-  it("lists only Stiletto for sellers", () => {
-    assert.deepEqual(listSellerThemes().map((entry) => entry.slug), ["stiletto"]);
+  it("S11-B9d1: lists the four connected themes for sellers", () => {
+    assert.deepEqual(listSellerThemes().map((entry) => entry.slug), ["stiletto", "milli", "rang", "noor"]);
     assert.ok(!isSellerThemeSlug("not-a-theme"));
     assert.ok(!isSellerThemeSlug(undefined));
+  });
+
+  it("S11-B9d1: Milli, Rang and Noor are available, installed, offered, in the gallery and render themselves", () => {
+    for (const slug of ["milli", "rang", "noor"]) {
+      assert.equal(getThemeEntry(slug)?.status, "available", slug);
+      assert.ok(listInstalledThemes().some((entry) => entry.slug === slug), slug);
+      assert.ok(listGalleryThemes().some((entry) => entry.slug === slug), slug);
+      assert.ok(isSellerThemeSlug(slug), slug);
+      assert.deepEqual(resolveRenderTheme(slug), { slug, source: "store", unavailableTheme: null });
+      assert.equal(getThemeEntry(slug)?.previewImage, "/theme-previews/" + slug + ".webp");
+      assert.equal(themeSupportsCardCheckout(slug), false, "not flagged until a card order is tested: " + slug);
+    }
   });
 
   it("shows Stiletto as available and farooq as coming soon only, in the gallery", () => {
     const gallery = listGalleryThemes();
     assert.equal(gallery.find((entry) => entry.slug === "stiletto")?.status, "available");
     assert.equal(gallery.find((entry) => entry.slug === "farooq")?.status, "coming_soon");
-    assert.deepEqual(gallery.filter((entry) => entry.status === "available").map((entry) => entry.slug), ["stiletto"]);
+    assert.deepEqual(gallery.filter((entry) => entry.status === "available").map((entry) => entry.slug), ["stiletto", "milli", "rang", "noor"]);
   });
 
-  it("gives Stiletto a preview image (CO-81) and no other theme needs one", () => {
+  it("S11-D: every built theme says what it is best for, in a few niches and one line", () => {
+    for (const slug of ["stiletto", "milli", "rang"]) {
+      const bestFor = getThemeEntry(slug)?.bestFor;
+      assert.ok(bestFor, slug);
+      assert.ok(bestFor.niches.length >= 2 && bestFor.niches.length <= 6, slug);
+      assert.equal(new Set(bestFor.niches).size, bestFor.niches.length, slug);
+      assert.ok(bestFor.summary.length > 0 && bestFor.summary.length <= 120, slug);
+    }
+  });
+
+  it("gives Stiletto a preview image (CO-81)", () => {
     assert.equal(getThemeEntry("stiletto")?.previewImage, "/theme-previews/stiletto.svg");
   });
 

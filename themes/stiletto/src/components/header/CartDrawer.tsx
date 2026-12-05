@@ -1,6 +1,7 @@
 "use client";
 
 import { useCartCheck } from "@markaz/storefront-data/client";
+import { PLACEHOLDER_IMAGE } from "../../adapters/images";
 import { productMatchesCategory } from "../../shared/lib/productCategoryMatch";
 import type { CartDrawerData, NormalizedCategory, NormalizedProduct } from "../../types";
 import { Minus, Plus, ShoppingCart, Trash2, X } from "lucide-react";
@@ -46,7 +47,7 @@ function CartCategoryCarousel({
   return (
     <div className="flex gap-2.5 overflow-x-auto pb-1 scrollbar-none snap-x snap-mandatory w-full">
       {products.map((product) => {
-        const firstImg = product.images[0] || "/placeholder.jpg";
+        const firstImg = product.images[0] || PLACEHOLDER_IMAGE;
         const productLink = product.link || paths.product(product.handle);
 
         return (
@@ -106,13 +107,8 @@ export function CartDrawer(props: CartDrawerProps) {
     return availableProducts.filter((p) => productMatchesCategory(p, category));
   };
 
-  const categoryList: Array<{ title: string; handle: string }> =
-    categories && categories.length > 0
-      ? categories.map((c: NormalizedCategory) => ({ title: c.title, handle: c.handle }))
-      : [
-        { title: "Bra & Panty", handle: "bra-panty" },
-        { title: "Nightwear", handle: "nightwear" },
-      ];
+  // A store without categories has nothing to suggest by category (no made-up ones).
+  const categoryList: Array<{ title: string; handle: string }> = (categories ?? []).map((c: NormalizedCategory) => ({ title: c.title, handle: c.handle }));
 
   const router = useRouter();
 
@@ -290,7 +286,7 @@ export function CartDrawer(props: CartDrawerProps) {
                 type="button"
                 onClick={handleCheckout}
                 disabled={check.blockReason !== null}
-                className="w-full h-11 bg-[var(--nav-mobile-text)] text-[var(--nav-mobile-bg)] font-sans text-[12px] uppercase tracking-[0.15em] font-bold rounded-lg hover:bg-[var(--nav-mobile-text)]/90 transition-all"
+                className="w-full h-11 bg-(--cta-menu) text-(--cta-menu-foreground) font-sans text-[12px] uppercase tracking-[0.15em] font-bold rounded-lg hover:bg-(--cta-menu)/90 transition-all"
               >
                 PROCEED TO CHECKOUT
               </Button>

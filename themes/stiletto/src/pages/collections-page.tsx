@@ -9,13 +9,12 @@ import { StilettoFooter, StilettoHeader } from "./shell";
 export function CollectionsPage({ categories }: CollectionsPageProps) {
   const mapped = categories.map(toStilettoCategory);
   return (
-    <div className="min-h-screen bg-[var(--featured-bg,#FAF9F6)]">
+    <div className="min-h-screen bg-[var(--featured-bg)]">
       <StilettoHeader />
 
       <main className="relative">
         <CollectionHeader
           title="All Collections"
-          description="Explore our complete line of luxury undergarments, crafted with precision, support, and elegance."
           itemCount={mapped.length}
         />
 

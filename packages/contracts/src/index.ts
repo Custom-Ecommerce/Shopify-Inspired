@@ -110,6 +110,9 @@ export * from './storefront-events';
 export * from './sales-report';
 export * from './admin-traffic';
 
+// S11-B9c (D-132): the platform's one announcement bar on seller storefronts.
+export * from './platform-banner';
+
 // Sprint 9 (EP-31): the wire shapes of the phone apps.
 export * from './mobile';
 export * from './mobile-data';

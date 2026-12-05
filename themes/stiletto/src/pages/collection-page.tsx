@@ -13,13 +13,13 @@ export function CollectionPage({ category, products }: CollectionPageProps) {
   const mapped = products.map((p) => toStilettoProduct(p));
   const otherCategories = categories.filter((cat) => cat.handle !== current.handle);
   return (
-    <div className="min-h-screen bg-[var(--featured-bg,#FAF9F6)]">
+    <div className="min-h-screen bg-[var(--featured-bg)]">
       <StilettoHeader />
 
       <main className="relative">
         <CollectionHeader
           title={current.title}
-          description={current.plainTextDescription || `Explore our curated selection of ${current.title}.`}
+          description={current.plainTextDescription || undefined}
           itemCount={mapped.length}
           category={current}
         />

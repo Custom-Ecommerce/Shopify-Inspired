@@ -133,6 +133,38 @@ export const storeProfileUpdateSchema = z
 
 export const storeBrandingUpdateSchema = z.object({ logo: mediaRefSchema, banner: mediaRefSchema }).partial().strict();
 
+// ------------------------------------------------------------------------------------------------- store content (S11-B9a)
+
+export const STORE_TAGLINE_MAX = 120;
+export const STORE_ABOUT_TITLE_MAX = 80;
+export const STORE_ABOUT_TEXT_MAX = 2000;
+export const STORE_OPENING_HOURS_MAX = 120;
+export const STORE_FOOTER_NOTE_MAX = 200;
+/** A favicon is a square PNG or WebP of at least this many pixels a side (the backend checks the stored picture). */
+export const STORE_FAVICON_MIN_SIZE = 180;
+export const STORE_FAVICON_TYPES = ['image/png', 'image/webp'] as const;
+
+/**
+ * S11-B9a (D-130): the words and pictures of a storefront that do not belong to one theme, kept in store.storefront.content so they survive a theme
+ * change. Plain text only (no < or >); an empty value clears the field. A store that never saved any of them shows nothing in their place.
+ */
+export const storeContentUpdateSchema = z
+  .object({
+    tagline: clearable(plainLine(STORE_TAGLINE_MAX, 'the tagline')),
+    favicon: mediaRefSchema,
+    aboutTitle: clearable(plainLine(STORE_ABOUT_TITLE_MAX, 'the About title')),
+    aboutText: clearable(plainText(STORE_ABOUT_TEXT_MAX, 'the About text')),
+    aboutImage: mediaRefSchema,
+    openingHours: clearable(plainLine(STORE_OPENING_HOURS_MAX, 'the opening hours')),
+    footerNote: clearable(plainLine(STORE_FOOTER_NOTE_MAX, 'the footer note')),
+  })
+  .partial()
+  .strict();
+export type StoreContentUpdate = z.output<typeof storeContentUpdateSchema>;
+export type StoreContentKey = keyof StoreContentUpdate;
+/** Every content field, for the writer and the tolerant reader. */
+export const STORE_CONTENT_KEYS = Object.keys(storeContentUpdateSchema.shape) as StoreContentKey[];
+
 export const storeSocialUpdateSchema = z
   .object({
     facebook: socialUrl(['facebook.com', 'fb.com'], 'Facebook'),
@@ -335,7 +367,7 @@ export const CARD_CHECKOUT_UNSUPPORTED_BY_THEME = 'CARD_CHECKOUT_UNSUPPORTED_BY_
  * platform has never heard of stays a 400. Field: theme.activeTheme.
  */
 export const THEME_NOT_AVAILABLE = 'THEME_NOT_AVAILABLE';
-export const THEME_NOT_AVAILABLE_MESSAGE = 'This theme is not available yet. Choose Stiletto.';
+export const THEME_NOT_AVAILABLE_MESSAGE = 'This theme is not available yet. Choose another theme.';
 
 /** The sentences the seller sees for it; the server, the Payments tab and the Theme tab use these. */
 export const CARD_CHECKOUT_UNSUPPORTED_MESSAGE = 'This theme cannot take card payments yet, so cash on delivery has to stay on. Choose the Stiletto theme to accept card only.';
@@ -403,6 +435,8 @@ export const storeSettingsUpdateSchema = z
     themeConfig: storeThemeConfigUpdateSchema.nullable(),
     // Sprint 8 (S8-B1, D-118): the store's tax (off by default, one rate, exclusive or inclusive). Owner and manager may change it. Strict (tax.ts).
     tax: storeTaxUpdateSchema,
+    // S11-B9a (D-130): tagline, favicon, About, opening hours and footer note. Owner and manager. Strict.
+    content: storeContentUpdateSchema,
   })
   .partial()
   .strict()
@@ -435,8 +469,26 @@ export const storeThemeConfigReadSchema = z.object({
   showCategories: z.boolean(),
   showReviews: z.boolean(),
   showBlog: z.boolean(),
+  // S11-B3 (FIX NOW B): the appearance; an older backend sends neither (the editor then shows the defaults).
+  colorMode: z.string().optional(),
+  accentPreset: z.string().optional(),
+  // S11-B9a: the phone hero picture and the About switch; an older backend sends neither.
+  heroImageMobile: mediaSchema.optional(),
+  showAbout: z.boolean().optional(),
 });
 export type StoreThemeConfigRead = z.output<typeof storeThemeConfigReadSchema>;
+
+/** The content group as the settings screen reads it (S11-B9a): pictures as media (id and url). */
+export const storeContentReadSchema = z.object({
+  tagline: z.string().nullable(),
+  favicon: mediaSchema,
+  aboutTitle: z.string().nullable(),
+  aboutText: z.string().nullable(),
+  aboutImage: mediaSchema,
+  openingHours: z.string().nullable(),
+  footerNote: z.string().nullable(),
+});
+export type StoreContentRead = z.output<typeof storeContentReadSchema>;
 
 export const maskedPayoutSchema = z.object({
   method: z.enum(PAYOUT_METHODS),
@@ -491,6 +543,8 @@ export const storeSettingsSchema = z.object({
   themeConfig: storeThemeConfigReadSchema.optional(),
   /** Sprint 8 (S8-B1): the tax settings with the defaults filled in (off, 0%, exclusive, "Tax"). Optional so an older backend still parses. */
   tax: storeTaxReadSchema.optional(),
+  /** S11-B9a. Optional so an older backend still parses. */
+  content: storeContentReadSchema.optional(),
   updatedAt: z.string().nullable(),
 });
 export type StoreSettings = z.output<typeof storeSettingsSchema>;

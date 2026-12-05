@@ -16,7 +16,7 @@ export function ThemeShowcase() {
           id="themes-heading"
           eyebrow="Themes"
           title="Themes for your brand"
-          lead="Open a live demo store on your phone to see how each theme looks before you choose one."
+          lead="See how each theme looks on a laptop and a phone before you choose one."
           align="center"
         />
 

@@ -10,7 +10,8 @@ const securityHeaders = [
 
 const nextConfig = {
   poweredByHeader: false,
-  transpilePackages: ['@markaz/contracts', '@markaz/platform-kit'],
+  // S11-B9c: storefront-data only for its platform banner component (the console's preview is the storefront's own bar).
+  transpilePackages: ['@markaz/contracts', '@markaz/platform-kit', '@markaz/storefront-data'],
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }];
   },

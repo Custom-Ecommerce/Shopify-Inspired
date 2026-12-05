@@ -1,10 +1,11 @@
-import { Product, Store, StoreArticle, StorePage } from '@/lib/services';
+import { Category, Product, Store, StoreArticle, StorePage } from '@/lib/services';
 
 /**
  * Sprint 7 (S7-B1, CO-10): the ONE place that knows where a media file is used. Every feature that can hold a Media id registers here, so the
  * delete route, the "where is this used" answer, the unused-file cleanup and the orphan sweep can never miss a user of the file.
  *
- * Registered today: products (gallery, videos, variant images, SEO image) and the store's branding (logo, banner, share image).
+ * Registered today: products (gallery, videos, variant images, SEO image), the store's pictures (logo, banner, share image and, since S11-B9a, the browser
+ * icon, the About picture and the phone hero), the theme's hero picture, category pictures, blog articles and pages.
  * Later features (article covers, static page images, theme config images) call registerMediaFeature once, from their own lib, and need
  * no change in any route. Importing this module is what registers the built-in features, so every consumer imports it.
  */
@@ -97,16 +98,29 @@ registerMediaFeature({
 
 const BRANDING_LABELS = { logo: 'Store logo', banner: 'Store banner', seoImage: 'Store share image' } as const;
 
-/** The store's own logo, banner and share image (the store settings). */
+/** S11-B9a: pictures kept one level down in the storefront object: [group, key, what the seller is told]. */
+const NESTED_PICTURES = [
+  ['content', 'favicon', 'Browser icon'],
+  ['content', 'aboutImage', 'About picture'],
+  ['themeConfig', 'heroImageMobile', 'Home page hero picture (phone)'],
+] as const;
+
+const holds = (value: unknown, mediaId: string): boolean => value !== undefined && value !== null && String(value) === mediaId;
+
+/** The store's own pictures in its settings: logo, banner, share image, browser icon, About picture and phone hero. */
 registerMediaFeature({
   key: 'branding',
   label: 'Store settings',
   async find(storeId, mediaId) {
     const store = (await Store.findOne({ _id: storeId }).select('storefront').lean()) as { storefront?: Record<string, unknown> } | null;
     const sf = store?.storefront ?? {};
-    const items = (Object.keys(BRANDING_LABELS) as Array<keyof typeof BRANDING_LABELS>)
-      .filter((key) => sf[key] !== undefined && sf[key] !== null && String(sf[key]) === mediaId)
+    const items: Array<{ id: string; title: string }> = (Object.keys(BRANDING_LABELS) as Array<keyof typeof BRANDING_LABELS>)
+      .filter((key) => holds(sf[key], mediaId))
       .map((key) => ({ id: key, title: BRANDING_LABELS[key] }));
+    for (const [group, key, title] of NESTED_PICTURES) {
+      const values = sf[group];
+      if (typeof values === 'object' && values !== null && holds((values as Record<string, unknown>)[key], mediaId)) items.push({ id: key, title });
+    }
     return { count: items.length, items };
   },
 });
@@ -125,6 +139,20 @@ registerMediaFeature({
     // The answer is read, not assumed from "a row came back": the file counts only when the row really holds it as the hero.
     const holds = store?.storefront?.themeConfig?.heroImage;
     return holds !== undefined && holds !== null && String(holds) === mediaId ? { count: 1, items: [{ id: 'heroImage', title: 'Home page hero picture' }] } : { count: 0, items: [] };
+  },
+});
+
+/** S11-B9a: category pictures. A picture a category shows can never be deleted. */
+registerMediaFeature({
+  key: 'categories',
+  label: 'Categories',
+  async find(storeId, mediaId) {
+    const filter = { store: storeId, banner: mediaId };
+    const [count, rows] = await Promise.all([
+      Category.countDocuments(filter),
+      Category.find(filter).select('name').limit(MEDIA_USAGE_ITEM_CAP).lean() as unknown as Promise<Array<{ _id: unknown; name?: unknown }>>,
+    ]);
+    return { count, items: rows.map((row) => ({ id: String(row._id), title: typeof row.name === 'string' ? row.name : '' })) };
   },
 });
 

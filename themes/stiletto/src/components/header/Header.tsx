@@ -10,6 +10,7 @@ import { MegaMenu } from "./MegaMenu";
 import { MobileMenuSheet } from "./MobileMenuSheet";
 import { SearchDrawer } from "./SearchDrawer";
 import { CartDrawer } from "./CartDrawer";
+import { ModeToggle } from "./ModeToggle";
 import { useScrollState } from "../../shared/hooks/useScrollState";
 import type { HeaderProps } from "../../types";
 import { BrandDisplay } from "../../components/brand/BrandDisplay";
@@ -77,7 +78,7 @@ export function Header({
 
           {/* Mobile Logo Centered */}
           <div className="md:hidden absolute left-1/2 -translate-x-1/2 h-12 w-24">
-            <BrandDisplay brand={brand} className="h-full w-full" />
+            <BrandDisplay brand={brand} className="h-full w-full max-md:justify-center [&_svg]:h-4" />
           </div>
 
           {/* Center Links Container - ONLY rendered on Homepage */}
@@ -112,6 +113,8 @@ export function Header({
           {/* Right Action Drawers */}
           <div className="flex items-center gap-1 md:gap-3">
             <SearchDrawer data={searchDrawerData} />
+            {/* The home page's menu links share this row: below 1180 px there is no room for one more icon without covering them. */}
+            <ModeToggle className={isHomePage ? "hidden min-[1180px]:flex" : "hidden md:flex"} />
             <Link href={paths.favourites} aria-label="Favourites" className="flex size-9 items-center justify-center hover:opacity-60 transition-opacity text-inherit">
               <Heart className="size-6 md:size-8" strokeWidth={1.25} />
             </Link>

@@ -18,7 +18,6 @@ import { CollectionsPage } from "./pages/collections-page";
 import { CollectionPage } from "./pages/collection-page";
 import { FeedbackPage } from "./pages/feedback-page";
 import { FavouritesPage } from "./pages/favourites-page";
-import { demo } from "./demo";
 
 export const manifest = defineThemeManifest({
   slug: "stiletto",
@@ -49,7 +48,6 @@ const theme = defineTheme({
     BlogPost: ArticlePage,
   },
   wantsChrome: true,
-  demo,
 });
 
 export default theme;

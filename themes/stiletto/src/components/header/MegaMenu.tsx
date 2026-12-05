@@ -67,7 +67,7 @@ export function MegaMenu({ isOpen, category }: MegaMenuProps) {
                   <Button
                     asChild
                     variant="outline"
-                    className="w-fit px-8 py-5 rounded-full border-(--text-inverse)/50 text-[var(--text-inverse)] bg-transparent font-sans text-[11px] font-semibold uppercase tracking-[0.15em] hover:bg-[var(--surface-elevated)] hover:text-[var(--text-primary)] transition-all hover:border-[var(--text-inverse)]"
+                    className="w-fit px-8 py-5 rounded-full border-(--text-inverse)/50 text-[var(--text-inverse)] bg-transparent font-sans text-[11px] font-semibold uppercase tracking-[0.15em] hover:bg-(--on-media-bg) hover:text-(--on-media-fg) transition-all hover:border-[var(--text-inverse)]"
                   >
                     <Link href={category.href}>Shop Now</Link>
                   </Button>

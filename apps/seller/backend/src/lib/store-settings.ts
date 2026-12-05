@@ -12,6 +12,8 @@ import {
   RETURN_WINDOW_DAYS_DEFAULT,
   NO_USABLE_PAYMENT_METHOD_MESSAGE,
   THEME_CONFIG_KEYS,
+  STORE_CONTENT_KEYS,
+  storeContentUpdateSchema,
   DEFAULT_FRAUD_SETTINGS,
   TAX_KEYS,
   TAX_RATE_REQUIRED_MESSAGE,
@@ -209,13 +211,57 @@ export function readTax(storefront: unknown) {
   return resolveTaxSettings(record(storefront).tax);
 }
 
+// ---------------------------------------------------------------------------------------------------------- content
+
+/** S11-B9a (D-130): the storefront words and pictures a seller wrote, kept in storefront.content. Pictures are media ids. */
+export interface StoreContent {
+  tagline: string | null;
+  favicon: string | null;
+  aboutTitle: string | null;
+  aboutText: string | null;
+  aboutImage: string | null;
+  openingHours: string | null;
+  footerNote: string | null;
+}
+
+const NO_CONTENT: StoreContent = { tagline: null, favicon: null, aboutTitle: null, aboutText: null, aboutImage: null, openingHours: null, footerNote: null };
+
+/** Tolerant: a stored value that does not pass its field's rule (an old or hand-edited document) reads as not set, so it never reaches a page. */
+export function readContent(storefront: unknown): StoreContent {
+  const stored = record(record(storefront).content);
+  const out: Record<string, string | null> = { ...NO_CONTENT };
+  for (const key of STORE_CONTENT_KEYS) {
+    if (stored[key] === undefined) continue;
+    const parsed = storeContentUpdateSchema.safeParse({ [key]: stored[key] });
+    if (parsed.success) out[key] = (parsed.data as Record<string, string | null | undefined>)[key] ?? null;
+  }
+  return out as unknown as StoreContent;
+}
+
+/**
+ * The return window a storefront may SAY: only a number the seller saved, above 0. A store that never saved one still takes returns for the default number
+ * of days (readReturnWindowDays), but a page must not claim a policy the seller did not choose (D-130).
+ */
+export function savedReturnWindowDays(storefront: unknown): number | null {
+  const value = record(storefront).returnWindowDays;
+  return typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= 30 ? value : null;
+}
+
 /** The code and message of a hero image that is not one of the seller's own pictures (422). */
 export const THEME_CONFIG_IMAGE_INVALID = 'THEME_CONFIG_IMAGE_INVALID';
 export const THEME_CONFIG_IMAGE_MESSAGE = 'Choose a picture from your own media library for the hero.';
 
+/** S11-B9a: a content picture that is not the store's own image, and a favicon of the wrong shape (both 422). */
+export const STORE_CONTENT_IMAGE_INVALID = 'STORE_CONTENT_IMAGE_INVALID';
+export const STORE_CONTENT_IMAGE_MESSAGE = 'Choose a picture from your own media library.';
+export const STORE_FAVICON_MESSAGE = 'The browser icon must be a square PNG or WebP picture, at least 180 pixels wide.';
+
 // ------------------------------------------------------------------------------------------------------------- theme
 
-/** Sprint 7 (D-115): the themes a seller may choose (installed, available, not hidden): Stiletto only. */
+/**
+ * Sprint 7 (D-115): the themes a seller may choose (installed and available). A store whose saved choice is no longer one of them renders the fallback
+ * (effectiveTheme) and its settings say so (unavailableTheme).
+ */
 export function sellerThemeSlugs(): string[] {
   return themes.listSellerThemes().map((entry) => entry.slug);
 }
@@ -251,7 +297,16 @@ export async function toStoreSettings(doc: StoreDoc): Promise<StoreSettings> {
   const sf = record(doc.storefront);
   const social = record(sf.social);
   const themeConfig = readThemeConfig(sf);
-  const [logo, banner, seoImage, heroImage] = await Promise.all([mediaOf(sf.logo, storeId), mediaOf(sf.banner, storeId), mediaOf(sf.seoImage, storeId), mediaOf(themeConfig.heroImage, storeId)]);
+  const content = readContent(sf);
+  const [logo, banner, seoImage, heroImage, heroImageMobile, favicon, aboutImage] = await Promise.all([
+    mediaOf(sf.logo, storeId),
+    mediaOf(sf.banner, storeId),
+    mediaOf(sf.seoImage, storeId),
+    mediaOf(themeConfig.heroImage, storeId),
+    mediaOf(themeConfig.heroImageMobile, storeId),
+    mediaOf(content.favicon, storeId),
+    mediaOf(content.aboutImage, storeId),
+  ]);
   return {
     id: storeId,
     slug: String(doc.slug ?? ''),
@@ -277,8 +332,9 @@ export async function toStoreSettings(doc: StoreDoc): Promise<StoreSettings> {
     fraud: readFraud(doc.paymentSettings),
     returns: { returnWindowDays: readReturnWindowDays(sf) },
     domain: { redirectToCustomDomain: readRedirectToCustomDomain(sf) },
-    themeConfig: { ...themeConfig, heroImage },
+    themeConfig: { ...themeConfig, heroImage, heroImageMobile },
     tax: readTax(sf),
+    content: { ...content, favicon, aboutImage },
     updatedAt: iso(doc.updatedAt),
   };
 }
@@ -335,15 +391,33 @@ export function settingsFieldsOf(update: StoreSettingsUpdate): string[] {
   const fields = new Set<string>();
   if (update.profile?.name !== undefined) fields.add('name');
   const profileRest = update.profile ? Object.keys(update.profile).filter((key) => key !== 'name') : [];
-  if (profileRest.length > 0 || update.branding || update.social || update.seo || update.delivery || update.theme || update.messages || update.returns || update.domain || update.themeConfig !== undefined || update.tax) fields.add('storefront');
+  if (profileRest.length > 0 || update.branding || update.social || update.seo || update.delivery || update.theme || update.messages || update.returns || update.domain || update.themeConfig !== undefined || update.tax || update.content) fields.add('storefront');
   if (update.payments || update.fraud || update.messages?.abandonedCartEmail !== undefined) fields.add('paymentSettings');
   if (update.payout !== undefined) fields.add('payoutDetails');
   return [...fields];
 }
 
 /** The media ids the update names, with the field each is for (the route checks they are this store's). */
-export function referencedMedia(update: StoreSettingsUpdate): Array<{ field: string; id: string; /** The answer for a picture that is not the store's own (default 400). */ status?: number; code?: string; message?: string; imageOnly?: boolean }> {
-  const refs: Array<{ field: string; id: string; status?: number; code?: string; message?: string; imageOnly?: boolean }> = [];
+export interface MediaRef {
+  field: string;
+  id: string;
+  /** The answer for a picture that is not the store's own (default 400). */
+  status?: number;
+  code?: string;
+  message?: string;
+  imageOnly?: boolean;
+  /** S11-B9a: also check that the picture can be a browser icon (square PNG or WebP, large enough). */
+  icon?: boolean;
+}
+
+export function referencedMedia(update: StoreSettingsUpdate): MediaRef[] {
+  const refs: MediaRef[] = [];
+  const contentPicture = { status: 422, code: STORE_CONTENT_IMAGE_INVALID, message: STORE_CONTENT_IMAGE_MESSAGE, imageOnly: true };
+  if (update.content?.favicon) refs.push({ field: 'content.favicon', id: update.content.favicon, ...contentPicture, icon: true });
+  if (update.content?.aboutImage) refs.push({ field: 'content.aboutImage', id: update.content.aboutImage, ...contentPicture });
+  if (update.themeConfig?.heroImageMobile) {
+    refs.push({ field: 'themeConfig.heroImageMobile', id: update.themeConfig.heroImageMobile, status: 422, code: THEME_CONFIG_IMAGE_INVALID, message: THEME_CONFIG_IMAGE_MESSAGE, imageOnly: true });
+  }
   // S7-B7: the hero picture of the theme config must be one of the seller's own IMAGES: a different store's file, or a video, is a 422.
   if (update.themeConfig?.heroImage) {
     refs.push({ field: 'themeConfig.heroImage', id: update.themeConfig.heroImage, status: 422, code: THEME_CONFIG_IMAGE_INVALID, message: THEME_CONFIG_IMAGE_MESSAGE, imageOnly: true });
@@ -442,6 +516,15 @@ export function buildSettingsWrite(doc: StoreDoc, update: StoreSettingsUpdate, n
       if (value !== undefined) stored[key] = value;
     }
     put('themeConfig', stored);
+  }
+  // S11-B9a: the content group changes only the fields it names, onto what is stored. Every value was validated by the schema.
+  if (update.content) {
+    const stored = { ...record(sf.content) };
+    for (const key of STORE_CONTENT_KEYS) {
+      const value = (update.content as Record<string, unknown>)[key];
+      if (value !== undefined) stored[key] = value;
+    }
+    put('content', stored);
   }
   // Sprint 8 (S8-B1): the tax group changes only the fields it names, onto what is stored. Every value was validated by the schema; what is left to check
   // here needs the stored value too: tax cannot be on without a valid rate (400, field tax.ratePercent), so a broken setting never reaches the database.

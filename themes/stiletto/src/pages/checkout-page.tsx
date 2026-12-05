@@ -9,7 +9,7 @@ export function CheckoutPage(_props: CheckoutPageProps) {
   const { content } = useStilettoChrome();
   useCheckoutStartEvent();
   return (
-    <div className="min-h-screen bg-[var(--nav-mobile-bg,#000)]">
+    <div className="min-h-screen bg-[var(--nav-mobile-bg)]">
       <main className="relative">
         <CheckoutSection logoSrc={content.navConfig.menuLogo} />
       </main>

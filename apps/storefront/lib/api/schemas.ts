@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { THEME_ACCENT_PRESETS, THEME_COLOR_MODES } from "@markaz/contracts/theme-config";
 
 /**
  * Zod schemas for the seller storefront API (`/api/storefront/v1`, report §4.4).
@@ -63,6 +64,8 @@ export const StorefrontStore = z.object({
     freeDeliveryThreshold: price.nullable(),
     whatsappNumber: nullableText,
     deliveryEstimate: nullableText.optional(),
+    /** S11-B9a: the return window the seller saved (days above 0); absent when they saved none. */
+    returnWindowDays: z.number().int().min(1).max(30).optional(),
   }),
   profile: z
     .object({
@@ -95,6 +98,24 @@ export const StorefrontStore = z.object({
       showCategories: z.boolean(),
       showReviews: z.boolean(),
       showBlog: z.boolean(),
+      // S11-B3 (FIX NOW B): the appearance. An older backend sends neither: light and the theme's own accent.
+      colorMode: z.enum(THEME_COLOR_MODES).default("light"),
+      accentPreset: z.enum(THEME_ACCENT_PRESETS).default("default"),
+      // S11-B9a: an older backend sends neither: no phone picture and the About section on.
+      heroImageMobileUrl: z.string().nullable().default(null),
+      showAbout: z.boolean().default(true),
+    })
+    .optional(),
+  /** S11-B9a (D-130): the seller's theme-independent words and pictures. Absent when nothing is set. */
+  content: z
+    .object({
+      tagline: nullableText,
+      faviconUrl: z.string().nullable(),
+      aboutTitle: nullableText,
+      aboutText: nullableText,
+      aboutImageUrl: z.string().nullable(),
+      openingHours: nullableText,
+      footerNote: nullableText,
     })
     .optional(),
   features: z.object({
@@ -147,6 +168,9 @@ export const StorefrontProductSummary = z.object({
   defaultVariantId: z.string().min(1),
   hasVariants: z.boolean(),
   primaryImage: StorefrontImage.nullable(),
+  hoverImage: StorefrontImage.nullable().optional(),
+  /** S11-B9a: the seller featured this product. Sent only when true. */
+  featured: z.boolean().optional(),
   categories: z.array(
     z.object({
       id: z.string().min(1),

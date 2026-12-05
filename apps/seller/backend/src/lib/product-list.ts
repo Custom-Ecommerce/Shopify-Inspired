@@ -71,11 +71,14 @@ export async function readProductListPage(storeId: string, params: URLSearchPara
   const sort = oneOf<ProductListSort>(params.get('sort'), PRODUCT_LIST_SORTS, 'newest', 'sort');
   const stock = oneOf(params.get('stock'), ['any', 'low'] as const, 'any', 'stock');
   const q = (params.get('q') ?? '').trim().slice(0, SEARCH_MAX_LENGTH).trim();
+  // S11-B9b: ?featured=1 lists only the products the seller featured (the Online store page).
+  const featuredOnly = params.get('featured') === '1';
 
   // $type, not $ne: null. The trash index is partial on $type, and a query only uses it when it matches that condition.
   const filter: Record<string, unknown> = { store: storeId, deletedAt: status === 'trash' ? { $type: 'date' } : null };
   if (status === 'draft' || status === 'published') filter.isPublished = status === 'published';
   if (q !== '') filter.title = { $regex: escapeRegex(q), $options: 'i' };
+  if (featuredOnly) filter.isFeatured = true;
   if (stock === 'low') filter.variants = lowStockCondition();
 
   const [rows, totalDocs] = await Promise.all([

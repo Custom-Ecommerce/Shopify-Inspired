@@ -9,7 +9,7 @@ import { StilettoFooter, StilettoHeader } from "./shell";
 /** Sprint 7 (S7-B3): one published article. The text is the safe tree rendered as React nodes; the cover, date and tags come from the store. */
 export function ArticlePage({ article }: ArticlePageProps) {
   return (
-    <div className="min-h-screen bg-[var(--featured-bg,#FAF9F6)]">
+    <div className="min-h-screen bg-[var(--featured-bg)]">
       <StilettoHeader />
 
       <main className="relative">
@@ -29,7 +29,7 @@ export function ArticlePage({ article }: ArticlePageProps) {
           </header>
 
           {article.coverUrl ? (
-            <div className="mb-10 aspect-[16/10] w-full overflow-hidden rounded-2xl border border-[var(--separator-border)] bg-black/5">
+            <div className="mb-10 aspect-[16/10] w-full overflow-hidden rounded-2xl border border-[var(--separator-border)] bg-(--ink-solid)/5">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={article.coverUrl} alt="" className="size-full object-cover" />
             </div>

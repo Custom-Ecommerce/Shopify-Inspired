@@ -1,9 +1,13 @@
 import React from 'react';
 import { SiteHeader } from '@/components/marketing/layout/site-header';
 import { SiteFooter } from '@/components/marketing/layout/site-footer';
+import { AppProviders } from '@/context/app-providers';
 
 export default function MarketingLayout({ children }: { children: React.ReactNode }) {
+  // S11-B9d1: the platform's light/dark provider (next-themes) belongs to the marketing site only. On a seller's store it wrote the DEVICE's mode on <html>
+  // before the store's own choice; there the theme scope owns the mode (components/theme-scope.tsx).
   return (
+    <AppProviders>
     <div className="min-h-screen flex flex-col antialiased">
       <a
         href="#main-content"
@@ -17,5 +21,6 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
       </main>
       <SiteFooter />
     </div>
+    </AppProviders>
   );
 }

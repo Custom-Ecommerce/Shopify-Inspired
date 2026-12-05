@@ -51,6 +51,8 @@ export const WireProductSummary = z.object({
   defaultVariantId: z.string().min(1),
   hasVariants: z.boolean(),
   primaryImage: WireImage.nullable(),
+  hoverImage: WireImage.nullable().optional(),
+  featured: z.boolean().optional(),
   categories: z.array(
     z.object({
       id: z.string().min(1),

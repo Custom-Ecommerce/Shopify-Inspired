@@ -7,10 +7,9 @@
  * Exits non-zero on the first failing check.
  */
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { boxForField, firstErrorBox, stilettoFieldErrors, toCheckoutValues } from "../src/adapters/checkout-fields";
 import type { StilettoCheckoutInput } from "../src/adapters/checkout-fields";
-import { paymentSummary, readLastOrder, rememberLastOrder, whatHappensNext } from "../src/adapters/last-order";
 
 const address = { firstName: "Sara", lastName: "Khan", address1: "House 12, Street 4", address2: "", city: "Karachi", zip: "" };
 
@@ -102,57 +101,12 @@ check("the first message is the one highest on the page", () => {
   assert.equal(firstErrorBox({}), null);
 });
 
-check("the order page says what is true about payment", () => {
-  assert.deepEqual(paymentSummary({ paymentMethod: "card", paymentStatus: "paid", status: "pending" }), { method: "Card", state: "Paid" });
-  assert.deepEqual(paymentSummary({ paymentMethod: "card", paymentStatus: "unpaid", status: "pending" }), { method: "Card", state: "Awaiting payment" });
-  assert.deepEqual(paymentSummary({ paymentMethod: "card", paymentStatus: "unpaid", status: "cancelled" }), { method: "Card", state: "Payment not completed" });
-  assert.deepEqual(paymentSummary({ paymentMethod: "cod", paymentStatus: "unpaid", status: "pending" }), { method: "Cash on Delivery", state: "Pay when it arrives" });
-  assert.deepEqual(paymentSummary({ paymentMethod: "cod", paymentStatus: "collected", status: "delivered" }), { method: "Cash on Delivery", state: "Paid" });
-});
-
-check("what happens next depends on where the order stands", () => {
-  assert.match(whatHappensNext({ paymentMethod: "cod", paymentStatus: "unpaid", status: "pending" }), /WhatsApp/);
-  assert.match(whatHappensNext({ paymentMethod: "card", paymentStatus: "unpaid", status: "pending" }), /waiting/);
-  assert.match(whatHappensNext({ paymentMethod: "card", paymentStatus: "unpaid", status: "cancelled" }), /cancelled/);
-});
-
-class TabStorage {
-  values = new Map<string, string>();
-  getItem(key: string) {
-    return this.values.get(key) ?? null;
-  }
-  setItem(key: string, value: string) {
-    this.values.set(key, value);
-  }
-  removeItem(key: string) {
-    this.values.delete(key);
-  }
-}
-
-const tab = new TabStorage();
-(globalThis as unknown as { window: unknown }).window = { sessionStorage: tab };
-
-check("the tab keeps only the order number and the token", () => {
-  tab.values.clear();
-  rememberLastOrder({ orderId: "ORD-1", accessToken: "tok", ...({ whatsapp: "03001234567", phone: "03001234567", total: 5 } as object) });
-  assert.equal(tab.values.size, 1);
-  const stored = [...tab.values.values()][0] as string;
-  assert.deepEqual(JSON.parse(stored), { orderId: "ORD-1", accessToken: "tok" });
-  assert.equal(/0300|923|whatsapp|phone/i.test(stored), false);
-});
-
-check("it reads back for its own order only, and survives a reload", () => {
-  tab.values.clear();
-  rememberLastOrder({ orderId: "ORD-1", accessToken: "tok" });
-  assert.deepEqual(readLastOrder("ORD-1"), { orderId: "ORD-1", accessToken: "tok" });
-  assert.equal(readLastOrder("ORD-2"), null);
-});
-
-check("what an earlier version stored, with its phone number, is removed", () => {
-  tab.values.clear();
-  tab.setItem("stiletto:last-order", JSON.stringify({ orderId: "ORD-1", total: 5, whatsapp: "03001234567" }));
-  assert.equal(readLastOrder("ORD-1"), null);
-  assert.equal(tab.getItem("stiletto:last-order"), null);
+// S11-B3 (FIX NOW A): the payment wording and the last-order memory moved to packages/storefront-data (test/order-confirmation.check.ts).
+check("the checkout adapter is Stiletto's form on top of the shared checkout view, and keeps no order logic of its own", () => {
+  const adapter = readFileSync(new URL("../src/adapters/checkout.ts", import.meta.url), "utf8");
+  assert.match(adapter, /useCheckoutFlow\(/);
+  assert.doesNotMatch(adapter, /useCartQuote|rememberLastOrder|sessionStorage/);
+  for (const gone of ["last-order.ts", "order-payment.ts", "order-totals.ts"]) assert.equal(existsSync(new URL("../src/adapters/" + gone, import.meta.url)), false, gone);
 });
 
 for (const [name, run] of checks) {

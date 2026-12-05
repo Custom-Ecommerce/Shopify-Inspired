@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { toCartQuoteVM } from "../view-models/cart-quote";
 import type { CartQuoteVM } from "../view-models/cart-quote";
 import { useOrderTransport } from "./context";
@@ -12,6 +12,8 @@ export interface UseCartQuoteResult {
   status: CartQuoteStatus;
   /** The server's priced view of the cart. Null until it has answered, and when it cannot. */
   quote: CartQuoteVM | null;
+  /** S11-B9d2: asks again (after a failure). */
+  retry: () => void;
 }
 
 /**
@@ -29,23 +31,26 @@ export function useCartQuote(options: { enabled?: boolean; city?: string | null 
     [lines],
   );
   // Keyed on the serialised lines and code, so an unchanged cart is not quoted again.
-  const key = JSON.stringify([requested, discountCode, city]);
-  const [state, setState] = useState<UseCartQuoteResult>({ status: "idle", quote: null });
+  const [attempt, setAttempt] = useState(0);
+  const retry = useCallback(() => setAttempt((count) => count + 1), []);
+  const key = JSON.stringify([requested, discountCode, city, attempt]);
+  // `of` is the key the answer belongs to: until the new answer is in, an old one never reads as ready.
+  const [state, setState] = useState<Omit<UseCartQuoteResult, "retry"> & { of: string }>({ status: "idle", quote: null, of: "" });
 
   useEffect(() => {
     if (!isHydrated || !enabled) return;
     if (requested.length === 0) {
-      setState({ status: "ready", quote: null });
+      setState({ status: "ready", quote: null, of: key });
       return;
     }
     let current = true;
-    setState((previous) => ({ status: "loading", quote: previous.quote }));
+    setState((previous) => ({ status: "loading", quote: previous.quote, of: key }));
     transport.quoteCart({ lines: requested, discountCode, city }).then(
       (quote) => {
-        if (current) setState({ status: "ready", quote: toCartQuoteVM(quote) });
+        if (current) setState({ status: "ready", quote: toCartQuoteVM(quote), of: key });
       },
       () => {
-        if (current) setState({ status: "unavailable", quote: null });
+        if (current) setState({ status: "unavailable", quote: null, of: key });
       },
     );
     return () => {
@@ -55,5 +60,6 @@ export function useCartQuote(options: { enabled?: boolean; city?: string | null 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, isHydrated, transport, enabled]);
 
-  return state;
+  const status: CartQuoteStatus = state.of === key || state.status === "idle" ? state.status : "loading";
+  return { status, quote: state.quote, retry };
 }
