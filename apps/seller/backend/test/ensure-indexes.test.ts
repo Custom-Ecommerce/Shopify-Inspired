@@ -497,3 +497,18 @@ test('Sprint 10 (EP-34.US02): the manager PIN {store, user} unique, the shift PA
   const orderMissing = (plan.planAll([{ model: 'Order', collection: 'orders', declared: orders }], {}).models[0] as unknown as { missing: Missing }).missing;
   assert.ok(orderMissing.some((m) => m.name === 'store_posShift' && m.partial && !m.unique));
 });
+
+test('Sprint 10 (S10-B3): the receipt counter {store, registerCode} unique, the receipt number unique per store (partial), voids and cash refunds by shift', () => {
+  const ns = (dbSchemas as any).PosReceiptCounter ? (dbSchemas as any) : (dbSchemas as any).default;
+  type Missing = Array<{ name: string; unique: boolean; partial: boolean }>;
+  const counters = ns.PosReceiptCounter.schema.indexes() as Declared;
+  const counterPlan = plan.planAll([{ model: 'PosReceiptCounter', collection: 'posreceiptcounters', declared: counters }], {});
+  assert.deepEqual(counterPlan.toCreate, ['PosReceiptCounter']);
+  assert.deepEqual((counterPlan.models[0] as unknown as { missing: Missing }).missing.map((m) => [m.name, m.unique]), [['store_registerCode_unique', true]]);
+
+  const orderMissing = (plan.planAll([{ model: 'Order', collection: 'orders', declared: ns.Order.schema.indexes() as Declared }], {}).models[0] as unknown as { missing: Missing }).missing;
+  assert.ok(orderMissing.some((m) => m.name === 'store_receiptNumber_unique' && m.unique && m.partial));
+  assert.ok(orderMissing.some((m) => m.name === 'store_voidShift' && !m.unique && m.partial));
+  const returnMissing = (plan.planAll([{ model: 'Return', collection: 'returns', declared: ns.Return.schema.indexes() as Declared }], {}).models[0] as unknown as { missing: Missing }).missing;
+  assert.ok(returnMissing.some((m) => m.name === 'store_posShift' && !m.unique && m.partial));
+});

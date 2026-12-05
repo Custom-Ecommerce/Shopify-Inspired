@@ -44,7 +44,8 @@ export interface ReturnableOrder {
  * before it is compared. Reads only what the return rules need.
  */
 export async function loadReturnableOrder(storeId: string, orderNumber: string, phone: string): Promise<ReturnableOrder> {
-  const row = (await Order.findOne({ store: storeId, orderId: normalizeOrderId(orderNumber) })
+  // Sprint 10 (S10-B3): a counter sale is refunded at the counter (manager PIN), never through the shopper's return form.
+  const row = (await Order.findOne({ store: storeId, orderId: normalizeOrderId(orderNumber), channel: { $ne: 'pos' } })
     .select('orderId status phone paymentMethod items subtotal statusHistory')
     .lean()) as unknown as Row | null;
   if (!row) throw returnNotFound();

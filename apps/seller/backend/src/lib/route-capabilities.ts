@@ -158,7 +158,8 @@ export const ROUTE_CAPABILITIES: Readonly<Record<string, RouteAccess>> = Object.
   'plans GET': 'account',
 
   // preview-token
-  'preview-token POST': 'products.read',
+  // Sprint 10 (D-124): products.write, so the roles that edit the catalog preview it and the cashier (products.read only) does not.
+  'preview-token POST': 'products.write',
 
   // products
   'products GET': 'products.read',
@@ -265,7 +266,16 @@ export const ROUTE_CAPABILITIES: Readonly<Record<string, RouteAccess>> = Object.
   'stores/[id]/plan-usage GET': 'billing.manage',
   // Sprint 10 (EP-34.US02, D-124): the POS. The manager PIN is the owner's and a manager's own; a shift is opened and closed at the counter (force close: pos.shifts.manage,
   // checked inside the route).
+  // S10-B4: what the counter screen reads (context: receipt name, tax, limit, approvers, own shift; products: the counter search).
+  'stores/[id]/pos/context GET': 'pos.sell',
   'stores/[id]/pos/pin PUT': 'pos.approve',
+  'stores/[id]/pos/products GET': 'pos.sell',
+  // S10-B3: counter sales, receipts, same-day void and refunds (the void and the refund are approved by a manager PIN in the body).
+  'stores/[id]/pos/sales GET': 'pos.receipts',
+  'stores/[id]/pos/sales POST': 'pos.sell',
+  'stores/[id]/pos/sales/[saleId] GET': 'pos.receipts',
+  'stores/[id]/pos/sales/[saleId]/refunds POST': 'pos.sell',
+  'stores/[id]/pos/sales/[saleId]/void POST': 'pos.sell',
   'stores/[id]/pos/shifts GET': 'pos.shift',
   'stores/[id]/pos/shifts POST': 'pos.shift',
   'stores/[id]/pos/shifts/[shiftId]/close POST': 'pos.shift',
@@ -354,10 +364,16 @@ export const CASHIER_ROUTES: readonly string[] = Object.freeze([
   'mobile/v1/alerts/read-all POST',
   'mobile/v1/products GET',
   'mobile/v1/products/[id] GET',
-  'preview-token POST',
   'products GET',
   'products/[id] GET',
   'stores/[id] GET',
+  'stores/[id]/pos/context GET',
+  'stores/[id]/pos/products GET',
+  'stores/[id]/pos/sales GET',
+  'stores/[id]/pos/sales POST',
+  'stores/[id]/pos/sales/[saleId] GET',
+  'stores/[id]/pos/sales/[saleId]/refunds POST',
+  'stores/[id]/pos/sales/[saleId]/void POST',
   'stores/[id]/pos/shifts GET',
   'stores/[id]/pos/shifts POST',
   'stores/[id]/pos/shifts/[shiftId]/close POST',

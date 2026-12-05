@@ -33,6 +33,10 @@
 // adds a PARTIAL {store, posShift} (orders with a shift only) for the cash sales of a shift. All are declared on the models, so the plan picks them up; a test
 // (ensure-indexes.test.ts) pins them.
 //
+// Sprint 10 (S10-B3): the PosReceiptCounter model (posreceiptcounters) declares a unique {store, registerCode} (one receipt series per register); the Order
+// model adds a unique PARTIAL {store, receiptNumber} and a PARTIAL {store, voidShift}; the Return model a PARTIAL {store, posShift} (cash refunds of a shift).
+// Declared on the models; ensure-indexes.test.ts pins them.
+//
 // The seller backend connects with bufferCommands false, so Mongoose builds no index by itself at runtime. This plan compares the indexes every
 // model DECLARES (schema.indexes()) with the indexes a collection HAS (collection.indexes()) and says which are missing. The script then calls
 // createIndexes() for the models that miss one: it never calls syncIndexes and never drops anything, so an index nobody declares stays.

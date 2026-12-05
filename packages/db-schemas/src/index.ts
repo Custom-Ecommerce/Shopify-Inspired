@@ -74,3 +74,4 @@ export * from './models/idempotency-record';
 // Sprint 10 (EP-34.US02, D-124): the manager PIN (hash only) and the cash shifts of the POS.
 export * from './models/pos-manager-pin';
 export * from './models/pos-shift';
+export * from './models/pos-receipt-counter';

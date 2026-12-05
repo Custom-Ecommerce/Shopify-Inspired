@@ -40,6 +40,8 @@ export const MENU_CAPABILITY: Readonly<Record<string, SellerCapability | null>> 
   "/categories": "categories.read",
   "/media": "media.read",
   "/orders": "orders.read",
+  // Sprint 10 (S10-B4): the counter (owner, manager, cashier). Its receipt pages are under /pos too.
+  "/pos": "pos.sell",
   "/inbox": "contact.read",
   "/customers": "customers.read",
   "/blocklist": "blocklist.manage",

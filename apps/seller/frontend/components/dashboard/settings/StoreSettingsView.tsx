@@ -14,6 +14,7 @@ import { DeliveryTab } from "./DeliveryTab";
 import { FraudTab } from "./FraudTab";
 import { MessagesTab } from "./MessagesTab";
 import { PaymentsTab } from "./PaymentsTab";
+import { PosTab } from "./PosTab";
 import { ReturnsTab } from "./ReturnsTab";
 import { ProfileTab } from "./ProfileTab";
 import { SeoTab } from "./SeoTab";
@@ -33,6 +34,8 @@ export const SETTINGS_TABS = [
   { value: "returns", label: "Returns" },
   // Sprint 8 (S8-B1, D-118): the store tax.
   { value: "tax", label: "Tax" },
+  // Sprint 10 (S10-B4): the counter: cashier discount limit, receipt texts, and the manager PIN of the signed-in owner or manager.
+  { value: "pos", label: "POS" },
 ] as const;
 
 type TabValue = (typeof SETTINGS_TABS)[number]["value"];
@@ -170,6 +173,7 @@ export function StoreSettingsView() {
           {tab === "fraud" ? <FraudTab settings={settings} save={save} onDirty={onDirty} /> : null}
           {tab === "returns" ? <ReturnsTab settings={settings} save={save} onDirty={onDirty} /> : null}
           {tab === "tax" ? <TaxTab settings={settings} save={save} onDirty={onDirty} /> : null}
+          {tab === "pos" ? <PosTab settings={settings} save={save} onDirty={onDirty} /> : null}
         </>
       )}
     </div>

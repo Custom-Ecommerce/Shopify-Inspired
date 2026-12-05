@@ -265,7 +265,7 @@ test('Sprint 10 (D-124) cashier: EVERY route of the map is decided for the cashi
 });
 
 test('Sprint 10 cashier: sells, opens and closes its shift, reads products and stock; never refunds, voids an order, changes prices or settings, sees money, team, keys or customers', () => {
-  for (const key of ['stores/[id]/pos/shifts POST', 'stores/[id]/pos/shifts/[shiftId]/close POST', 'stores/[id]/pos/shifts GET', 'products GET', 'inventory GET', 'stores/[id]/settings GET']) assert.equal(may('cashier', key), true, key);
+  for (const key of ['stores/[id]/pos/context GET', 'stores/[id]/pos/products GET', 'stores/[id]/pos/shifts POST', 'stores/[id]/pos/shifts/[shiftId]/close POST', 'stores/[id]/pos/shifts GET', 'products GET', 'inventory GET', 'stores/[id]/settings GET']) assert.equal(may('cashier', key), true, key);
   for (const key of [
     'stores/[id]/pos/pin PUT',
     'stores/[id]/returns/[returnId]/refund POST',
@@ -284,6 +284,7 @@ test('Sprint 10 cashier: sells, opens and closes its shift, reads products and s
     'stores/[id]/customers/export GET',
     'products/export GET',
     'products/import POST',
+    'preview-token POST',
     'discounts POST',
     'analytics GET',
   ]) {
@@ -291,4 +292,12 @@ test('Sprint 10 cashier: sells, opens and closes its shift, reads products and s
   }
   assert.equal(may('manager', 'stores/[id]/pos/pin PUT'), true, 'a manager holds a PIN');
   assert.equal(may('staff', 'stores/[id]/pos/shifts POST'), false, 'staff is not a cashier');
+  assert.equal(may('staff', 'stores/[id]/pos/products GET') || may('support', 'stores/[id]/pos/context GET'), false, 'S10-B4: the counter reads are for who may sell');
+});
+
+test('Sprint 10 (D-124): the store preview link is for the roles that edit the catalog (owner, manager, staff), never the cashier; the route checks the same capability', () => {
+  assert.deepEqual(rolesForRoute('preview-token POST'), ['owner', 'manager', 'staff']);
+  assert.equal(CASHIER_ROUTES.includes('preview-token POST'), false);
+  const route = readFileSync(join(process.cwd(), 'src', 'app', 'api', 'preview-token', 'route.ts'), 'utf8');
+  assert.match(route, /capability: 'products\.write'/);
 });

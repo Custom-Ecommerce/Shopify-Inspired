@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { Order, PosManagerPin, PosShift, StoreMember } from '../src';
+import { Order, PosManagerPin, PosReceiptCounter, PosShift, Return, StoreMember } from '../src';
 
 // Sprint 10 (EP-34.US02, D-124): the manager PIN and the cash shift models. Validates documents in memory; no database connection.
 
@@ -60,4 +60,43 @@ test('a POS order can name its shift; an online order has none and still validat
 
 test('a cashier can be a store member', () => {
   assert.equal(new StoreMember({ store: STORE, email: 'counter@shop.pk', role: 'cashier', status: 'invited', invitedBy: USER }).validateSync(), undefined);
+});
+
+// ---------------------------------------------------------------------------------------------------------- S10-B3
+
+const indexNamed = (schema: { indexes(): Array<[Record<string, unknown>, Record<string, unknown> | undefined]> }, name: string) =>
+  schema.indexes().find(([, options]) => options?.name === name);
+
+test('S10-B3: a receipt counter is one row per store and register code, its seq taken by an atomic $inc', () => {
+  const row = new PosReceiptCounter({ store: STORE, registerCode: 'TILL1' });
+  assert.equal(row.validateSync(), undefined);
+  assert.equal(row.seq, 0);
+  assert.ok(new PosReceiptCounter({ store: STORE, registerCode: 'till 1' }).validateSync(), 'the code is A-Z and 0-9 only');
+  const index = indexNamed(PosReceiptCounter.schema, 'store_registerCode_unique')!;
+  assert.deepEqual(index[0], { store: 1, registerCode: 1 });
+  assert.equal(index[1]!.unique, true);
+});
+
+test('S10-B3: a counter order keeps its receipt number, payments (whole rupees, POS methods), drawer cash and receipt snapshot; an online order has none', () => {
+  const base = { store: STORE, orderId: 'ORD-AAAA2222', channel: 'pos', paymentMethod: 'cash', items: [{ productId: 'p', variantId: 'v', productTitle: 'Shirt', variantTitle: 'Default', unitPrice: 1000, quantity: 1 }], total: 1000 };
+  const pos = new Order({ ...base, receiptNumber: 'POS-TILL1-000001', posRegister: 'Till 1', posPayments: [{ method: 'cash', amount: 1000 }], posPaid: 1000, posChange: 0, posCashNet: 1000, posReceipt: { storeName: 'Rang', cashierName: 'Ayesha' } });
+  assert.equal(pos.validateSync(), undefined);
+  assert.ok(new Order({ ...base, posPayments: [{ method: 'cod', amount: 1000 }] }).validateSync(), 'cash on delivery is not a counter payment');
+  assert.ok(new Order({ ...base, posPayments: [{ method: 'cash', amount: 10.5 }] }).validateSync(), 'whole rupees');
+  assert.ok(new Order({ ...base, posCashNet: -1 }).validateSync());
+  const online = new Order({ store: STORE, orderId: 'ORD-BBBB3333', paymentMethod: 'cod' }).toObject() as Record<string, unknown>;
+  for (const key of ['receiptNumber', 'posPayments', 'posCashNet', 'posReceipt', 'voidedAt', 'posRefundRevision']) assert.equal(online[key], undefined, key);
+  const unique = indexNamed(Order.schema, 'store_receiptNumber_unique')!;
+  assert.equal(unique[1]!.unique, true);
+  assert.deepEqual(unique[1]!.partialFilterExpression, { receiptNumber: { $type: 'string' } });
+  assert.deepEqual(indexNamed(Order.schema, 'store_voidShift')![1]!.partialFilterExpression, { voidShift: { $exists: true } });
+});
+
+test('S10-B3: a closed shift stores the cash paid out, and its expected cash may be below zero; a counter refund in cash names its shift', () => {
+  const shift = new PosShift({ store: STORE, cashier: USER, register: 'Till 1', startingCash: 0, openedAt: new Date(), cashSales: 0, cashOut: 1000, expectedCash: -1000, difference: 1000 });
+  assert.equal(shift.validateSync(), undefined);
+  assert.ok(new PosShift({ store: STORE, cashier: USER, register: 'Till 1', startingCash: 0, openedAt: new Date(), cashOut: 10.5 }).validateSync());
+  const ret = new Return({ order: USER, store: STORE, reason: 'other', posShift: USER });
+  assert.equal(ret.validateSync(), undefined);
+  assert.deepEqual(indexNamed(Return.schema, 'store_posShift')![1]!.partialFilterExpression, { posShift: { $exists: true } });
 });

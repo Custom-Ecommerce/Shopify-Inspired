@@ -2,11 +2,11 @@ import mongoose from 'mongoose';
 import type { PosShift as PosShiftView } from '@markaz/contracts';
 import { POS_ERROR_CODES, shiftCashSummary } from '@/lib/contracts';
 import { HttpError, isDuplicateKeyError } from '@/lib/http';
-import { Order, PosShift, writeAuditLog } from '@/lib/services';
+import { Order, PosShift, Return, writeAuditLog } from '@/lib/services';
 
 /*
  * Sprint 10 (EP-34.US02.T04, D-124): cash shifts. A cashier opens a shift at a register with the starting cash and closes it with the counted cash; the
- * expected cash (starting cash + the cash POS orders of the shift) and the difference (counted - expected) are stored. One open shift per cashier and per
+ * expected cash (starting cash + the cash POS orders of the shift - the cash paid back out of it, S10-B3) and the difference (counted - expected) are stored. One open shift per cashier and per
  * register (unique PARTIAL indexes). A cashier closes only their own shift; the owner or a manager (pos.shifts.manage) may force close anyone's with a
  * reason. Every change is ONE compare-and-set on the shift's revision, then an audit entry. Money is whole rupees.
  */
@@ -32,6 +32,7 @@ export function toPosShift(row: Row): PosShiftView {
     openedAt: iso(row.openedAt) ?? new Date(0).toISOString(),
     countedCash: num(row.countedCash),
     cashSales: num(row.cashSales),
+    cashOut: num(row.cashOut),
     expectedCash: num(row.expectedCash),
     difference: num(row.difference),
     closedAt: iso(row.closedAt),
@@ -80,14 +81,32 @@ export async function listShifts(storeId: string, actor: ShiftActor, seesAll: bo
   return { shifts: rows.map(toPosShift) };
 }
 
-/** The cash taken in a shift: the total of its cash POS orders that were not cancelled. Whole rupees. */
-export async function cashSalesOf(storeId: string, shiftId: unknown): Promise<number> {
-  const rows = (await Order.aggregate([
-    { $match: { store: new mongoose.Types.ObjectId(storeId), posShift: new mongoose.Types.ObjectId(String(shiftId)), channel: 'pos', paymentMethod: 'cash', status: { $ne: 'cancelled' } } },
-    { $group: { _id: null, total: { $sum: '$total' } } },
-  ] as never)) as unknown as Array<{ total?: unknown }>;
-  const total = num(rows[0]?.total) ?? 0;
-  return Math.max(0, Math.round(total));
+/** The cash a counter order left in the drawer: posCashNet (cash given minus change, S10-B3); an order without it counts its total when it was paid in cash. */
+function cashOfOrder(row: Row): number {
+  const net = num(row.posCashNet);
+  if (net !== null) return Math.max(0, Math.round(net));
+  return row.paymentMethod === 'cash' ? Math.max(0, Math.round(num(row.total) ?? 0)) : 0;
+}
+
+/**
+ * The cash of a shift's drawer (S10-B3, whole rupees):
+ *   cashSales  the cash of its POS orders, except an order voided in this same shift (or cancelled without naming a shift)
+ *   cashOut    the cash paid back out of this drawer: voids of sales made in another shift (voidShift = this one) and cash refunds (Return.posShift)
+ */
+export async function cashOfShift(storeId: string, shiftId: unknown): Promise<{ cashSales: number; cashOut: number }> {
+  const shift = String(shiftId);
+  const sold = (await Order.find({ store: storeId, posShift: shiftId, channel: 'pos' }).select('status total paymentMethod posCashNet voidShift').lean()) as unknown as Row[];
+  const cashSales = sold
+    .filter((row) => !(row.status === 'cancelled' && (row.voidShift === undefined || row.voidShift === null || String(row.voidShift) === shift)))
+    .reduce((sum, row) => sum + cashOfOrder(row), 0);
+  const voided = (await Order.find({ store: storeId, voidShift: shiftId, channel: 'pos' }).select('total paymentMethod posCashNet posShift').lean()) as unknown as Row[];
+  const voidOut = voided.filter((row) => String(row.posShift) !== shift).reduce((sum, row) => sum + cashOfOrder(row), 0);
+  const refunds = (await Return.find({ store: storeId, posShift: shiftId }).select('refunds').lean()) as unknown as Row[];
+  const refundOut = refunds.reduce(
+    (sum, row) => sum + (Array.isArray(row.refunds) ? (row.refunds as Row[]) : []).filter((r) => r.method === 'cash').reduce((s, r) => s + Math.max(0, Math.round(num(r.amount) ?? 0)), 0),
+    0,
+  );
+  return { cashSales, cashOut: voidOut + refundOut };
 }
 
 export interface CloseInput {
@@ -110,8 +129,8 @@ export async function closeShift(storeId: string, actor: ShiftActor, shiftId: st
   if (!own && reason === '') throw new HttpError(400, 'Give a reason to close another cashier\'s shift.', 'ACCOUNT_BODY_INVALID', 'reason');
   if (current.status !== 'open') throw new HttpError(409, 'This shift is already closed.', POS_ERROR_CODES.SHIFT_NOT_OPEN);
 
-  const cashSales = await cashSalesOf(storeId, current._id);
-  const { expectedCash, difference } = shiftCashSummary(num(current.startingCash) ?? 0, cashSales, body.countedCash);
+  const { cashSales, cashOut } = await cashOfShift(storeId, current._id);
+  const { expectedCash, difference } = shiftCashSummary(num(current.startingCash) ?? 0, cashSales, body.countedCash, cashOut);
   const updated = (await PosShift.findOneAndUpdate(
     { _id: current._id, store: storeId, status: 'open', revision: body.revision },
     {
@@ -119,6 +138,7 @@ export async function closeShift(storeId: string, actor: ShiftActor, shiftId: st
         status: 'closed',
         countedCash: body.countedCash,
         cashSales,
+        cashOut,
         expectedCash,
         difference,
         closedAt: now,

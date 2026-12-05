@@ -461,3 +461,24 @@ export const {
   resolvePosSettings,
   shiftCashSummary,
 } = contracts;
+
+// Sprint 10 (S10-B3, EP-34.US03): counter sales, receipts, voids and refunds.
+export const {
+  ORDER_CHANNEL_PAYMENT_LABELS,
+  POS_PAYMENT_PROBLEM_MESSAGES,
+  POS_SALE_ERROR_CODES,
+  formatReceiptNumber,
+  pakistanDayOf,
+  posDiscountAmount,
+  posDiscountNeedsApproval,
+  posPaymentSummary,
+  posReceiptText,
+  posRefundRequestSchema,
+  posSaleRequestSchema,
+  posVoidRequestSchema,
+  posWhatsappUrl,
+  registerCodeOf,
+} = contracts;
+
+// Sprint 10 (S10-B4, EP-34.US04): the counter screen's search.
+export const { POS_SEARCH_LIMIT, POS_SEARCH_MAX } = contracts;

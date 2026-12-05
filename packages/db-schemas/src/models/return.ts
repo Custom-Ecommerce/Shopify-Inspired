@@ -69,6 +69,8 @@ export interface IReturn extends Document {
   refunds?: IReturnRefund[];
   /** When the return was rejected or fully refunded. */
   resolvedAt?: Date | null;
+  /** Sprint 10 (S10-B3): a counter refund paid in cash names the shift whose drawer paid it. Missing everywhere else. */
+  posShift?: Types.ObjectId;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -129,6 +131,7 @@ const ReturnSchema = new Schema<IReturn>(
     receivedAt: { type: Date },
     refunds: { type: [ReturnRefundSchema], default: undefined },
     resolvedAt: { type: Date },
+    posShift: { type: Schema.Types.ObjectId },
   },
   { timestamps: true },
 );
@@ -141,6 +144,8 @@ ReturnSchema.index({ store: 1, order: 1 });
 ReturnSchema.index({ store: 1, status: 1, createdAt: -1 });
 // One customer's returns count (the customer page and the repeat_returns risk rule): by the normalized phone.
 ReturnSchema.index({ store: 1, contactPhone: 1 });
+// Sprint 10 (S10-B3): the cash refunds paid out of one shift's drawer (partial: only counter refunds in cash have it).
+ReturnSchema.index({ store: 1, posShift: 1 }, { name: 'store_posShift', partialFilterExpression: { posShift: { $exists: true } } });
 
 export const Return: Model<IReturn> =
   (mongoose.models.Return as Model<IReturn> | undefined) ?? mongoose.model<IReturn>('Return', ReturnSchema);

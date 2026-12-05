@@ -203,5 +203,8 @@ describe('the online checkout reads the channel before it prices or reserves', (
     assert.match(stock, /const owner = \{ _id: productId, \.\.\.liveProductFilter\(storeId\) \};/);
     assert.match(stock, /stockQuantity: \{ \$gte: qty \}/);
     assert.match(stock, /\$inc: \{ 'variants\.\$\.stockQuantity': -qty \}/);
+    // S10-B3: only a counter sale passes its own rule; without it the conditional writes use the online owner filter above.
+    assert.match(stock, /const match = options\.filter \? \{ _id: productId, \.\.\.options\.filter \} : owner;/);
+    assert.match(stock, /\{ \.\.\.match, variants: \{ \$elemMatch: \{ _id: variantId, trackQuantity: true, stockQuantity: \{ \$gte: qty \} \} \} \}/);
   });
 });

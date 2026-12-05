@@ -1,5 +1,5 @@
 import type { NextRequest } from "next/server";
-import { apiError, proxyDelete, proxyGet, proxyPatch, proxyPost, ProxyResponseError, type ProxyAuthResult } from "@/lib/proxy";
+import { apiError, proxyDelete, proxyGet, proxyPatch, proxyPost, proxyToBackend, ProxyResponseError, type ProxyAuthResult } from "@/lib/proxy";
 
 /** The path id must be the verified active store, as for PATCH /api/proxy/stores/:id. */
 export function ownStoreGuard(id: string) {
@@ -78,5 +78,49 @@ export function proxyStoreDelete(req: NextRequest, id: string, tail: string, log
     bindStore: false,
     logScope,
     guard: ownStoreGuard(id),
+  });
+}
+
+/** A JSON object body, or 400: the backend validates every field; here only the shape is checked. */
+function objectBody(incoming: unknown): unknown {
+  if (typeof incoming !== "object" || incoming === null || Array.isArray(incoming)) {
+    throw new ProxyResponseError(apiError(400, "INVALID_BODY", "Expected a JSON object body."));
+  }
+  return incoming;
+}
+
+/** An Idempotency-Key the backend accepts (8 to 128 letters, digits, - or _); anything else is not forwarded and the backend answers 400. */
+export function forwardedIdempotencyKey(value: string | null): Record<string, string> {
+  const key = (value ?? "").trim();
+  return /^[A-Za-z0-9_-]{8,128}$/.test(key) ? { "Idempotency-Key": key } : {};
+}
+
+/**
+ * POST /api/proxy/stores/:id/pos/sales (Sprint 10, S10-B4): the counter sale, with the browser's Idempotency-Key forwarded (one key per finish attempt, the
+ * same key on a retry), so a double click or a lost answer never makes two sales.
+ */
+export function proxyStorePosSale(req: NextRequest, id: string) {
+  return proxyPost(req, `/api/stores/${encodeURIComponent(id)}/pos/sales`, {
+    auth: "dashboard",
+    storeScope: "required",
+    bindStore: false,
+    logScope: "[proxy store pos sale]",
+    guard: ownStoreGuard(id),
+    headers: forwardedIdempotencyKey(req.headers.get("idempotency-key")),
+    body: objectBody,
+  });
+}
+
+/** PUT /api/proxy/stores/:id/<tail> with the browser's JSON body (the manager PIN, Sprint 10). Nothing of the body is logged. */
+export function proxyStorePutBody(req: NextRequest, id: string, tail: string, logScope: string) {
+  return proxyToBackend(req, {
+    path: `/api/stores/${encodeURIComponent(id)}/${tail}`,
+    method: "PUT",
+    auth: "dashboard",
+    storeScope: "required",
+    bindStore: false,
+    logScope,
+    guard: ownStoreGuard(id),
+    body: objectBody,
   });
 }

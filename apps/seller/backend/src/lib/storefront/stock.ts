@@ -59,11 +59,15 @@ export async function reserveStock(
   variantId: string,
   qty: number,
   orderId?: string,
+  /** Sprint 10 (S10-B3): a counter sale passes the POS product rule (sold at the counter, not online) and its own movement reason. */
+  options: { filter?: Record<string, unknown>; reason?: string } = {},
 ): Promise<{ deducted: boolean; pageChanged: boolean }> {
   const owner = { _id: productId, ...liveProductFilter(storeId) };
+  // Sprint 10 (S10-B3): a counter sale matches the POS product rule instead (sold at the counter); an online order keeps the live rule above.
+  const match = options.filter ? { _id: productId, ...options.filter } : owner;
 
   const after = (await Product.findOneAndUpdate(
-    { ...owner, variants: { $elemMatch: { _id: variantId, trackQuantity: true, stockQuantity: { $gte: qty } } } },
+    { ...match, variants: { $elemMatch: { _id: variantId, trackQuantity: true, stockQuantity: { $gte: qty } } } },
     { $inc: { 'variants.$.stockQuantity': -qty } },
     { new: true },
   )
@@ -72,14 +76,14 @@ export async function reserveStock(
 
   if (after) {
     const remaining = stockOf(after, variantId);
-    await recordMovement(storeId, productId, variantId, remaining, -qty, 'storefront_order', null, orderId);
+    await recordMovement(storeId, productId, variantId, remaining, -qty, options.reason ?? 'storefront_order', null, orderId);
     return { deducted: true, pageChanged: remaining !== null && stockShownChanged(remaining + qty, remaining) };
   }
 
-  const untracked = await Product.exists({ ...owner, variants: { $elemMatch: { _id: variantId, trackQuantity: false } } });
+  const untracked = await Product.exists({ ...match, variants: { $elemMatch: { _id: variantId, trackQuantity: false } } });
   if (untracked) return { deducted: false, pageChanged: false };
 
-  const live = await Product.exists({ ...owner, variants: { $elemMatch: { _id: variantId } } });
+  const live = await Product.exists({ ...match, variants: { $elemMatch: { _id: variantId } } });
   throw live ? outOfStock(productId, variantId) : productUnavailable(productId);
 }
 

@@ -123,4 +123,6 @@ test("Sprint 10: a cashier reads products and stock but cannot add, import or ex
   const page = readFileSync(join(process.cwd(), "app", "(dashboard)", "s", "[storeId]", "products", "page.tsx"), "utf8");
   assert.match(page, /canExport \? <Button/);
   assert.match(page, /canWrite \? <Button variant="clay" /);
+  const sidebar = readFileSync(join(process.cwd(), "components", "dashboard", "DashboardSidebar.tsx"), "utf8");
+  assert.match(sidebar, /roleCan\(activeStore\.role, "products\.write"\) && \(\s*<SidebarMenuItem>\s*<PreviewStoreButton/, "the Preview button follows products.write (no cashier)");
 });

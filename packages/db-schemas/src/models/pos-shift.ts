@@ -23,6 +23,8 @@ export interface IPosShift {
   openedAt: Date;
   countedCash: number | null;
   cashSales: number | null;
+  /** S10-B3: cash paid out of the drawer during the shift (cash refunds, voids of earlier shifts' sales). Null on a shift closed before B3. */
+  cashOut: number | null;
   expectedCash: number | null;
   difference: number | null;
   closedAt: Date | null;
@@ -46,7 +48,9 @@ const PosShiftSchema = new Schema<IPosShift>(
     openedAt: { type: Date, required: true },
     countedCash: { type: Number, default: null, min: 0, validate: wholeRupees },
     cashSales: { type: Number, default: null, min: 0, validate: wholeRupees },
-    expectedCash: { type: Number, default: null, min: 0, validate: wholeRupees },
+    cashOut: { type: Number, default: null, min: 0, validate: wholeRupees },
+    // No minimum (S10-B3): cash paid out for an earlier day's sale can take the expected cash below zero.
+    expectedCash: { type: Number, default: null, validate: wholeRupees },
     difference: { type: Number, default: null, validate: wholeRupees },
     closedAt: { type: Date, default: null },
     closedBy: { type: Schema.Types.ObjectId, ref: 'User', default: null },

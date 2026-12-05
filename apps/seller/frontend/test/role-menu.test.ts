@@ -18,6 +18,8 @@ const MENU_CAPABILITY: Record<string, string> = {
   "/categories": "categories.read",
   "/media": "media.read",
   "/orders": "orders.read",
+  // Sprint 10 (S10-B4): the counter.
+  "/pos": "pos.sell",
   "/inbox": "contact.read",
   "/customers": "customers.read",
   "/blocklist": "blocklist.manage",
@@ -66,9 +68,9 @@ test("the owner sees every item; a manager every item but the owner-only ones (e
   assert.deepEqual(all.filter((href) => roleSeesMenu("support", href)).sort(), ["/", "/account", "/customers", "/inbox", "/orders", "/returns", "/reviews", "/support"]);
 });
 
-test("Sprint 10: a cashier sees only the home, products and stock items plus the account pages (no orders, customers, settings, earnings, team or API keys)", () => {
+test("Sprint 10: a cashier sees only the home, products, stock and POS items plus the account pages (no orders, customers, settings, earnings, team or API keys)", () => {
   const all = Object.keys(MENU_ROLES);
-  assert.deepEqual(all.filter((href) => roleSeesMenu("cashier", href)).sort(), ["/", "/account", "/inventory", "/products", "/support"]);
+  assert.deepEqual(all.filter((href) => roleSeesMenu("cashier", href)).sort(), ["/", "/account", "/inventory", "/pos", "/products", "/support"]);
 });
 
 test("a store without a role (an older backend) is the owner's; an unknown role, and an href nobody listed, see nothing", () => {

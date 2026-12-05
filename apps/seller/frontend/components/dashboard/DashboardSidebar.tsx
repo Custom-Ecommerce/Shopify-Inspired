@@ -24,6 +24,7 @@ import { Button } from "@/components/ui/button";
 import { useDashboard, useStoreHref } from "@/lib/dashboard-context";
 import { storeBasePath } from "@/lib/store-routes";
 import { roleSeesMenu } from "@/lib/role-menu";
+import { roleCan } from "@/lib/role-access";
 import { useStoreFetch } from "@/lib/hooks/use-store-fetch";
 import { fetchUnreadCount, unreadBadge } from "@/lib/support";
 import {
@@ -54,6 +55,7 @@ import {
   LifeBuoy,
   KeyRound,
   UsersRound,
+  Store,
 } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
@@ -77,6 +79,7 @@ export const NAV_GROUPS = [
       // Sprint 7 (S7-B2): the store's pictures and videos, with where each is used.
       { href: "/media", label: "Media", icon: Images },
       { href: "/orders", label: "Orders", icon: ShoppingCart },
+      { href: "/pos", label: "POS", icon: Store },
       // Sprint 7 (S7-B4): messages shoppers sent through the store's contact form, with the unread count.
       { href: "/inbox", label: "Inbox", icon: MessageSquare },
       // Sprint 5 EP-10.US02: the customers who ordered, with private notes.
@@ -227,7 +230,7 @@ export function DashboardSidebar() {
 
       <SidebarFooter className="px-2 pb-3">
         <SidebarMenu className="gap-2">
-          {activeStore && (
+          {activeStore && roleCan(activeStore.role, "products.write") && (
             <SidebarMenuItem>
               <PreviewStoreButton />
             </SidebarMenuItem>

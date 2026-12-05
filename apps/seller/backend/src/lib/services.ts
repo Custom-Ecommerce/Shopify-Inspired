@@ -101,6 +101,7 @@ export const ApiKey = db.ApiKey;
 // Sprint 10 (EP-34.US02, D-124): the manager PIN (hash only) and the cash shifts of the POS.
 export const PosManagerPin = db.PosManagerPin;
 export const PosShift = db.PosShift;
+export const PosReceiptCounter = db.PosReceiptCounter;
 // Sprint 4 EP-05 (D-088): the new commission ledger. The old commissionLedger is never used from the seller backend.
 export const CommissionEntry = db.CommissionEntry;
 // Sprint 4 EP-05.US03 (D-090): payouts to stores, settled against the ledger above.

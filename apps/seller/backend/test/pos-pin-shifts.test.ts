@@ -2,7 +2,7 @@ import { test, before, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import mongoose from 'mongoose';
 import { NextRequest } from 'next/server';
-import { AuditLog, Order, PosManagerPin, PosShift, Store, StoreMember, signSession } from '@/lib/services';
+import { AuditLog, Order, PosManagerPin, PosShift, Return, Store, StoreMember, signSession } from '@/lib/services';
 import { SELLER_AUDIENCE } from '@/lib/accounts';
 import { setMembershipLoader } from '../src/lib/data-plane';
 import { setSessionUserLoader } from '../src/lib/session-user';
@@ -81,7 +81,8 @@ beforeEach(() => {
     hFind: H.find,
     hFindOne: H.findOne,
     hFOAU: H.findOneAndUpdate,
-    oAggregate: O.aggregate,
+    oFind: O.find,
+    rFind: (Return as any).find,
     aCreate: A.create,
   };
   (mongoose as any).connect = async () => mongoose;
@@ -131,11 +132,9 @@ beforeEach(() => {
     row.revision += 1;
     return { ...row };
   });
-  O.aggregate = async (stages: Row[]) => {
-    const m = stages[0]!.$match;
-    const hit = orders.filter((o) => same(o.store, m.store) && same(o.posShift, m.posShift) && o.channel === m.channel && o.paymentMethod === m.paymentMethod && o.status !== m.status.$ne);
-    return hit.length === 0 ? [] : [{ _id: null, total: hit.reduce((sum, o) => sum + o.total, 0) }];
-  };
+  // S10-B3: the drawer reads the shift's POS orders (and the voids and cash refunds paid out of it; none here) and sums their cash itself.
+  O.find = (filter: Row) => chain(() => orders.filter((o) => same(o.store, filter.store) && o.channel === filter.channel && (filter.posShift === undefined || same(o.posShift, filter.posShift)) && (filter.voidShift === undefined || same(o.voidShift, filter.voidShift))));
+  (Return as any).find = () => chain(() => []);
   A.create = async (doc: Row) => {
     audits.push(doc);
     return { _id: newId() };
@@ -151,7 +150,8 @@ beforeEach(() => {
     H.find = saved.hFind;
     H.findOne = saved.hFindOne;
     H.findOneAndUpdate = saved.hFOAU;
-    O.aggregate = saved.oAggregate;
+    O.find = saved.oFind;
+    (Return as any).find = saved.rFind;
     A.create = saved.aCreate;
     setSessionUserLoader(null);
     setMembershipLoader(null);
