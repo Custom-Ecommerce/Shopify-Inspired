@@ -104,7 +104,7 @@ function ReceiptContent() {
   const stateText = ready ? receiptStateText(ready.receipt) : null;
 
   return (
-    <div className="pr-root flex min-w-0 flex-col gap-4 p-4 sm:p-8">
+    <div className="pr-root flex min-w-0 flex-col gap-4">
       {/* Raw on purpose: React would escape > and " in text children. The CSS is fixed; only the paper varies, from a closed set. */}
       <style dangerouslySetInnerHTML={{ __html: receiptPageStyles(paper) }} />
 

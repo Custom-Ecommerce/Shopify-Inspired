@@ -77,7 +77,7 @@ export function ProductsView() {
       header: "Store",
       className: "hidden md:table-cell",
       cell: (product) => (
-        <button type="button" className="block max-w-32 truncate text-left text-primary underline-offset-4 hover:underline xl:max-w-48" onClick={() => go({ ...state, storeId: product.storeId, page: 1 })}>
+        <button type="button" className="block max-w-32 truncate text-left text-primary-ink underline-offset-4 hover:underline xl:max-w-48" onClick={() => go({ ...state, storeId: product.storeId, page: 1 })}>
           {product.storeName ?? product.storeId}
         </button>
       ),
@@ -114,7 +114,7 @@ export function ProductsView() {
   const filtered = state.q !== "" || state.status !== "" || state.storeId !== "";
 
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-6">
+    <div className="flex min-w-0 flex-col gap-6">
       <div>
         <h2 className="font-heading mb-1 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">Products</h2>
         <p className="text-sm text-muted-foreground">Every product on the platform. You can take one down, delete it, or restore it, but not edit it.</p>

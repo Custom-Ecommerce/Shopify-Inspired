@@ -24,7 +24,7 @@ export function FormAlert({ tone, children }: { tone: "error" | "success" | "inf
     tone === "error"
       ? "border-destructive/30 bg-destructive/10 text-destructive"
       : tone === "success"
-        ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+        ? "border-success/30 bg-success/10 text-success"
         : "border-border bg-muted/50 text-foreground";
   return (
     <div role={tone === "error" ? "alert" : "status"} aria-live="polite" className={`rounded-xl border px-4 py-3 text-sm ${style}`}>

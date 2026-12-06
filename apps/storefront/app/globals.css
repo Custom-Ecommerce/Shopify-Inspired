@@ -138,6 +138,9 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  /* Sprint 15a: the two colours the platform themes add for marketing text and focus (text-primary-ink, ring-focus-ring). Stores never use them. */
+  --color-primary-ink: var(--primary-ink);
+  --color-focus-ring: var(--focus-ring);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);

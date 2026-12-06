@@ -100,7 +100,7 @@ export default function DashboardCustomerPage() {
 
   if (notFound) {
     return (
-      <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 p-4 sm:p-6">
+      <div className="flex min-w-0 flex-col gap-6">
         <BackLink to={listHref} />
         <FormAlert tone="info">This customer was not found in your store.</FormAlert>
       </div>
@@ -108,7 +108,7 @@ export default function DashboardCustomerPage() {
   }
   if (detail === null) {
     return (
-      <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 p-4 sm:p-6">
+      <div className="flex min-w-0 flex-col gap-6">
         <BackLink to={listHref} />
         {error ? (
           <FormAlert tone="error">
@@ -173,16 +173,16 @@ export default function DashboardCustomerPage() {
   ];
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl min-w-0 flex-col gap-5 p-4 sm:p-6">
+    <div className="flex min-w-0 flex-col gap-6">
       <BackLink to={listHref} />
 
-      <PageHeader title={displayName(detail.name, detail.phone, detail.email)} description={[displayPhone(detail.phone), detail.email].filter(Boolean).join(" · ")} className="mb-0">
+      <PageHeader title={displayName(detail.name, detail.phone, detail.email)} description={[displayPhone(detail.phone), detail.email].filter(Boolean).join(" · ")}>
         {wa !== null ? (
           <a
             href={wa}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 text-sm font-semibold text-white hover:bg-emerald-700 sm:w-auto"
+            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-success px-4 text-sm font-semibold text-success-foreground hover:bg-success/90 sm:w-auto"
           >
             <MessageCircle className="size-4" aria-hidden="true" />
             WhatsApp

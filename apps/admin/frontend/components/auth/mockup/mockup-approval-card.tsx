@@ -9,8 +9,8 @@ export function MockupApprovalCard({ className }: { className?: string }) {
   return (
     <div className={cn("w-full rounded-2xl border border-border bg-card/90 p-3.5 text-left text-card-foreground shadow-md", className)}>
       <div className="flex items-center gap-3">
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary/10">
-          <Store className="size-4 text-primary" aria-hidden="true" />
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-primary-ink/20 bg-primary/10">
+          <Store className="size-4 text-primary-ink" aria-hidden="true" />
         </span>
 
         <div className="min-w-0 flex-1">

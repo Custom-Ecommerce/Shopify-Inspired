@@ -45,6 +45,8 @@ export const ADMIN_CAPABILITIES = [
   'referrals.read',
   // S11-B9c (D-132): the announcement bar on every seller storefront. Owner level only: no other level lists it.
   'platform_banner.write',
+  // Sprint 15a: which of the four platform themes the seller portal, the admin console and the marketing site use by default. Owner level only.
+  'settings.appearance.write',
 ] as const;
 export type AdminCapability = (typeof ADMIN_CAPABILITIES)[number];
 

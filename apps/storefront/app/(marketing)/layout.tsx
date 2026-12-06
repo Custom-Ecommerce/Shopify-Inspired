@@ -2,6 +2,9 @@ import React from 'react';
 import { SiteHeader } from '@/components/marketing/layout/site-header';
 import { SiteFooter } from '@/components/marketing/layout/site-footer';
 import { AppProviders } from '@/context/app-providers';
+// Sprint 15a: the four platform themes (amber-minimal, caffeine, candyland, claude). Loaded for the marketing routes only; a seller's store never gets this CSS,
+// and its <html data-theme> is its own slug, so nothing here can reach it.
+import '@markaz/design-tokens/css/themes.css';
 
 export default function MarketingLayout({ children }: { children: React.ReactNode }) {
   // S11-B9d1: the platform's light/dark provider (next-themes) belongs to the marketing site only. On a seller's store it wrote the DEVICE's mode on <html>

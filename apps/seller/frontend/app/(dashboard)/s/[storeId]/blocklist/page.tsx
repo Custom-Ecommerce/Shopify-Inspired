@@ -124,12 +124,12 @@ export default function BlocklistPage() {
   const label = (row: BlockedContactRow): string => (row.kind === "phone" ? displayPhone(row.value) : row.value);
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl min-w-0 flex-col gap-5 p-4 sm:p-6">
+    <div className="flex min-w-0 flex-col gap-6">
       <Link href={storeHref(storeId, "/store?tab=fraud")} className="inline-flex min-h-11 w-fit items-center gap-2 text-sm text-muted-foreground underline-offset-4 hover:underline">
         <ArrowLeft className="size-4" aria-hidden="true" />
         Fraud settings
       </Link>
-      <PageHeader title="Blocklist" description="A blocked phone or email cannot place an order in your store. The shopper is only told to contact the store." className="mb-0" />
+      <PageHeader title="Blocklist" description="A blocked phone or email cannot place an order in your store. The shopper is only told to contact the store." />
 
       <SectionCard title="Block a phone or email">
         <form onSubmit={add} className="flex flex-col gap-4" noValidate>
@@ -137,7 +137,7 @@ export default function BlocklistPage() {
             <legend className="mb-1 text-sm font-medium">Block a</legend>
             <div className="flex flex-wrap gap-2">
               {(["phone", "email"] as const).map((option) => (
-                <label key={option} className={"inline-flex min-h-11 cursor-pointer items-center rounded-lg border px-3 text-sm " + (kind === option ? "border-primary bg-primary/10 font-medium" : "")}>
+                <label key={option} className={"inline-flex min-h-11 cursor-pointer items-center rounded-lg border px-3 text-sm " + (kind === option ? "border-primary-ink bg-primary/10 font-medium" : "")}>
                   <input type="radio" name="blockKind" className="sr-only" checked={kind === option} onChange={() => setKind(option)} />
                   {option === "phone" ? "Phone number" : "Email address"}
                 </label>

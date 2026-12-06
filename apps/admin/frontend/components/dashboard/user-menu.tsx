@@ -2,8 +2,12 @@
 
 // SIGN_OUT_CHECKED: the redirect happens only after the server confirms the cookie is cleared.
 import { useEffect, useRef, useState } from "react";
+import { useTheme } from "next-themes";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { LogOut } from "lucide-react";
+import { LogOut, Monitor, Moon, Sun, UserRound } from "lucide-react";
+import { THEMES, isThemeId, type ColorMode, type ThemeId } from "@markaz/design-tokens";
+import { chooseTheme, clearThemeChoice, rememberMode, savedThemeChoice } from "@markaz/design-tokens/client";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -14,6 +18,16 @@ export function UserMenu({ user }: { user: SessionUser }) {
   const [open, setOpen] = useState(false);
   const [pending, setPending] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const { theme: mode, setTheme } = useTheme();
+  // Sprint 15a: which of the four platform themes is on <html> (read after mount: the server chose it from the cookie or the platform default).
+  const [themeId, setThemeId] = useState<ThemeId | "">("");
+  // Whether this browser has its own choice (the cookie), so "Use platform default" is only offered when it would change something.
+  const [own, setOwn] = useState(false);
+  useEffect(() => {
+    const current = document.documentElement.getAttribute("data-theme");
+    setThemeId(isThemeId(current) ? current : "");
+    setOwn(savedThemeChoice().theme !== null);
+  }, [open]);
   const triggerRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -59,16 +73,80 @@ export function UserMenu({ user }: { user: SessionUser }) {
   return (
     <div ref={ref} className="relative">
       <Button ref={triggerRef} variant="ghost" size="icon" aria-label="Account menu" aria-controls="account-panel" aria-expanded={open} onClick={() => setOpen((value) => !value)}>
-        <span className="flex size-8 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary">{initials}</span>
+        <span className="flex size-8 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary-ink">{initials}</span>
       </Button>
       {open ? (
-        <div id="account-panel" role="group" aria-label="Account" className="absolute right-0 z-50 mt-2 w-56 rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-sm">
+        <div id="account-panel" role="group" aria-label="Account" className="absolute right-0 z-50 mt-2 w-60 rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-sm">
           <div className="flex flex-col gap-0.5 px-2 py-1.5">
             <p className="truncate text-sm font-medium">{user.name}</p>
             <p className="truncate text-xs text-muted-foreground">{user.email}</p>
             <Badge variant="secondary" className="mt-2 w-fit">
               Operator
             </Badge>
+          </div>
+          <div role="separator" className="-mx-1 my-1 h-px bg-border" />
+          <Link
+            href="/account"
+            className="flex min-h-9 items-center gap-2 rounded-md px-2 text-sm hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            onClick={() => setOpen(false)}
+          >
+            <UserRound className="size-3.5" aria-hidden="true" />
+            Account
+          </Link>
+          <div role="separator" className="-mx-1 my-1 h-px bg-border" />
+          <p id="theme-menu-label" className="px-2 py-1 text-xs font-medium text-muted-foreground">Appearance</p>
+          <div role="radiogroup" aria-labelledby="theme-menu-label" className="flex flex-col">
+            {THEMES.map((option) => (
+              <button
+                key={option.id}
+                type="button"
+                role="radio"
+                aria-checked={themeId === option.id}
+                className="flex min-h-9 items-center gap-2 rounded-md px-2 text-left text-sm hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring aria-checked:font-medium"
+                onClick={() => {
+                  chooseTheme(option.id);
+                  setThemeId(option.id);
+                  setOwn(true);
+                }}
+              >
+                <span aria-hidden="true" className="size-3.5 shrink-0 rounded-full border border-border" style={{ backgroundColor: option.preview.light[2] }} />
+                <span className="flex-1">{option.label}</span>
+                {themeId === option.id ? <span className="text-xs text-muted-foreground">Selected</span> : null}
+              </button>
+            ))}
+          </div>
+          <button
+            type="button"
+            disabled={!own}
+            className="flex min-h-9 w-full items-center gap-2 rounded-md px-2 text-left text-sm hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default disabled:opacity-60 disabled:hover:bg-transparent"
+            onClick={() => {
+              const next = clearThemeChoice();
+              setThemeId(next);
+              setOwn(false);
+            }}
+          >
+            Use platform default
+          </button>
+          <div role="separator" className="-mx-1 my-1 h-px bg-border" />
+          <p id="mode-menu-label" className="px-2 py-1 text-xs font-medium text-muted-foreground">Mode</p>
+          <div role="radiogroup" aria-labelledby="mode-menu-label" className="flex flex-col">
+            {([["light", "Light", Sun], ["dark", "Dark", Moon], ["system", "System", Monitor]] as const).map(([value, label, Icon]) => (
+              <button
+                key={value}
+                type="button"
+                role="radio"
+                aria-checked={mode === value}
+                className="flex min-h-9 items-center gap-2 rounded-md px-2 text-left text-sm hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring aria-checked:font-medium"
+                onClick={() => {
+                  setTheme(value);
+                  rememberMode(value as ColorMode);
+                }}
+              >
+                <Icon className="size-3.5" aria-hidden="true" />
+                <span className="flex-1">{label}</span>
+                {mode === value ? <span className="text-xs text-muted-foreground">Selected</span> : null}
+              </button>
+            ))}
           </div>
           <div role="separator" className="-mx-1 my-1 h-px bg-border" />
           <Button variant="ghost" size="sm" className="w-full justify-start text-destructive hover:bg-destructive/10 hover:text-destructive" disabled={pending} onClick={signOut}>

@@ -42,7 +42,7 @@ export default function NewTicketPage() {
   }
 
   return (
-    <div className="p-4 sm:p-8">
+    <div className="flex min-w-0 flex-col gap-6">
       <PageHeader title="New ticket" description="Describe the problem. Include an order number if it is about an order." />
       <form onSubmit={submit} noValidate className="flex max-w-2xl flex-col gap-5" aria-busy={busy}>
         <div className="flex flex-col gap-2">

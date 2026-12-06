@@ -29,7 +29,7 @@ export function UsersView({ selfId = "" }: { selfId?: string }) {
   const users = data?.users ?? [];
 
   return (
-    <div className="mx-auto flex max-w-4xl flex-col gap-6">
+    <div className="flex min-w-0 flex-col gap-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="font-heading mb-1 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">Admin users</h2>

@@ -11,6 +11,7 @@ import { LoadingState } from "@/components/dashboard/shared/LoadingState";
 import { toast } from "sonner";
 import { PlanBanner } from "@/components/dashboard/PlanBanner";
 import { SubscriptionSection } from "@/components/dashboard/SubscriptionSection";
+import { PageHeader } from "@/components/layout/PageContainer";
 
 /*
  * Sprint 4 EP-04.US03.T03 (D-088): Stripe Connect is gone. Stripe does not serve Pakistani merchants, so card money is
@@ -51,8 +52,8 @@ function BillingContent() {
   }
 
   return (
-    <div className="flex-1 p-4 sm:p-8">
-      <h1 className="font-heading text-2xl font-semibold tracking-tight mb-6">Billing &amp; Payments</h1>
+    <div className="flex min-w-0 flex-col gap-6">
+      <PageHeader title="Billing & Payments" description="Your plan, how you pay for it, and the payment methods your customers can use." />
 
       <div className="flex max-w-2xl flex-col gap-6">
         {/* Sprint 6 EP-14.US02: the plan, its status and the usage bars. */}
@@ -64,7 +65,7 @@ function BillingContent() {
         <SectionCard title="Payment Methods" description="Choose how customers can pay for their orders on your store.">
           <div className="space-y-6">
             <div className="flex items-center justify-between gap-4">
-              <Label htmlFor="cod" className="flex flex-col gap-1">
+              <Label htmlFor="cod" className="flex flex-col items-start gap-1">
                 <span>Cash on Delivery</span>
                 <span className="font-normal text-sm text-muted-foreground">Customers pay the courier when the order is delivered.</span>
               </Label>
@@ -72,7 +73,7 @@ function BillingContent() {
             </div>
 
             <div className="flex items-center justify-between gap-4">
-              <Label htmlFor="card" className="flex flex-col gap-1">
+              <Label htmlFor="card" className="flex flex-col items-start gap-1">
                 <span>Card Payments</span>
                 <span className="font-normal text-sm text-muted-foreground">
                   Card money is collected by the platform and paid out to you after commission.

@@ -50,7 +50,7 @@ test("the menu entry needs referrals.read", () => {
 test("the page is read only and fits a 375 px screen", () => {
   const view = read("components/referrals/referrals-view.tsx");
   assert.doesNotMatch(view, /method:|useAdminMutation|<form/, "nothing is written");
-  assert.match(view, /w-full max-w-4xl min-w-0/);
+  assert.match(view, /flex min-w-0 flex-col gap-6/, "the width comes from the shared PageContainer");
   assert.match(view, /grid-cols-1 gap-3 sm:grid-cols-3/, "the filters stack on a phone");
   assert.match(view, /break-all/, "a long email wraps");
   assert.match(view, /min-h-11/);

@@ -139,8 +139,8 @@ export function StoreSettingsView() {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-4 sm:p-6">
-      <PageHeader title="Store Settings" description={settings?.profile.name ?? "Your store details, delivery, payments, theme and search."} className="mb-0" />
+    <div className="flex min-w-0 flex-col gap-6">
+      <PageHeader title="Store Settings" description={settings?.profile.name ?? "Your store details, delivery, payments, theme and search."} />
 
       {loadError ? (
         <FormAlert tone="error">

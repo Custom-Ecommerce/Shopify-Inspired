@@ -44,7 +44,7 @@ const COLUMNS: Array<Column<AdminAuditEntry>> = [
       const href = entityHref(entry.entity, entry.entityId);
       const label = entry.entity + " " + shortId(entry.entityId);
       return href ? (
-        <Link href={href} className="text-primary underline-offset-4 hover:underline">
+        <Link href={href} className="text-primary-ink underline-offset-4 hover:underline">
           {label}
         </Link>
       ) : (
@@ -98,7 +98,7 @@ export function AuditView({ canExport = false }: { canExport?: boolean }) {
   const filtered = state.q !== "" || state.action !== "";
 
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-6">
+    <div className="flex min-w-0 flex-col gap-6">
       <div>
         <h2 className="font-heading mb-1 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">Audit log</h2>
         <p className="text-sm text-muted-foreground">Every change made from the console, newest first. Entries cannot be edited or removed.</p>

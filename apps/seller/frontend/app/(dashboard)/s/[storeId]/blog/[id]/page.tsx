@@ -30,7 +30,7 @@ export default function EditArticlePage() {
   }, [params.id, storeFetch]);
 
   return (
-    <div className="p-4 sm:p-8">
+    <div className="flex min-w-0 flex-col gap-6">
       <PageHeader title="Edit Article" />
       {loading && <LoadingState />}
       {error && <ErrorState message={error} />}

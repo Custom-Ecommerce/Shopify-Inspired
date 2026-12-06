@@ -126,8 +126,8 @@ export default function DashboardCustomersPage() {
   const filtered = filters.q !== "" || filters.repeat || filters.hasEmail || filters.unsubscribed;
 
   return (
-    <div className="mx-auto flex w-full max-w-5xl min-w-0 flex-col gap-4 p-4 sm:p-6">
-      <PageHeader title="Customers" description="Everyone who ordered from your store, grouped by phone number. Keep a private note on each." className="mb-0">
+    <div className="flex min-w-0 flex-col gap-6">
+      <PageHeader title="Customers" description="Everyone who ordered from your store, grouped by phone number. Keep a private note on each.">
         <Button variant="clay-soft" className="min-h-11 w-full sm:w-auto" onClick={() => void exportCsv()} disabled={exporting} aria-busy={exporting}>
           {exporting ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <Download className="size-4" aria-hidden="true" />}
           Export CSV
@@ -163,7 +163,7 @@ export default function DashboardCustomersPage() {
               onClick={() => change({ [chip.key]: !filters[chip.key] })}
               className={
                 "inline-flex min-h-11 items-center rounded-full border px-4 text-sm " +
-                (filters[chip.key] ? "border-primary bg-primary/10 font-medium text-foreground" : "border-border text-muted-foreground")
+                (filters[chip.key] ? "border-primary-ink bg-primary/10 font-medium text-foreground" : "border-border text-muted-foreground")
               }
             >
               {chip.label}

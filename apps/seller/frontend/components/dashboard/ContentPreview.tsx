@@ -18,7 +18,7 @@ function Inline({ nodes }: { nodes: InlineNode[] }): ReactNode {
         return <em key={index}><Inline nodes={node.children} /></em>;
       case "link":
         return (
-          <a key={index} href={node.href} target="_blank" rel="noopener noreferrer nofollow" className="text-primary underline underline-offset-2">
+          <a key={index} href={node.href} target="_blank" rel="noopener noreferrer nofollow" className="text-primary-ink underline underline-offset-2">
             <Inline nodes={node.children} />
           </a>
         );

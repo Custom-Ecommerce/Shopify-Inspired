@@ -1,0 +1,59 @@
+/* amber-minimal: our accessibility fixes on top of themes/upstream/amber-minimal.css. Every line says why. The numbers are checked by scripts/check-contrast.mjs. */
+
+[data-theme="amber-minimal"] {
+  /* Fonts: Inter and JetBrains Mono, self-hosted (lib/fonts.ts in each app sets --font-inter and --font-jetbrains-mono). The fallback keeps text readable if the class is missing. */
+  --font-sans: var(--font-inter, Inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--font-jetbrains-mono, "JetBrains Mono"), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* The amber fill is 2.1:1 on white, so it cannot be text, a link or a focus ring. primary-ink is the same hue, darker: 4.5:1+ as text. */
+  --primary-ink: oklch(0.5400 0.1500 70.0804);
+  /* Focus ring and ring: 3:1+ on the page and on cards (upstream ring was the amber fill, 2.15:1). */
+  --focus-ring: var(--primary-ink);
+  --ring: var(--primary-ink);
+  --sidebar-ring: var(--primary-ink);
+  /* Upstream put white text on the amber sidebar-primary (2.15:1). Dark text on amber is 9:1+. */
+  --sidebar-primary-foreground: var(--primary-foreground);
+
+  /* Upstream destructive with white text is 3.76:1. A darker red takes white text at 4.5:1+ and is also readable as text on the page. */
+  --destructive: oklch(0.5125 0.1700 25.3313);
+  --destructive-foreground: oklch(1 0 0);
+  /* Status colours the theme lacks. Each fill is 4.5:1+ with its foreground AND on the page, so bg-success and text-success are both safe. Hues stay clear of the amber primary (hue 70). */
+  --success: oklch(0.4725 0.1400 152);
+  --success-foreground: oklch(1 0 0);
+  --warning: oklch(0.4875 0.1250 100);
+  --warning-foreground: oklch(1 0 0);
+  --info: oklch(0.4825 0.1500 245);
+  --info-foreground: oklch(1 0 0);
+
+  /* Upstream border and input are 1.24:1 on white: cards and fields have no visible edge. Borders 1.7:1 (decorative), inputs 3:1+ (WCAG 1.4.11). */
+  --border: oklch(0.8276 0.0058 264.5313);
+  --input: oklch(0.6576 0.0058 264.5313);
+  --sidebar-border: oklch(0.8126 0.0058 264.5313);
+}
+
+[data-theme="amber-minimal"].dark {
+  /* Upstream repeats --font-sans and --font-mono in its dark block with bare names, which (being more specific than the light block) would undo the self-hosted fonts in dark mode. Same values as light. */
+  --font-sans: var(--font-inter, Inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--font-jetbrains-mono, "JetBrains Mono"), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* In dark mode the amber fill is already light enough: 7:1+ on the page. */
+  --primary-ink: oklch(0.7686 0.1500 70.0804);
+  --focus-ring: var(--primary-ink);
+  --ring: var(--primary-ink);
+  --sidebar-ring: var(--primary-ink);
+  --sidebar-primary-foreground: var(--primary-foreground);
+
+  /* Dark mode flips: a lighter fill with near-black text, still 4.5:1+ both ways. */
+  --destructive: oklch(0.7900 0.1700 25.3313);
+  --destructive-foreground: oklch(0.1600 0.0200 25.3313);
+  --success: oklch(0.7200 0.1400 152);
+  --success-foreground: oklch(0.1600 0.0200 152);
+  --warning: oklch(0.7325 0.1250 100);
+  --warning-foreground: oklch(0.1600 0.0200 100);
+  --info: oklch(0.7325 0.1500 245);
+  --info-foreground: oklch(0.1600 0.0200 245);
+
+  /* Upstream input was 1.73:1 on the dark page, the same as border. Fields need 3:1 on the page and on cards (cards are lighter in dark mode). Border 1.5:1+ on cards. */
+  --input: oklch(0.5700 0 0);
+  --border: oklch(0.4000 0 0);
+}

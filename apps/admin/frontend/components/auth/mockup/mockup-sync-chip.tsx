@@ -8,8 +8,8 @@ import { cn } from "@/lib/utils";
 export function MockupSyncChip({ className }: { className?: string }) {
   return (
     <div className={cn("flex items-center gap-3 rounded-full border border-border bg-card/90 py-2 pl-2 pr-5 text-left text-card-foreground shadow-md", className)}>
-      <span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-primary/20 bg-primary/10">
-        <RefreshCw className="size-4 text-primary" aria-hidden="true" />
+      <span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-primary-ink/20 bg-primary/10">
+        <RefreshCw className="size-4 text-primary-ink" aria-hidden="true" />
       </span>
 
       <div className="flex min-w-0 flex-col">

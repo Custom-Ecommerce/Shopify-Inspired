@@ -38,7 +38,7 @@ export function ContactView() {
   const { data, error, loading, refetch } = useAdminFetch(async () => unwrap(await fetchContactMessages(state)), [state.page, state.status]);
 
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-6">
+    <div className="flex min-w-0 flex-col gap-6">
       <div>
         <h2 className="font-heading mb-1 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">Contact messages</h2>
         <p className="text-sm text-muted-foreground">Messages from the platform's contact form, read only.</p>

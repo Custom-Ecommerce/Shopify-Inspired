@@ -77,7 +77,7 @@ export function ReviewsView() {
       header: "Store",
       className: "hidden md:table-cell",
       cell: (review) => (
-        <button type="button" className="block max-w-32 truncate text-left text-primary underline-offset-4 hover:underline xl:max-w-48" onClick={() => go({ ...state, storeId: review.storeId, page: 1 })}>
+        <button type="button" className="block max-w-32 truncate text-left text-primary-ink underline-offset-4 hover:underline xl:max-w-48" onClick={() => go({ ...state, storeId: review.storeId, page: 1 })}>
           {review.storeName ?? review.storeId}
         </button>
       ),
@@ -110,7 +110,7 @@ export function ReviewsView() {
   const filtered = state.status !== "" || state.storeId !== "";
 
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-6">
+    <div className="flex min-w-0 flex-col gap-6">
       <div>
         <h2 className="font-heading mb-1 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">Reviews</h2>
         <p className="text-sm text-muted-foreground">Every review on the platform. You can hide one with a reason or show it again, but not edit it.</p>

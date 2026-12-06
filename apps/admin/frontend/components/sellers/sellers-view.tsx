@@ -41,7 +41,7 @@ const COLUMNS: Array<Column<AdminSellerListItem>> = [
         <ul className="flex min-w-0 flex-col gap-1" aria-label={"Stores of " + seller.name}>
           {seller.stores.map((store) => (
             <li key={store.id} className="flex min-w-0 flex-wrap items-center gap-2">
-              <Link href={"/stores/" + store.id} className="truncate text-primary underline-offset-4 hover:underline">
+              <Link href={"/stores/" + store.id} className="truncate text-primary-ink underline-offset-4 hover:underline">
                 {store.name}
               </Link>
               <StatusBadge status={store.status} />
@@ -137,7 +137,7 @@ export function SellersView() {
   );
 
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-6">
+    <div className="flex min-w-0 flex-col gap-6">
       <div>
         <h2 className="font-heading mb-1 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">Sellers</h2>
         <p className="text-sm text-muted-foreground">Every seller account on the platform, with the stores they own.</p>

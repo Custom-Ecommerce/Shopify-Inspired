@@ -50,7 +50,7 @@ export function PlanBanner({ compact = false }: { compact?: boolean }) {
       className={cn("rounded-2xl border p-4", attention ? "border-warning/60 bg-warning/10" : "border-border bg-card")}
     >
       <div className="flex items-start gap-3">
-        {attention ? <AlertTriangle className="mt-0.5 size-5 shrink-0" aria-hidden /> : <Sparkles className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />}
+        {attention ? <AlertTriangle className="mt-0.5 size-5 shrink-0" aria-hidden /> : <Sparkles className="mt-0.5 size-5 shrink-0 text-primary-ink" aria-hidden />}
         <div className="min-w-0">
           <p className="text-sm font-semibold">{text.headline}</p>
           <p className="text-sm text-muted-foreground">{text.detail}</p>

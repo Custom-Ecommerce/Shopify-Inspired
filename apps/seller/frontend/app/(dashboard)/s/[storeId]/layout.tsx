@@ -31,6 +31,7 @@ import { VerifyEmailBanner } from "@/components/dashboard/VerifyEmailBanner";
 import { UpgradeDialogHost } from "@/components/dashboard/UpgradeDialog";
 import { canUse, showsVerifyEmailBanner } from "@/lib/role-access";
 import { RoleGate } from "@/components/dashboard/RoleGate";
+import { PageShell } from "@/components/layout/PageShell";
 import { storeHref } from "@/lib/store-routes";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Separator } from "@/components/ui/separator";
@@ -88,7 +89,7 @@ export default async function StoreDashboardLayout({
           <div
             role="alert"
             aria-live="assertive"
-            className="fixed inset-x-0 top-0 z-50 flex h-10 items-center justify-center gap-2 bg-destructive px-4 text-center text-sm font-semibold text-white shadow-md"
+            className="fixed inset-x-0 top-0 z-50 flex h-10 items-center justify-center gap-2 bg-destructive px-4 text-center text-sm font-semibold text-destructive-foreground shadow-md"
           >
             <AlertTriangle className="size-4 shrink-0" aria-hidden="true" />
             <span>Your account or store is currently suspended. Write access is disabled.</span>
@@ -116,13 +117,15 @@ export default async function StoreDashboardLayout({
               </div>
             </header>
 
-            {/* Main content: PageContainer applied per-page (blueprint §4.6).
-                Pages stop adding their own p-8 once migrated. */}
+            {/* Main content. Sprint 15a: PageShell mounts the ONE PageContainer (padding, max-width, section gap) for every page, by route (lib/page-layout.ts).
+                A page must not set its own outer padding, margin or max-width. */}
             <div className="flex min-w-0 flex-1 flex-col">
               {/* Sprint 4 EP-08.US02.T02: an unverified seller can prepare the store but not go live or be paid. */}
               {showsVerifyEmailBanner(activeStore.role, user.emailVerified) ? <VerifyEmailBanner email={user.email} /> : null}
               <DashboardDataProvider key={activeStore.id}>
-                <RoleGate role={activeStore.role}>{children}</RoleGate>
+                <PageShell>
+                  <RoleGate role={activeStore.role}>{children}</RoleGate>
+                </PageShell>
               </DashboardDataProvider>
               {/* Sprint 6 EP-14: opens when any add is refused with PLAN_LIMIT_REACHED (product form, duplicate, restore). */}
               <UpgradeDialogHost billingHref={canUse(activeStore.role, "billing") ? storeHref(activeStore.id, "/billing") : null} />

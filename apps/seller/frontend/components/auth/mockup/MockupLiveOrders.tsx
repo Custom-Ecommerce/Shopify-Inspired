@@ -40,7 +40,7 @@ export function MockupLiveOrders({ className }: { className?: string }) {
                   Completed
                 </span>
               ) : (
-                <span className="text-[9px] font-medium text-primary uppercase tracking-wider flex items-center gap-1">
+                <span className="text-[9px] font-medium text-primary-ink uppercase tracking-wider flex items-center gap-1">
                   <span className="size-1.5 rounded-full bg-primary" />
                   Processing
                 </span>

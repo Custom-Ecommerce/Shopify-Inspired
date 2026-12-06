@@ -63,7 +63,7 @@ export default async function DashboardProductsPage({
   const isFiltered = q !== "" || status !== "all";
 
   return (
-    <div className="p-6 sm:p-8">
+    <div className="flex min-w-0 flex-col gap-6">
       <PageHeader title="Products">
         {canWrite ? <Button variant="clay-soft" render={<Link href={storeHref(storeId, "/products/import")} />}>Import CSV</Button> : null}
         {canExport ? <Button variant="clay-soft" render={<a href={`/api/dashboard/products/export?storeId=${encodeURIComponent(storeId)}`} />}>Export CSV</Button> : null}

@@ -68,7 +68,7 @@ export function PaymentsView() {
   }, [data]);
 
   return (
-    <div className="mx-auto flex max-w-4xl flex-col gap-6">
+    <div className="flex min-w-0 flex-col gap-6">
       <div>
         <h2 className="font-heading mb-1 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">Subscription payments</h2>
         <p className="text-sm text-muted-foreground">
@@ -168,7 +168,7 @@ function PaymentCard({ payment, onAction }: { payment: AdminPayment; onAction: (
             <dt className="text-xs text-muted-foreground">Receipt</dt>
             <dd className="break-all">
               {proof !== null ? (
-                <a href={proof} target="_blank" rel="noopener noreferrer" className="text-primary underline-offset-4 hover:underline">
+                <a href={proof} target="_blank" rel="noopener noreferrer" className="text-primary-ink underline-offset-4 hover:underline">
                   {payment.proofUrl}
                 </a>
               ) : (

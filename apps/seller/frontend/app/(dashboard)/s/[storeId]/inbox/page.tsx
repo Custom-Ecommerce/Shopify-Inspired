@@ -52,7 +52,7 @@ export default function InboxPage() {
   }, [load]);
 
   return (
-    <div className="p-4 sm:p-8">
+    <div className="flex min-w-0 flex-col gap-6">
       <PageHeader title="Inbox" description="Messages from your store's contact form. Answer by email, or on WhatsApp when the shopper left only a phone number." />
 
       <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label="Filter by status">

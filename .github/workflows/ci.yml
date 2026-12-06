@@ -30,6 +30,10 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Every env name read in source is listed in the app's .env.example
         run: pnpm check:env
+      - name: Every dashboard page renders inside the one PageContainer (no page sets its own container, centring, max width, padding or margin)
+        run: pnpm check:page-wrappers
+      - name: Contrast of the four platform themes, light and dark
+        run: pnpm check:contrast
       - name: tsc --noEmit, packages/contracts first
         run: pnpm --filter @markaz/contracts run type-check
       - name: tsc --noEmit, every other workspace

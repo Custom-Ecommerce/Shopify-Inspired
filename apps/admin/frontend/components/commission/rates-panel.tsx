@@ -28,7 +28,7 @@ function columns(onChange: (store: AdminCommissionRateItem) => void, onReport: (
     key: "store",
     header: "Store",
     cell: (store) => (
-      <Link href={"/stores/" + store.id} className="block max-w-56 truncate text-primary underline-offset-4 hover:underline">
+      <Link href={"/stores/" + store.id} className="block max-w-56 truncate text-primary-ink underline-offset-4 hover:underline">
         {store.name}
       </Link>
     ),

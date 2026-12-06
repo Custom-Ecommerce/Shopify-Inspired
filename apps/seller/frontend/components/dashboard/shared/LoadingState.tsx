@@ -58,7 +58,7 @@ export function LoadingState({
         className
       )}
     >
-      <Loader2 className="size-8 animate-spin text-primary" aria-hidden="true" />
+      <Loader2 className="size-8 animate-spin text-primary-ink" aria-hidden="true" />
       <p className="text-sm font-medium">{message}</p>
     </div>
   );

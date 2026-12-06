@@ -1,3 +1,4 @@
+import { isThemeId, type ThemeId } from "@markaz/design-tokens";
 import { adminTrafficSchema, type AdminTraffic } from "@markaz/contracts/admin-traffic";
 import { adminReferralListSchema, type AdminReferralList } from "@markaz/contracts/admin-referrals";
 import { referralStateToQuery, type ReferralListState } from "@/lib/referrals";
@@ -264,6 +265,33 @@ export function getPlatformBanner(signal?: AbortSignal): Promise<AdminPlatformBa
 /** Saves the whole banner with the version it was loaded at (a clash is 409) and a reason. */
 export function updatePlatformBanner(input: PlatformBannerUpdateRequest): Promise<AdminPlatformBannerResponse> {
   return call("/api/storefront-banner", adminPlatformBannerResponseSchema as Parser<AdminPlatformBannerResponse>, { method: "PUT", body: JSON.stringify(input) });
+}
+
+/** Sprint 15a: the platform's default theme (Settings, Appearance). */
+export interface AdminPlatformTheme {
+  theme: ThemeId;
+  /** True when nobody has saved a theme yet. */
+  isDefault: boolean;
+  canEdit: boolean;
+  updatedAt: string | null;
+  updatedBy: string | null;
+}
+
+const platformThemeParser: Parser<AdminPlatformTheme> = {
+  safeParse(input) {
+    const v = input as Partial<AdminPlatformTheme> | null;
+    if (v === null || typeof v !== "object" || !isThemeId(v.theme) || typeof v.canEdit !== "boolean" || typeof v.isDefault !== "boolean") return { success: false };
+    return { success: true, data: { theme: v.theme, isDefault: v.isDefault, canEdit: v.canEdit, updatedAt: typeof v.updatedAt === "string" ? v.updatedAt : null, updatedBy: typeof v.updatedBy === "string" ? v.updatedBy : null } };
+  },
+};
+
+export function getPlatformTheme(signal?: AbortSignal): Promise<AdminPlatformTheme> {
+  return call("/api/platform-theme", platformThemeParser, { signal });
+}
+
+/** Saves the default theme (owner level only; anyone else gets 403). */
+export function updatePlatformTheme(theme: ThemeId): Promise<AdminPlatformTheme> {
+  return call("/api/platform-theme", platformThemeParser, { method: "PUT", body: JSON.stringify({ theme }) });
 }
 
 /** The platform's headline numbers: stores, sellers, ledger totals, and outbox health, in one call. */

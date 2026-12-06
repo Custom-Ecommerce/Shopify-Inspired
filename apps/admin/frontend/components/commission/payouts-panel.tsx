@@ -22,7 +22,7 @@ function columns(onPay: (row: PayoutBalanceRow) => void, onReport: (row: PayoutB
       key: "store",
       header: "Store",
       cell: (row) => (
-        <Link href={"/stores/" + row.storeId} className="block max-w-56 truncate text-primary underline-offset-4 hover:underline">
+        <Link href={"/stores/" + row.storeId} className="block max-w-56 truncate text-primary-ink underline-offset-4 hover:underline">
           {row.storeName}
         </Link>
       ),

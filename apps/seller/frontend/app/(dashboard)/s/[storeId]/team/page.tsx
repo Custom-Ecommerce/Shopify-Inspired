@@ -145,16 +145,16 @@ export default function TeamPage() {
 
   if (!owner) {
     return (
-      <div className="mx-auto flex w-full max-w-3xl flex-col gap-5 p-4 sm:p-6">
-        <PageHeader title="Team" className="mb-0" />
+      <div className="flex min-w-0 flex-col gap-6">
+        <PageHeader title="Team" />
         <p className="text-sm text-muted-foreground">Only the store owner can manage the team.</p>
       </div>
     );
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl min-w-0 flex-col gap-5 p-4 sm:p-6">
-      <PageHeader title="Team" description="People who can work in this store with you. Each has their own sign-in." className="mb-0" />
+    <div className="flex min-w-0 flex-col gap-6">
+      <PageHeader title="Team" description="People who can work in this store with you. Each has their own sign-in." />
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>

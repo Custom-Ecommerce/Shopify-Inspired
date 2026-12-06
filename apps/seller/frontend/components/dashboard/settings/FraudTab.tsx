@@ -64,7 +64,7 @@ export function FraudTab({ settings, save, onDirty }: TabProps) {
           {MODE_COPY.map((option) => (
             <label
               key={option.value}
-              className={"flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border p-3 text-sm " + (draft.mode === option.value ? "border-primary bg-primary/10" : "")}
+              className={"flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border p-3 text-sm " + (draft.mode === option.value ? "border-primary-ink bg-primary/10" : "")}
             >
               <input type="radio" name="codConfirmation" className="mt-1" checked={draft.mode === option.value} onChange={() => setDraft({ ...draft, mode: option.value })} />
               <span className="min-w-0">

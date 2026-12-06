@@ -162,7 +162,7 @@ test("the navigation has Inbox and Support, each with a page, and the breadcrumb
   for (const rel of ["inbox/page.tsx", "support/page.tsx", "support/new/page.tsx", "support/[id]/page.tsx"]) {
     assert.equal(existsSync(resolve(process.cwd(), "app/(dashboard)/s/[storeId]", rel)), true, rel);
   }
-  const crumbs = readFileSync(resolve(process.cwd(), "components/dashboard/shared/DashboardBreadcrumb.tsx"), "utf8");
+  const crumbs = readFileSync(resolve(process.cwd(), "lib/page-titles.ts"), "utf8");
   assert.ok(crumbs.includes('inbox: "Inbox"') && crumbs.includes('support: "Support"'));
 });
 
@@ -184,7 +184,7 @@ test("messages are shown as text, never as markup", () => {
 });
 
 test("at 375 px a long unbroken ticket subject wraps in the page header instead of widening the screen", () => {
-  const header = readFileSync(resolve(process.cwd(), "components/dashboard/shared/PageHeader.tsx"), "utf8");
+  const header = readFileSync(resolve(process.cwd(), "components/layout/PageContainer.tsx"), "utf8");
   assert.equal(header.match(/\[overflow-wrap:anywhere\]/g)?.length, 2, "the title and the description");
 });
 

@@ -72,7 +72,7 @@ test("the page is read only, never shows an email, and fits a 375 px screen", ()
   const page = read("app/(dashboard)/s/[storeId]/referrals/page.tsx");
   assert.match(page, /roleCan\(activeStore\.role, "referrals\.read"\)/);
   assert.doesNotMatch(page, /method:|<form|\.email|referred\./, "nothing is written and no email exists to show");
-  assert.match(page, /w-full max-w-3xl min-w-0/, "the column shrinks with the screen");
+  assert.match(page, /flex min-w-0 flex-col gap-6/, "the column shrinks with the screen (the width comes from the shared PageContainer)");
   assert.match(page, /block break-all/, "the long link wraps instead of scrolling the page");
   assert.match(page, /min-h-11 w-full sm:w-auto/, "the copy button fills the card and is a thumb target");
   assert.match(page, /flex-col gap-2 py-4 sm:flex-row/, "a row stacks on a phone");

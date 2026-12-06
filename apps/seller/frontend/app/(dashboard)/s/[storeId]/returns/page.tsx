@@ -123,8 +123,8 @@ export default function DashboardReturnsPage() {
   const docs = list?.docs ?? [];
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl min-w-0 flex-col gap-5 p-4 sm:p-6">
-      <PageHeader title="Returns" description="Customers ask for a return from their order page. Approve it, record what came back, and record the refund you paid." className="mb-0" />
+    <div className="flex min-w-0 flex-col gap-6">
+      <PageHeader title="Returns" description="Customers ask for a return from their order page. Approve it, record what came back, and record the refund you paid." />
 
       <nav aria-label="Return status" className="flex flex-wrap gap-2">
         {RETURN_TABS.map((item) => {
@@ -141,7 +141,7 @@ export default function DashboardReturnsPage() {
               aria-pressed={active}
               className={
                 "inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3 text-xs font-medium " +
-                (active ? "border-primary bg-primary text-primary-foreground" : "bg-background hover:bg-muted")
+                (active ? "border-primary-ink bg-primary text-primary-foreground" : "bg-background hover:bg-muted")
               }
             >
               {item.label}
@@ -309,7 +309,7 @@ function ReturnCard({
             href={wa}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 text-sm font-semibold text-white hover:bg-emerald-700 sm:w-auto sm:self-start"
+            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-success px-4 text-sm font-semibold text-success-foreground hover:bg-success/90 sm:w-auto sm:self-start"
           >
             <MessageCircle className="size-4" aria-hidden="true" />
             Tell the customer on WhatsApp

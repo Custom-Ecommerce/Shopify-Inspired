@@ -107,7 +107,7 @@ export function MetricTile({
             <Icon
               className={cn(
                 "size-4",
-                coinVariant === "brand" ? "text-primary" : "text-foreground"
+                coinVariant === "brand" ? "text-primary-ink" : "text-foreground"
               )}
             />
           </span>

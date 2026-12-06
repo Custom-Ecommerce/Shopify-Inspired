@@ -188,5 +188,5 @@ test("the pages screens reuse the markdown preview, ask before publishing a plac
 
 test("the pages screen is in the navigation and the breadcrumb", () => {
   assert.match(source("components/dashboard/DashboardSidebar.tsx"), /href: "\/pages", label: "Pages"/);
-  assert.match(source("components/dashboard/shared/DashboardBreadcrumb.tsx"), /pages: "Pages"/);
+  assert.match(source("lib/page-titles.ts"), /pages: "Pages"/);
 });

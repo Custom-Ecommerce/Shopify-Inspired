@@ -27,6 +27,7 @@
     "@markaz/auth": "workspace:*",
     "@markaz/db-schemas": "workspace:*",
     "@markaz/contracts": "workspace:*",
+    "@markaz/design-tokens": "workspace:*",
     "@markaz/sync-core": "workspace:*",
     "@markaz/billing": "workspace:*",
     "@markaz/api-compat": "workspace:*",

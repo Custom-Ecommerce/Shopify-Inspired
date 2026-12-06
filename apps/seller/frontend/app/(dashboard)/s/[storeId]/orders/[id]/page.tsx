@@ -29,6 +29,7 @@ import { ConfirmationPanel } from "@/components/dashboard/orders/ConfirmationPan
 import { CustomerWhatsappButton } from "@/components/dashboard/orders/CustomerWhatsappButton";
 import { EarlierAddresses } from "@/components/dashboard/orders/EarlierAddresses";
 import { ErrorState } from "@/components/dashboard/shared/ErrorState";
+import { PageHeader } from "@/components/layout/PageContainer";
 import {
   ORDER_STATUS_LABEL,
   OrderStatusBadge,
@@ -924,7 +925,7 @@ export default function OrderDetailPage() {
 
   if (state.kind === "loading") {
     return (
-      <div className="flex max-w-3xl flex-col gap-4 p-4 sm:p-8">
+      <div className="flex min-w-0 flex-col gap-6">
         {backLink}
         <DetailSkeleton />
       </div>
@@ -932,7 +933,7 @@ export default function OrderDetailPage() {
   }
   if (state.kind === "not_found") {
     return (
-      <div className="flex max-w-3xl flex-col gap-4 p-4 sm:p-8">
+      <div className="flex min-w-0 flex-col gap-6">
         {backLink}
         <EmptyState title="Order not found" description="This order does not exist in this store." />
       </div>
@@ -940,7 +941,7 @@ export default function OrderDetailPage() {
   }
   if (state.kind === "error") {
     return (
-      <div className="flex max-w-3xl flex-col gap-4 p-4 sm:p-8">
+      <div className="flex min-w-0 flex-col gap-6">
         {backLink}
         <ErrorState message="Could not load this order." onRetry={load} />
       </div>
@@ -950,12 +951,12 @@ export default function OrderDetailPage() {
   const { order } = state;
 
   return (
-    <div className="flex min-w-0 max-w-3xl flex-col gap-6 p-4 sm:p-8">
+    <div className="flex min-w-0 flex-col gap-6">
       {backLink}
 
       {/* Header */}
       <div className="flex flex-col gap-2">
-        <h1 className="break-all font-heading text-2xl font-bold">{order.orderId}</h1>
+        <PageHeader title={order.orderId} />
         <div className="flex flex-wrap items-center gap-2">
           <OrderStatusBadge status={order.status} />
           <PaymentStatusBadge status={order.paymentStatus} />
@@ -1207,7 +1208,7 @@ export default function OrderDetailPage() {
             ) : null}
             {order.trackingUrl ? (
               <Row label="Tracking link">
-                <a href={order.trackingUrl} target="_blank" rel="noopener noreferrer" className="break-all text-primary underline-offset-4 hover:underline">
+                <a href={order.trackingUrl} target="_blank" rel="noopener noreferrer" className="break-all text-primary-ink underline-offset-4 hover:underline">
                   Open tracking page
                 </a>
               </Row>

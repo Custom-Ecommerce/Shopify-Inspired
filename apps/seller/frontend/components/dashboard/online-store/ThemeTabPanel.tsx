@@ -76,7 +76,7 @@ export function ThemeTabPanel({
           {themes.map((theme) => {
             const current = theme.slug === chosen;
             return (
-              <li key={theme.slug} data-testid={"theme-card-" + theme.slug} className={cn("flex min-w-0 flex-col overflow-hidden rounded-xl border", current && "border-primary ring-2 ring-primary/30")}>
+              <li key={theme.slug} data-testid={"theme-card-" + theme.slug} className={cn("flex min-w-0 flex-col overflow-hidden rounded-xl border", current && "border-primary-ink ring-2 ring-primary-ink/30")}>
                 <ThemePicture src={THEME_PICTURES[theme.slug]?.desktop} name={theme.name} className="aspect-[8/5] w-full border-b" />
                 <div className="flex flex-1 flex-col gap-3 p-3">
                   <div className="flex flex-wrap items-center gap-2">

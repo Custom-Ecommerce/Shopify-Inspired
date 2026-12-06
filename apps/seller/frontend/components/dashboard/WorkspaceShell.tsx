@@ -2,7 +2,8 @@ import type { ReactNode } from "react";
 import { BrandMark } from "@/components/shared/BrandMark";
 import { ThemeToggle } from "@/components/shared/ThemeToggle";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { PageContainer } from "@/components/layout/PageContainer";
+import type { PageVariant } from "@/lib/page-layout";
 import type { WorkspaceUser } from "@/lib/types/dashboard";
 
 /**
@@ -13,11 +14,12 @@ import type { WorkspaceUser } from "@/lib/types/dashboard";
 export function WorkspaceShell({
   user,
   children,
-  className,
+  variant = "default",
 }: {
   user: Pick<WorkspaceUser, "name" | "email">;
   children: ReactNode;
-  className?: string;
+  /** Sprint 15a: the width of the page, from the same PageContainer variants as the store dashboard. */
+  variant?: PageVariant;
 }) {
   return (
     <div className="flex min-h-dvh flex-col bg-background">
@@ -34,7 +36,9 @@ export function WorkspaceShell({
           </Button>
         </div>
       </header>
-      <main className={cn("mx-auto w-full max-w-5xl flex-1 p-6 sm:p-8", className)}>{children}</main>
+      <main id="main-content" className="flex flex-1 flex-col">
+        <PageContainer variant={variant}>{children}</PageContainer>
+      </main>
     </div>
   );
 }

@@ -54,8 +54,8 @@ export default function ReferralsPage() {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl min-w-0 flex-col gap-5 p-4 sm:p-6">
-      <PageHeader title="Referrals" description="Invite other sellers to Markazify." className="mb-0" />
+    <div className="flex min-w-0 flex-col gap-6">
+      <PageHeader title="Referrals" description="Invite other sellers to Markazify." />
 
       {!owner ? (
         <p className="text-sm text-muted-foreground">{OWNER_ONLY_TEXT}</p>

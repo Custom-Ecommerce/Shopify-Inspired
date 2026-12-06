@@ -255,7 +255,7 @@ export default function DashboardCategoriesPage() {
   ];
 
   return (
-    <div className="p-6 sm:p-8">
+    <div className="flex min-w-0 flex-col gap-6">
       <PageHeader title="Categories" description="Group your products. Shoppers only see categories that hold a published product.">
         <div className="flex gap-2">
           <Button variant="clay" onClick={openCreate}>New Category</Button>

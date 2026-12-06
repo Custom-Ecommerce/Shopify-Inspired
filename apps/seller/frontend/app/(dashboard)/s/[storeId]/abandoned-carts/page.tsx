@@ -76,7 +76,7 @@ export default function AbandonedCartsPage() {
   const remove = (cart: SellerAbandonedCart) => act(cart, () => storeFetch(`${base}/${encodeURIComponent(cart.id)}`, { method: "DELETE" }), "Cart removed.");
 
   return (
-    <div className="p-6 sm:p-8">
+    <div className="flex min-w-0 flex-col gap-6">
       <PageHeader title="Abandoned carts" />
       <p className="mb-4 max-w-2xl text-sm text-muted-foreground">
         Shoppers who typed their phone number and agreed to be messaged, but did not order. Message them on WhatsApp. A cart disappears after 7 days.

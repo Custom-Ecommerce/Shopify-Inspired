@@ -17,6 +17,7 @@ import {
   SidebarGroupContent,
 } from "@/components/ui/sidebar";
 import { PreviewStoreButton } from "@/components/dashboard/PreviewStoreButton";
+import { SidebarScrollArea } from "@/components/dashboard/SidebarScrollArea";
 import { UserMenu } from "@/components/dashboard/UserMenu";
 import { StoreSwitcher } from "@/components/dashboard/StoreSwitcher";
 import { BrandMark } from "@/components/shared/BrandMark";
@@ -166,7 +167,7 @@ export function DashboardSidebar() {
       className="border-0 bg-transparent"
     >
       {/* Header: BrandMark collapses to the "M" tile in icon mode via sidebar CSS */}
-      <SidebarHeader className="px-3 py-4">
+      <SidebarHeader className="shrink-0 px-3 py-4">
         <div className="group-data-[collapsible=icon]:hidden">
           <BrandMark href="/" />
         </div>
@@ -179,10 +180,11 @@ export function DashboardSidebar() {
       </SidebarHeader>
 
       {/* Workspace switcher (Blueprint §6.6) — replaces the static store-name chip */}
-      <div className="px-2 pb-2">
+      <div className="shrink-0 px-2 pb-2">
         <StoreSwitcher />
       </div>
 
+      <SidebarScrollArea>
       <SidebarContent>
         {NAV_GROUPS.map((group) => ({ group, links: group.links.filter((link) => roleSeesMenu(activeStore?.role, link.href)) }))
           // S8-B3: the menu shows only what the role may use (the backend is what enforces it); a group left empty is not shown.
@@ -227,8 +229,9 @@ export function DashboardSidebar() {
           </SidebarGroup>
         ))}
       </SidebarContent>
+      </SidebarScrollArea>
 
-      <SidebarFooter className="px-2 pb-3">
+      <SidebarFooter className="shrink-0 px-2 pb-3">
         <SidebarMenu className="gap-2">
           {activeStore && roleCan(activeStore.role, "products.write") && (
             <SidebarMenuItem>

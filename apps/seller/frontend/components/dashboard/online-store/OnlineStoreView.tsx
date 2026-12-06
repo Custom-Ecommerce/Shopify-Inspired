@@ -261,8 +261,8 @@ export function OnlineStoreView() {
   const storeName = settings?.profile.name ?? "your store";
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-5 p-4 pb-32 sm:p-6 sm:pb-32">
-      <PageHeader title="Online store" description="Choose how your storefront looks and what it says." className="mb-0">
+    <div className="flex min-w-0 flex-col gap-6">
+      <PageHeader title="Online store" description="Choose how your storefront looks and what it says.">
         <Button type="button" variant="outline" className="min-h-11" onClick={() => void preview()} disabled={!settings || saving}>
           <Eye className="size-4" aria-hidden="true" /> {dirty ? "Save and preview" : "Preview store"}
         </Button>
@@ -336,6 +336,8 @@ export function OnlineStoreView() {
                 </div>
               </div>
             ) : null}
+            {/* Room under the last card, so the fixed save bar never covers it (the page itself sets no bottom padding of its own). */}
+            {dirty || saving || saveError ? <div aria-hidden="true" className="h-20" /> : null}
           </div>
         </>
       )}

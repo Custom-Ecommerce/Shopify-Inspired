@@ -30,7 +30,7 @@ export default async function NewStorePage() {
 
   return (
     <WorkspaceShell user={workspace.user}>
-      <div className="mx-auto flex w-full max-w-lg flex-col gap-6">
+      <div className="flex flex-col gap-6">
         {workspace.stores.length > 0 && (
           <Link
             href="/stores"

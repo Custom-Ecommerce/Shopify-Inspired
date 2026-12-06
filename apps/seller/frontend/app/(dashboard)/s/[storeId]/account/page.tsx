@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { Loader2, LogOut } from "lucide-react";
 import { FormAlert, readApiError } from "@/components/auth/AccountCard";
+import { AppearanceCard } from "@/components/appearance/AppearanceCard";
+import { PageHeader } from "@/components/layout/PageContainer";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -99,7 +101,7 @@ function ProfileForm({ me, onSaved }: { me: Me; onSaved: (next: Partial<Me>) => 
         <CardTitle>Profile</CardTitle>
       </CardHeader>
       <CardContent>
-        <form onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
+        <form onSubmit={onSubmit} className="flex max-w-xl flex-col gap-4" noValidate>
           <Field id="name" label="Name" value={name} maxLength={120} autoComplete="name" onChange={(e) => setName(e.target.value)} error={form.fieldErrors.name} />
           <Field
             id="phone"
@@ -154,7 +156,7 @@ function PasswordForm() {
         <CardTitle>Password</CardTitle>
       </CardHeader>
       <CardContent>
-        <form onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
+        <form onSubmit={onSubmit} className="flex max-w-xl flex-col gap-4" noValidate>
           <Field id="currentPassword" label="Current password" type="password" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} error={form.fieldErrors.currentPassword} />
           <Field id="newPassword" label="New password" type="password" autoComplete="new-password" maxLength={128} value={next} onChange={(e) => setNext(e.target.value)} error={form.fieldErrors.newPassword} hint="At least 8 characters." />
           <Field id="repeat" label="Repeat the new password" type="password" autoComplete="new-password" maxLength={128} value={repeat} onChange={(e) => setRepeat(e.target.value)} error={form.fieldErrors.repeat} />
@@ -197,7 +199,7 @@ function EmailForm({ me, onRequested }: { me: Me; onRequested: (pending: string)
         <CardTitle>Email</CardTitle>
       </CardHeader>
       <CardContent>
-        <form onSubmit={onSubmit} className="flex flex-col gap-4" noValidate>
+        <form onSubmit={onSubmit} className="flex max-w-xl flex-col gap-4" noValidate>
           <p className="break-words text-sm text-muted-foreground">
             You sign in with <span className="font-medium text-foreground">{me.email}</span>
             {me.emailVerified ? " (verified)." : " (not verified yet)."}
@@ -224,7 +226,7 @@ function SessionsCard() {
         <CardTitle>Devices</CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
-        <p className="text-sm text-muted-foreground">Signed in on a phone or computer you no longer use? Sign it out. This device stays signed in.</p>
+        <p className="max-w-xl text-sm text-muted-foreground">Signed in on a phone or computer you no longer use? Sign it out. This device stays signed in.</p>
         {form.feedback ? <FormAlert tone={form.feedback.tone}>{form.feedback.tone === "success" ? "All other devices were signed out." : form.feedback.text}</FormAlert> : null}
         <Button
           variant="outline"
@@ -344,11 +346,9 @@ export default function AccountPage() {
   }, [load]);
 
   return (
-    <div className="mx-auto flex w-full max-w-2xl flex-col gap-6 p-4 sm:p-6">
-      <div>
-        <h1 className="font-heading text-2xl font-semibold tracking-tight">Account</h1>
-        <p className="text-sm text-muted-foreground">Your name, password, email and signed-in devices.</p>
-      </div>
+    <div className="flex min-w-0 flex-col gap-6">
+      <PageHeader title="Account" description="How the app looks for you, your name, password, email and signed-in devices." />
+      <AppearanceCard />
       {loadError ? (
         <FormAlert tone="error">
           Could not load your account.{" "}

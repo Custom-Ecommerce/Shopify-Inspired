@@ -82,7 +82,7 @@ function CountTile({ status, count, active, onSelect }: { status: SyncStatusValu
       aria-pressed={active}
       onClick={onSelect}
       className={cn(
-        "flex flex-col gap-1 rounded-2xl border border-border bg-card p-5 text-left shadow-sm transition-[box-shadow,border-color] duration-200 hover:border-primary/30 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none",
+        "flex flex-col gap-1 rounded-2xl border border-border bg-card p-5 text-left shadow-sm transition-[box-shadow,border-color] duration-200 hover:border-primary-ink/30 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none",
         active && "ring-2 ring-ring",
       )}
     >
@@ -159,7 +159,7 @@ export function SyncView() {
   }, [data]);
 
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-6">
+    <div className="flex min-w-0 flex-col gap-6">
       <div>
         <h2 className="font-heading mb-1 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">Sync</h2>
         <p className="text-sm text-muted-foreground">Delivery of platform changes to the seller side. Dead letters are events that could not be delivered.</p>

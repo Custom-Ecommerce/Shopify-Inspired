@@ -21,6 +21,7 @@
     "@markaz/platform-kit": "workspace:*",
     "@markaz/sync-core": "workspace:*",
     "@markaz/contracts": "workspace:*",
+    "@markaz/design-tokens": "workspace:*",
     "@markaz/notifications": "workspace:*"
   },
   "devDependencies": {

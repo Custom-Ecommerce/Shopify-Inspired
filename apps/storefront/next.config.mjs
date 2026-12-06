@@ -17,6 +17,7 @@ const nextConfig = {
   // The shared workspace package ships TypeScript source (see its package.json `exports`).
   transpilePackages: [
     "@markaz/contracts",
+    "@markaz/design-tokens",
     "@markaz/notifications",
     "@markaz/platform-kit",
     "@markaz/storefront-data",

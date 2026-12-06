@@ -30,7 +30,7 @@ export function SettingsView() {
   const { data, error, loading, refetch } = useAdminFetch((signal) => getSettings(signal), []);
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-6">
+    <div className="flex min-w-0 flex-col gap-6">
       <div>
         <h2 className="font-heading mb-1 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">Settings</h2>
         <p className="text-sm text-muted-foreground">Platform-wide settings. Every change is recorded in the audit log with your name and reason.</p>

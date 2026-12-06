@@ -198,7 +198,7 @@ export default function DashboardReviewsPage() {
   }
 
   return (
-    <div className="p-6 sm:p-8">
+    <div className="flex min-w-0 flex-col gap-6">
       <PageHeader title="Reviews" />
 
       <Tabs

@@ -1,0 +1,31 @@
+/* Aliases that depend on the theme colours, defined once for all four themes (nothing here is a colour of its own).
+   Old components use bg-status-success, text-success-subtle-foreground and bg-brand-accent; they keep working and follow whichever theme is active.
+   A tint is the status colour mixed 10% into the card, so it is always a quiet version of the same colour; the text on it is the status colour pulled 30% toward the foreground, so it is dark on light and light on dark (checked 4.5:1 by check-contrast). */
+[data-theme="amber-minimal"], [data-theme="caffeine"], [data-theme="candyland"], [data-theme="claude"] {
+  --status-success: color-mix(in oklab, var(--success) 70%, var(--foreground));
+  --status-success-soft: color-mix(in oklab, var(--success) 10%, var(--card));
+  --status-warning: color-mix(in oklab, var(--warning) 70%, var(--foreground));
+  --status-warning-soft: color-mix(in oklab, var(--warning) 10%, var(--card));
+  --status-danger: color-mix(in oklab, var(--destructive) 70%, var(--foreground));
+  --status-danger-soft: color-mix(in oklab, var(--destructive) 10%, var(--card));
+  --status-neutral: var(--muted-foreground);
+  --status-neutral-soft: var(--muted);
+
+  --success-subtle: var(--status-success-soft);
+  --success-subtle-foreground: var(--status-success);
+  --warning-subtle: var(--status-warning-soft);
+  --warning-subtle-foreground: var(--status-warning);
+  --info-subtle: color-mix(in oklab, var(--info) 10%, var(--card));
+  --info-subtle-foreground: color-mix(in oklab, var(--info) 70%, var(--foreground));
+  --destructive-subtle: var(--status-danger-soft);
+  --destructive-subtle-foreground: var(--status-danger);
+
+  /* Names the storefront marketing components use (surface levels, the quiet text colour, the strong border). They follow the theme. */
+  --surface-1: var(--card);
+  --surface-2: var(--muted);
+  --text-tertiary: var(--muted-foreground);
+  --border-strong: var(--input);
+
+  --brand-accent: var(--primary);
+  --brand-accent-foreground: var(--primary-foreground);
+}

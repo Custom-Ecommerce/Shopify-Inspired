@@ -38,7 +38,7 @@ export function ProductSeo({
     <div className="flex flex-col gap-4">
       <div className="rounded-lg border border-border p-4">
         <p className="text-xs text-muted-foreground mb-1">Search result preview</p>
-        <p className="text-base font-medium text-primary truncate">{shownTitle}</p>
+        <p className="text-base font-medium text-primary-ink truncate">{shownTitle}</p>
         <p className="text-xs text-muted-foreground truncate">/products/{slug || "your-product"}</p>
         <p className="text-sm mt-1">{shownDescription || "Add a description so search engines have something to show."}</p>
       </div>

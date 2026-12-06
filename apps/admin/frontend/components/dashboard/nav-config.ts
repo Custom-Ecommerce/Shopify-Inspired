@@ -1,4 +1,4 @@
-export type NavIconKey = "overview" | "stores" | "products" | "sellers" | "subscriptions" | "commission" | "sync" | "audit" | "settings" | "banner";
+export type NavIconKey = "overview" | "stores" | "products" | "sellers" | "subscriptions" | "commission" | "sync" | "audit" | "settings" | "banner" | "appearance";
 
 export interface NavItem {
   label: string;
@@ -45,6 +45,8 @@ export const NAV_GROUPS: NavGroup[] = [
       { label: "Sync", href: "/sync", icon: "sync", status: "live", capability: "sync.read" },
       { label: "Audit log", href: "/audit", icon: "audit", status: "live", capability: "audit.read" },
       { label: "Settings", href: "/settings", icon: "settings", status: "live", capability: "settings.read" },
+      // Sprint 15a: the platform default theme (named "Platform theme" so "Appearance" means the personal picker on the Account page). Everyone who may read the settings may see it; only an owner may change it.
+      { label: "Platform theme", href: "/settings/appearance", icon: "appearance", status: "live", capability: "settings.read" },
       // S11-B9c (D-132). Everyone who may read the settings may see it; only an owner may change it.
       { label: "Platform banner", href: "/platform-banner", icon: "banner", status: "live", capability: "settings.read" },
       { label: "Admin users", href: "/users", icon: "sellers", status: "live", capability: "users.manage" },
@@ -55,13 +57,16 @@ export const NAV_GROUPS: NavGroup[] = [
 
 /** The page title for the header, from the navigation entry that owns the path. */
 export function pageTitleFor(pathname: string): string {
+  // The longest matching address wins, so /settings/appearance is "Appearance" and not "Settings".
+  let best: { label: string; length: number } | null = null;
   for (const group of NAV_GROUPS) {
     for (const item of group.items) {
       const match = item.href === "/" ? pathname === "/" : pathname === item.href || pathname.startsWith(item.href + "/");
-      if (match) return item.label;
+      if (match && (best === null || item.href.length > best.length)) best = { label: item.label, length: item.href.length };
     }
   }
-  return "Console";
+  if (pathname === "/account" || pathname.startsWith("/account/")) return "Account";
+  return best?.label ?? "Console";
 }
 
 /** The groups a level can use: an item whose capability is missing is hidden, and a group with no item left disappears. null keeps everything (the session has not said yet). */

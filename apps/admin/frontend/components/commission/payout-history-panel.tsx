@@ -24,7 +24,7 @@ function columns(onVoid: (row: PayoutRow) => void, onFinish: (row: PayoutRow) =>
       key: "store",
       header: "Store",
       cell: (row) => (
-        <Link href={"/stores/" + row.storeId} className="block max-w-48 truncate text-primary underline-offset-4 hover:underline">
+        <Link href={"/stores/" + row.storeId} className="block max-w-48 truncate text-primary-ink underline-offset-4 hover:underline">
           {row.storeName ?? "(unknown store)"}
         </Link>
       ),

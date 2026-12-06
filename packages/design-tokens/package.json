@@ -1,0 +1,27 @@
+{
+  "name": "@markaz/design-tokens",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "The platform themes (amber-minimal, caffeine, candyland, claude) for the seller portal, the admin console and the marketing site: tweakcn values, our accessibility overrides, the THEMES list, self-hosted fonts and the contrast guard. Seller storefront themes are NOT here.",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./css/portal.css": "./themes/portal.css",
+    "./css/themes.css": "./themes/index.css",
+    "./client": "./src/client.ts"
+  },
+  "scripts": {
+    "build:tokens": "node scripts/build.mjs",
+    "check:contrast": "node scripts/check-contrast.mjs",
+    "type-check": "tsc --noEmit",
+    "lint": "tsc --noEmit",
+    "test": "node --import tsx --test \"test/**/*.test.ts\""
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsx": "^4.19.1",
+    "typescript": "^5.5.4"
+  }
+}

@@ -1,0 +1,10 @@
+/* The four platform themes: upstream values, then our fixes, then the shared aliases. Load order matters (later wins at equal specificity). */
+@import "./upstream/amber-minimal.css";
+@import "./upstream/caffeine.css";
+@import "./upstream/candyland.css";
+@import "./upstream/claude.css";
+@import "./overrides/amber-minimal.css";
+@import "./overrides/caffeine.css";
+@import "./overrides/candyland.css";
+@import "./overrides/claude.css";
+@import "./derived.css";

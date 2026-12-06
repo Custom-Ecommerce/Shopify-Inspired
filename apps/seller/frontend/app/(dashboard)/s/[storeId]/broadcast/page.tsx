@@ -160,8 +160,8 @@ export default function DashboardBroadcastPage() {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-4 sm:p-6">
-      <PageHeader title="Broadcast" description="Email your customers, or message them one by one on WhatsApp." className="mb-0" />
+    <div className="flex min-w-0 flex-col gap-6">
+      <PageHeader title="Broadcast" description="Email your customers, or message them one by one on WhatsApp." />
 
       <SectionCard title="Email broadcast" description="One broadcast per day. Every email has an unsubscribe link, and customers who unsubscribed are skipped.">
         <div className="flex flex-col gap-4">
@@ -266,7 +266,7 @@ export default function DashboardBroadcastPage() {
                     href={link}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 text-sm font-semibold text-white hover:bg-emerald-700 sm:w-auto"
+                    className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-success px-4 text-sm font-semibold text-success-foreground hover:bg-success/90 sm:w-auto"
                   >
                     <MessageCircle className="size-4" aria-hidden="true" />
                     Open WhatsApp

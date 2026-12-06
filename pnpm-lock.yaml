@@ -32,6 +32,9 @@ importers:
       '@markaz/db-schemas':
         specifier: workspace:*
         version: link:../../../packages/db-schemas
+      '@markaz/design-tokens':
+        specifier: workspace:*
+        version: link:../../../packages/design-tokens
       '@markaz/notifications':
         specifier: workspace:*
         version: link:../../../packages/notifications
@@ -75,6 +78,9 @@ importers:
       '@markaz/contracts':
         specifier: workspace:*
         version: link:../../../packages/contracts
+      '@markaz/design-tokens':
+        specifier: workspace:*
+        version: link:../../../packages/design-tokens
       '@markaz/platform-kit':
         specifier: workspace:*
         version: link:../../../packages/platform-kit
@@ -281,6 +287,9 @@ importers:
       '@markaz/db-schemas':
         specifier: workspace:*
         version: link:../../../packages/db-schemas
+      '@markaz/design-tokens':
+        specifier: workspace:*
+        version: link:../../../packages/design-tokens
       '@markaz/notifications':
         specifier: workspace:*
         version: link:../../../packages/notifications
@@ -360,6 +369,9 @@ importers:
       '@markaz/core':
         specifier: workspace:*
         version: link:../../../packages/core
+      '@markaz/design-tokens':
+        specifier: workspace:*
+        version: link:../../../packages/design-tokens
       '@markaz/notifications':
         specifier: workspace:*
         version: link:../../../packages/notifications
@@ -596,6 +608,9 @@ importers:
       '@markaz/core':
         specifier: workspace:*
         version: link:../../packages/core
+      '@markaz/design-tokens':
+        specifier: workspace:*
+        version: link:../../packages/design-tokens
       '@markaz/notifications':
         specifier: workspace:*
         version: link:../../packages/notifications
@@ -868,6 +883,18 @@ importers:
 
   packages/design-system:
     devDependencies:
+      typescript:
+        specifier: ^5.5.4
+        version: 5.9.3
+
+  packages/design-tokens:
+    devDependencies:
+      '@types/node':
+        specifier: ^22.0.0
+        version: 22.20.1
+      tsx:
+        specifier: ^4.19.1
+        version: 4.23.12
       typescript:
         specifier: ^5.5.4
         version: 5.9.3

@@ -54,7 +54,7 @@ function StoreCard({ store }: { store: WorkspaceStore }) {
         <p className="line-clamp-2 text-xs text-muted-foreground">{store.suspensionNote}</p>
       )}
 
-      <span className="mt-auto inline-flex items-center gap-1 text-sm font-medium text-primary">
+      <span className="mt-auto inline-flex items-center gap-1 text-sm font-medium text-primary-ink">
         Open dashboard <ArrowRight className="size-3.5" aria-hidden="true" />
       </span>
     </Surface>

@@ -99,8 +99,8 @@ export default function DashboardAnalyticsPage() {
 
   if (!allowed) {
     return (
-      <div className="flex min-w-0 flex-col gap-4 p-4 sm:p-8">
-        <PageHeader title="Analytics" className="mb-0" />
+      <div className="flex min-w-0 flex-col gap-6">
+        <PageHeader title="Analytics" />
         <p className="text-sm text-muted-foreground">{NOT_ALLOWED_TEXT}</p>
       </div>
     );
@@ -109,8 +109,8 @@ export default function DashboardAnalyticsPage() {
   const days = Number.parseInt(period, 10);
 
   return (
-    <div className="flex w-full min-w-0 flex-col gap-6 p-4 sm:p-8">
-      <PageHeader title="Analytics" description="Visits, the path to an order, and sales" className="mb-0">
+    <div className="flex w-full min-w-0 flex-col gap-6">
+      <PageHeader title="Analytics" description="Visits, the path to an order, and sales">
         <SalesExportButton filters={periodRange(days, new Date())} channelPicker />
       </PageHeader>
 

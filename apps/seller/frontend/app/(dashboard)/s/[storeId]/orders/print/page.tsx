@@ -222,7 +222,7 @@ function PrintContent() {
   const orders = state.kind === "ready" ? state.data.orders : [];
 
   return (
-    <div className="ps-root flex min-w-0 flex-col gap-4 p-4 sm:p-8">
+    <div className="ps-root flex min-w-0 flex-col gap-4">
       {/* Raw on purpose: React would escape > and " in text children. The CSS is fixed; only the page size varies, from a closed set. */}
       <style dangerouslySetInnerHTML={{ __html: pageStyles(mode) }} />
 

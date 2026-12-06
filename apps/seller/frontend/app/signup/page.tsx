@@ -263,7 +263,7 @@ export default function SignupPage() {
           Already have an account?{" "}
           <Link
             href={invite === null ? "/login" : inviteLoginHref(invite.token)}
-            className="font-medium text-primary underline-offset-4 hover:underline"
+            className="font-medium text-primary-ink underline-offset-4 hover:underline"
           >
             Sign in
           </Link>

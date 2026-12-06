@@ -14,6 +14,7 @@ import { StatusBadge } from "@/components/dashboard/shared/StatusBadge";
 import { EmptyState } from "@/components/dashboard/shared/EmptyState";
 import { DollarSign, Package, ShoppingCart, AlertCircle } from "lucide-react";
 import type { ColumnDef } from "@/components/dashboard/shared/DataTable";
+import { PageHeader } from "@/components/layout/PageContainer";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // DATA FETCHING — strictly untouched (Phase 7.3 contract)
@@ -209,15 +210,9 @@ export default async function DashboardOverviewPage({
   const monthName = now.toLocaleString("default", { month: "long" });
 
   return (
-    // blueprint §4.6: pages use p-6 sm:p-8 — no layout-level padding yet
-    <div className="flex flex-col gap-6 p-6 sm:p-8">
+    <div className="flex min-w-0 flex-col gap-6">
       {/* ── Welcome header ────────────────────────────────────────────── */}
-      <div>
-        <h1 className="font-heading text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-          Welcome back, {user.name || "Seller"}
-        </h1>
-        <p className="mt-1 text-sm text-muted-foreground">{store.name}</p>
-      </div>
+      <PageHeader title={`Welcome back, ${user.name || "Seller"}`} description={store.name} />
 
       {/* ── Onboarding checklist (only shows until dismissed or complete) */}
       <OnboardingChecklist />
@@ -234,7 +229,7 @@ export default async function DashboardOverviewPage({
           <span>
             {unconfirmed} {unconfirmed === 1 ? "order is" : "orders are"} waiting for your confirmation call
           </span>
-          <span className="shrink-0 text-xs text-primary">Review →</span>
+          <span className="shrink-0 text-xs text-primary-ink">Review →</span>
         </Link>
       ) : null}
 
@@ -242,12 +237,12 @@ export default async function DashboardOverviewPage({
       {openCarts > 0 ? (
         <Link
           href={storeHref(storeId, "/abandoned-carts")}
-          className="flex min-h-11 items-center justify-between gap-3 rounded-2xl border border-primary/40 bg-primary/5 p-4 text-sm font-medium transition-colors hover:bg-primary/10"
+          className="flex min-h-11 items-center justify-between gap-3 rounded-2xl border border-primary-ink/40 bg-primary/5 p-4 text-sm font-medium transition-colors hover:bg-primary/10"
         >
           <span>
             {openCarts} {openCarts === 1 ? "cart was" : "carts were"} left open by shoppers you can message on WhatsApp
           </span>
-          <span className="shrink-0 text-xs text-primary">Open →</span>
+          <span className="shrink-0 text-xs text-primary-ink">Open →</span>
         </Link>
       ) : null}
 
@@ -301,7 +296,7 @@ export default async function DashboardOverviewPage({
         headerAction={
           <Link
             href={storeHref(storeId, "/orders")}
-            className="text-xs font-medium text-primary underline-offset-4 hover:underline"
+            className="text-xs font-medium text-primary-ink underline-offset-4 hover:underline"
           >
             View all →
           </Link>

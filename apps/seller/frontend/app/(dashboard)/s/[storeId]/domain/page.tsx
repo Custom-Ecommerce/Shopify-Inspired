@@ -78,8 +78,8 @@ export default function DashboardDomainPage() {
 
   if (!store) {
     return (
-      <div className="p-6 sm:p-8">
-        <h1 className="font-heading text-2xl font-semibold mb-2">Domain</h1>
+      <div className="flex min-w-0 flex-col gap-6">
+        <PageHeader title="Domain" />
         <p className="text-sm text-muted-foreground">Store details could not be loaded. Try refreshing the page.</p>
       </div>
     );
@@ -138,8 +138,8 @@ export default function DashboardDomainPage() {
   const steps = state ? dnsSteps(state) : [];
 
   return (
-    <main className="p-4 sm:p-8 max-w-lg flex flex-col gap-6">
-      <PageHeader title="Your own domain" className="mb-0" description={`Show ${store.name} on your own web address, like shop.yourbrand.pk.`} />
+    <div className="flex min-w-0 flex-col gap-6">
+      <PageHeader title="Your own domain" description={`Show ${store.name} on your own web address, like shop.yourbrand.pk.`} />
 
       {!loaded && <p className="text-sm text-muted-foreground">Loading…</p>}
 
@@ -273,6 +273,6 @@ export default function DashboardDomainPage() {
           )}
         </SectionCard>
       )}
-    </main>
+    </div>
   );
 }

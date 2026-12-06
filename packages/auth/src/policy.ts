@@ -77,6 +77,8 @@ export const ADMIN_PLATFORM_SETTINGS_WRITABLE_FIELDS = [
 'minSellerAppVersion', 'minAdminAppVersion',
 // S11-B9c (D-132): the announcement bar on seller storefronts (its own route and capability).
 'storefrontBanner',
+// Sprint 15a: the platform theme (platform.theme). Its own route and capability (settings.appearance.write, owner only).
+'platform',
 ] as const;
 
 // Sprint 6 EP-14 (D-118): subscription plans are data. What a seller (or the public) may read of a plan: the plan facts, never the Stripe

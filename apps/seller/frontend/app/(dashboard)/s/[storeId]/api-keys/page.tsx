@@ -142,16 +142,16 @@ export default function ApiKeysPage() {
 
   if (!owner) {
     return (
-      <div className="mx-auto flex w-full max-w-3xl flex-col gap-5 p-4 sm:p-6">
-        <PageHeader title="API keys" className="mb-0" />
+      <div className="flex min-w-0 flex-col gap-6">
+        <PageHeader title="API keys" />
         <p className="text-sm text-muted-foreground">Only the store owner can manage API keys.</p>
       </div>
     );
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl min-w-0 flex-col gap-5 p-4 sm:p-6">
-      <PageHeader title="API keys" description="Keys let your own tools read this store's products and orders. They cannot change anything." className="mb-0" />
+    <div className="flex min-w-0 flex-col gap-6">
+      <PageHeader title="API keys" description="Keys let your own tools read this store's products and orders. They cannot change anything." />
       <p className="text-sm">
         <a href={API_DOCS_HREF} target="_blank" rel="noopener noreferrer" className="font-medium underline">
           Read the API documentation

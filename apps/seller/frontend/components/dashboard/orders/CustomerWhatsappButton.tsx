@@ -60,7 +60,7 @@ export function CustomerWhatsappButton({ order }: { order: DashboardOrderDetail 
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className="mt-2 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 text-sm font-semibold text-white hover:bg-emerald-700 sm:w-auto"
+      className="mt-2 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-success px-4 text-sm font-semibold text-success-foreground hover:bg-success/90 sm:w-auto"
     >
       <MessageCircle className="size-4" aria-hidden="true" />
       Message customer on WhatsApp

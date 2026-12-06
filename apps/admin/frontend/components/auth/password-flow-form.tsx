@@ -43,7 +43,7 @@ export function PasswordFlowForm({ flow, token = null }: { flow: PasswordFlow; t
       {result?.ok ? (
         <div role="status" className="rounded-lg border border-border bg-muted/40 p-3 text-sm">
           <p>{result.message}</p>
-          <Link href="/login" className="mt-2 inline-block text-primary underline-offset-4 hover:underline">
+          <Link href="/login" className="mt-2 inline-block text-primary-ink underline-offset-4 hover:underline">
             Go to sign in
           </Link>
         </div>

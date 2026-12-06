@@ -115,12 +115,12 @@ export function ThemeTab({ settings, save, onDirty }: TabProps) {
             {themes.map((theme) => {
               const selected = active === theme.slug;
               return (
-                <label key={theme.slug} className={cn("flex min-h-11 cursor-pointer flex-col gap-2 rounded-xl border p-3", selected ? "border-primary bg-primary/5" : "hover:bg-muted/40")}>
+                <label key={theme.slug} className={cn("flex min-h-11 cursor-pointer flex-col gap-2 rounded-xl border p-3", selected ? "border-primary-ink bg-primary/5" : "hover:bg-muted/40")}>
                   <input type="radio" name="theme" className="sr-only" checked={selected} onChange={() => setActive(theme.slug)} />
                   {theme.previewImage ? <ThemePreviewImage src={theme.previewImage} /> : null}
                   <span className="flex items-center justify-between gap-2">
                     <span className="font-medium">{theme.name}</span>
-                    {selected ? <Check className="size-4 text-primary" aria-label="Selected" /> : null}
+                    {selected ? <Check className="size-4 text-primary-ink" aria-label="Selected" /> : null}
                   </span>
                   <span className="text-xs text-muted-foreground">{THEME_PLAN_LINE}{theme.isDefaultForNewStores ? ", default for new stores" : ""}</span>
                 </label>

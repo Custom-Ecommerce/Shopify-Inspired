@@ -139,7 +139,7 @@ export function PageForm({ page }: { page?: PageDetail }) {
       ) : null}
 
       {warning ? (
-        <div role="status" data-testid="placeholder-warning" className="flex gap-3 rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 text-sm">
+        <div role="status" data-testid="placeholder-warning" className="flex gap-3 rounded-xl border border-warning/40 bg-warning/10 p-4 text-sm">
           <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
           <p>{warning}</p>
         </div>

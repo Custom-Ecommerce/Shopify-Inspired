@@ -9,7 +9,7 @@ export function RoleGate({ role, children }: { role: unknown; children: ReactNod
   const pathname = usePathname();
   if (roleMayOpen(role, pathname)) return <>{children}</>;
   return (
-    <div className="flex min-w-0 flex-col gap-2 p-4 sm:p-8">
+    <div className="flex min-w-0 flex-col gap-2">
       <p className="text-sm text-muted-foreground" role="status">
         {ROLE_CLOSED_TEXT}
       </p>

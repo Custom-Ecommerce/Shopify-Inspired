@@ -4,6 +4,7 @@ const nextConfig = {
 transpilePackages: [
 '@markaz/auth',
 '@markaz/contracts',
+'@markaz/design-tokens',
 '@markaz/db-schemas',
 '@markaz/notifications',
 '@markaz/platform-kit',

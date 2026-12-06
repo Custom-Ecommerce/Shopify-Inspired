@@ -18,7 +18,7 @@ import { KPI_PERIODS, channelRows, kpiTiles, planRows, topStoreRows, outboxRows,
 function TileCard({ tile }: { tile: OverviewTile }) {
   return (
     <Link href={tile.href} className="block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-      <Card className="h-full p-5 transition-[box-shadow,border-color] duration-200 hover:border-primary/30 hover:shadow-md motion-reduce:transition-none">
+      <Card className="h-full p-5 transition-[box-shadow,border-color] duration-200 hover:border-primary-ink/30 hover:shadow-md motion-reduce:transition-none">
         <div className="flex items-start justify-between gap-3">
           <h3 className="text-sm font-medium tracking-wide text-muted-foreground">{tile.title}</h3>
           {tile.badge !== null ? <Badge variant={tile.badge.tone}>{tile.badge.label}</Badge> : null}
@@ -205,7 +205,7 @@ export function OverviewView() {
   const { data, error, loading, refetch } = useAdminFetch((signal) => getOverview(signal), []);
 
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-6">
+    <div className="flex min-w-0 flex-col gap-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="font-heading mb-1 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">Overview</h2>

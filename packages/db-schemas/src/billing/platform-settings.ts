@@ -40,6 +40,20 @@ const storefrontBannerSchema = new Schema(
   { _id: false },
 );
 
+/**
+ * Sprint 15a: the platform look. `theme` is one of the ids in @markaz/design-tokens (the admin backend checks the whitelist before every write; the
+ * seller backend falls back to the default for anything else). Missing means the default, amber-minimal.
+ */
+const platformLookSchema = new Schema(
+  {
+    theme: { type: String, maxlength: 32 },
+    /** The admin account that saved it last, and when. Never sent to a browser. */
+    updatedBy: { type: String },
+    updatedAt: { type: String },
+  },
+  { _id: false },
+);
+
 const platformSettingsSchema = new Schema(
   {
     globalType: { type: String, required: true },
@@ -71,6 +85,7 @@ const platformSettingsSchema = new Schema(
     minSellerAppVersion: { type: String, maxlength: 32 },
     minAdminAppVersion: { type: String, maxlength: 32 },
     storefrontBanner: { type: storefrontBannerSchema, default: undefined },
+    platform: { type: platformLookSchema, default: undefined },
   },
   { timestamps: true, collection: 'globals' },
 );

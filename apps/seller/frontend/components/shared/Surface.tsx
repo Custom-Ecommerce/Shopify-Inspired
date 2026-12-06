@@ -32,8 +32,8 @@ const LEVEL: Record<SurfaceLevel, string> = {
 // Hover/focus: brand-tinted border + a slightly deeper shadow. No movement.
 const LIFT =
   "transition-[box-shadow,border-color] duration-200 motion-reduce:transition-none " +
-  "hover:border-primary/30 hover:shadow-md " +
-  "focus-visible:border-primary/30 focus-visible:shadow-md";
+  "hover:border-primary-ink/30 hover:shadow-md " +
+  "focus-visible:border-primary-ink/30 focus-visible:shadow-md";
 
 // Legacy "clay" variant: same flat recipe as above.
 const CLAY_LEVEL: Record<SurfaceLevel, string> = {
@@ -45,8 +45,8 @@ const CLAY_LEVEL: Record<SurfaceLevel, string> = {
 
 const CLAY_LIFT =
   "transition-[box-shadow,border-color] duration-200 motion-reduce:transition-none " +
-  "hover:border-primary/30 hover:shadow-md " +
-  "focus-visible:border-primary/30 focus-visible:shadow-md";
+  "hover:border-primary-ink/30 hover:shadow-md " +
+  "focus-visible:border-primary-ink/30 focus-visible:shadow-md";
 
 const RADIUS: Record<SurfaceRadius, string> = {
   xl: "rounded-xl",

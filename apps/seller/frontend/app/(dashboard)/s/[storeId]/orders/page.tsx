@@ -330,8 +330,8 @@ export default async function DashboardOrdersPage({
   const filtered = filters.q !== "" || filters.from !== "" || filters.to !== "";
 
   return (
-    <div className="flex min-w-0 flex-col gap-6 p-4 sm:p-8">
-      <PageHeader title="Orders" className="mb-0">
+    <div className="flex min-w-0 flex-col gap-6">
+      <PageHeader title="Orders">
         {/* S8-B7: the report takes the status and the dates of this list; a search and the confirmation tab are not part of it. */}
         <SalesExportButton filters={{ status: filters.status, from: filters.from, to: filters.to }} note="Uses the status and dates above, not the search." />
       </PageHeader>

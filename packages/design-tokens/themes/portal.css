@@ -1,0 +1,4 @@
+/* For the seller portal and the admin console: the Tailwind mapping, the four themes, and amber-minimal as the default when <html> has no data-theme. */
+@import "./base.css";
+@import "./index.css";
+@import "./default.css";

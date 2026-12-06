@@ -68,7 +68,7 @@ export function SeoTab({ settings, save, onDirty }: TabProps) {
             <p className="mb-1 text-xs font-medium uppercase tracking-wider text-muted-foreground">Search result</p>
             <div className="rounded-lg border p-3">
               <p className="truncate text-xs text-muted-foreground">{address}</p>
-              <p className="truncate text-base font-medium text-primary">{shownTitle.slice(0, STORE_SEO_TITLE_MAX)}</p>
+              <p className="truncate text-base font-medium text-primary-ink">{shownTitle.slice(0, STORE_SEO_TITLE_MAX)}</p>
               <p className="line-clamp-2 text-sm text-muted-foreground">{shownDescription.slice(0, STORE_SEO_DESCRIPTION_MAX) || "No description yet."}</p>
             </div>
           </div>

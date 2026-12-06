@@ -69,11 +69,11 @@ export default function TicketPage({ params }: { params: Promise<{ id: string }>
     setTicket(result.value);
   }
 
-  if (error) return <div className="p-4 sm:p-8"><ErrorState message={error} onRetry={() => void load()} /></div>;
-  if (!ticket) return <div className="p-4 sm:p-8"><LoadingState /></div>;
+  if (error) return <div className="flex min-w-0 flex-col gap-6"><ErrorState message={error} onRetry={() => void load()} /></div>;
+  if (!ticket) return <div className="flex min-w-0 flex-col gap-6"><LoadingState /></div>;
   const closed = ticket.status === "closed";
   return (
-    <div className="p-4 sm:p-8">
+    <div className="flex min-w-0 flex-col gap-6">
       <PageHeader title={ticket.subject} description={ticket.orderRef ? "About order " + ticket.orderRef : undefined}>
         <StatusBadge status={ticket.status} label={ticketStatusLabel(ticket.status)} />
       </PageHeader>

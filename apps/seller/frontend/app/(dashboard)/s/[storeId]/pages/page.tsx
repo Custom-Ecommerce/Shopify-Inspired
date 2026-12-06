@@ -55,7 +55,7 @@ export default function DashboardPagesPage() {
   }
 
   return (
-    <div className="p-4 sm:p-8">
+    <div className="flex min-w-0 flex-col gap-6">
       <PageHeader title="Pages" description="About, contact, shipping, returns and any page you write. Published pages can be linked in the footer.">
         <Button variant="clay" className="min-h-11" render={<Link href={href("/pages/new")} />}>
           New page

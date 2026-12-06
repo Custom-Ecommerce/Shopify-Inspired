@@ -11,8 +11,8 @@ export function MockupOrderCard({ className }: { className?: string }) {
   return (
     <Surface level={3} radius="2xl" translucent className={cn("w-full p-3.5 text-left", className)}>
       <div className="flex items-center gap-3">
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary/10">
-          <MessageCircle className="size-4 text-primary-foreground dark:text-primary" aria-hidden="true" />
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-primary-ink/20 bg-primary/10">
+          <MessageCircle className="size-4 text-primary-foreground dark:text-primary-ink" aria-hidden="true" />
         </span>
 
         <div className="min-w-0 flex-1">

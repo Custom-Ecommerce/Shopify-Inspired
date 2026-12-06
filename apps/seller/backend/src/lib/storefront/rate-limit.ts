@@ -58,6 +58,9 @@ export const DISCOUNT_CHECK_LIMIT: RateLimitRule = { name: 'discount-check', lim
  */
 export const PLATFORM_BANNER_LIMIT: RateLimitRule = { name: 'platform-banner', limit: 300, windowMs: 60_000 };
 
+/** Sprint 15a: the platform theme. Three frontends ask and each keeps the answer for a minute, so this is far above normal use. */
+export const PLATFORM_THEME_LIMIT: RateLimitRule = { name: 'platform-theme', limit: 300, windowMs: 60_000 };
+
 export interface RateLimitStore {
   /** Adds one to the key's counter, creating it if needed, and returns the new count. */
   hit(key: string, expiresAt: Date): Promise<number>;

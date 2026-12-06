@@ -200,8 +200,8 @@ export default function DashboardEarningsPage() {
   );
 
   return (
-    <div className="flex flex-col gap-6 p-4 sm:p-8">
-      <PageHeader title="Earnings" description="What your store sold, the commission, and what the platform pays out to you" className="mb-0">
+    <div className="flex min-w-0 flex-col gap-6">
+      <PageHeader title="Earnings" description="What your store sold, the commission, and what the platform pays out to you">
         {periodSelector}
       </PageHeader>
 

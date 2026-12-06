@@ -89,7 +89,7 @@ export default function ForgotPasswordPage() {
       )}
       <p className="mt-6 text-center text-sm text-muted-foreground">
         Remembered it?{" "}
-        <Link href="/login" className="font-medium text-primary underline-offset-4 hover:underline">
+        <Link href="/login" className="font-medium text-primary-ink underline-offset-4 hover:underline">
           Back to sign in
         </Link>
       </p>

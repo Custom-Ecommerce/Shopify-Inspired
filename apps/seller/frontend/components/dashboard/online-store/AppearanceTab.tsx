@@ -10,7 +10,7 @@ import { FONT_LABELS, THEME_FONT_FAMILIES, checkColor } from "@/lib/theme-config
 import { cn } from "@/lib/utils";
 import type { DraftTabProps } from "./fields";
 
-const CHOICE = "flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border p-3 text-sm has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-ring has-[:checked]:border-primary has-[:checked]:bg-primary/5";
+const CHOICE = "flex min-h-11 cursor-pointer items-center gap-3 rounded-xl border p-3 text-sm has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-ring has-[:checked]:border-primary-ink has-[:checked]:bg-primary/5";
 
 /** A tiny drawing of the accent on a light and a dark page. The colours are the theme's own fixed values, never typed text. */
 function AccentSample({ accent }: { accent: AccentOption }) {

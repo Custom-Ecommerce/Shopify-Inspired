@@ -42,7 +42,7 @@ export function MockupRevenueChart({ className }: { className?: string }) {
           <path
             d="M0 80 Q 25 70, 50 85 T 100 60 T 150 40 T 200 65 T 250 30 T 300 10"
             fill="none"
-            className="stroke-primary motion-safe:animate-[drawChart_1.5s_ease-out_forwards]"
+            className="stroke-primary-ink motion-safe:animate-[drawChart_1.5s_ease-out_forwards]"
             strokeWidth="2"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -53,7 +53,7 @@ export function MockupRevenueChart({ className }: { className?: string }) {
             cx="300"
             cy="10"
             r="3"
-            className="fill-background stroke-primary motion-safe:animate-[fadeInHero_0.5s_ease-out_1s_forwards] motion-safe:opacity-0"
+            className="fill-background stroke-primary-ink motion-safe:animate-[fadeInHero_0.5s_ease-out_1s_forwards] motion-safe:opacity-0"
             strokeWidth="2"
           />
         </svg>

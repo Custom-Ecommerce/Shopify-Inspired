@@ -162,7 +162,7 @@ function PayoutForm({ settings, save, onDirty }: TabProps) {
             <legend className="mb-1 text-sm font-medium">Method</legend>
             <div className="flex flex-wrap gap-2">
               {METHODS.map((option) => (
-                <label key={option.value} className={"inline-flex min-h-11 cursor-pointer items-center rounded-lg border px-3 text-sm " + (method === option.value ? "border-primary bg-primary/10 font-medium" : "")}>
+                <label key={option.value} className={"inline-flex min-h-11 cursor-pointer items-center rounded-lg border px-3 text-sm " + (method === option.value ? "border-primary-ink bg-primary/10 font-medium" : "")}>
                   <input type="radio" name="payoutMethod" className="sr-only" checked={method === option.value} onChange={() => setMethod(option.value)} />
                   {option.label}
                 </label>

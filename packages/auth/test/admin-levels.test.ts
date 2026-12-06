@@ -41,6 +41,11 @@ test('S11-B9c: only the owner may change the platform banner', () => {
   for (const level of ADMIN_LEVELS) assert.equal(adminCan(level, 'platform_banner.write'), level === 'owner', level);
 });
 
+test('Sprint 15a: only the owner may change the platform theme', () => {
+  assert.ok((ADMIN_CAPABILITIES as readonly string[]).includes('settings.appearance.write'));
+  for (const level of ADMIN_LEVELS) assert.equal(adminCan(level, 'settings.appearance.write'), level === 'owner', level);
+});
+
 test('the matrix of the prompt: finance cannot view orders or void a payment; only the owner voids, manages users and exports the audit', () => {
   assert.equal(adminCan('finance', 'orders.read'), false);
   assert.equal(adminCan('finance', 'payments.decide'), true);

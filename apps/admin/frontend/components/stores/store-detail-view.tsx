@@ -177,7 +177,7 @@ export function StoreDetailView({ id }: { id: string }) {
   const { data, error, loading, refetch } = useAdminFetch((signal) => getStore(id, signal), [id]);
 
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-6">
+    <div className="flex min-w-0 flex-col gap-6">
       {data ? (
         <Detail store={data} onChanged={refetch} />
       ) : error ? (

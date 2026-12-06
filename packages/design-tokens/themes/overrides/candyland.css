@@ -1,0 +1,58 @@
+/* candyland: our accessibility fixes on top of themes/upstream/candyland.css. Every line says why. The numbers are checked by scripts/check-contrast.mjs. */
+
+[data-theme="candyland"] {
+  /* Fonts: Poppins and Roboto Mono, self-hosted. The classes that define --font-poppins and --font-roboto-mono are put on <html> only while this theme is active. */
+  --font-sans: var(--font-poppins, Poppins), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--font-roboto-mono, "Roboto Mono"), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* The pastel pink fill is 1.46:1 on the page: fine as a button background (black text on it is 14:1), useless as text or a ring. primary-ink is the same hue, deep enough for 4.5:1. */
+  --primary-ink: oklch(0.5000 0.1400 7.0855);
+  --focus-ring: var(--primary-ink);
+  --ring: var(--primary-ink);
+  --sidebar-ring: var(--primary-ink);
+
+  /* Upstream muted text was 3.59:1 on the muted (olive) surface. */
+  --muted-foreground: oklch(0.4782 0 0);
+
+  --destructive: oklch(0.5000 0.1700 25.3313);
+  --destructive-foreground: oklch(1 0 0);
+  --success: oklch(0.4600 0.1400 150);
+  --success-foreground: oklch(1 0 0);
+  --warning: oklch(0.4775 0.1250 88);
+  --warning-foreground: oklch(1 0 0);
+  --info: oklch(0.4700 0.1500 245);
+  --info-foreground: oklch(1 0 0);
+
+  /* Upstream border and input were 1.40:1 on the page. */
+  --border: oklch(0.8099 0 0);
+  --input: oklch(0.6449 0 0);
+  --sidebar-border: oklch(0.8099 0 0);
+}
+
+[data-theme="candyland"].dark {
+  /* Upstream repeats --font-sans and --font-mono in its dark block with bare names, which (being more specific than the light block) would undo the self-hosted fonts in dark mode. Same values as light. */
+  --font-sans: var(--font-poppins, Poppins), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--font-roboto-mono, "Roboto Mono"), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* The pink fill is 6:1 on the dark page; the ink is one step lighter so that chips (ink on a 20% tint of the primary) also reach 4.5:1. */
+  --primary-ink: oklch(0.8300 0.1355 349.235);
+  --focus-ring: var(--primary-ink);
+  --ring: var(--primary-ink);
+  --sidebar-ring: var(--primary-ink);
+
+  /* Upstream muted text was 3.86:1 on the muted surface. */
+  --muted-foreground: oklch(0.7655 0 0);
+
+  --destructive: oklch(0.9150 0.1700 25.3313);
+  --destructive-foreground: oklch(0.1600 0.0200 25.3313);
+  --success: oklch(0.7850 0.1400 150);
+  --success-foreground: oklch(0.1600 0.0200 150);
+  --warning: oklch(0.8025 0.1250 88);
+  --warning-foreground: oklch(0.1600 0.0200 88);
+  --info: oklch(0.8125 0.1500 245);
+  --info-foreground: oklch(0.1600 0.0200 245);
+
+  /* Upstream input was 1.73:1 on the dark page and border 1.29:1 on cards (cards are lighter than the page in dark mode). */
+  --input: oklch(0.6200 0 0);
+  --border: oklch(0.4400 0 0);
+}

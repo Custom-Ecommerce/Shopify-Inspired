@@ -152,7 +152,7 @@ function LoginForm() {
 
           {/* Sprint 4 EP-08.US01.T03 */}
           <div className="-mt-2 text-right">
-            <Link href="/forgot-password" className="text-sm font-medium text-primary underline-offset-4 hover:underline">
+            <Link href="/forgot-password" className="text-sm font-medium text-primary-ink underline-offset-4 hover:underline">
               Forgot password?
             </Link>
           </div>
@@ -193,7 +193,7 @@ function LoginForm() {
           Don&apos;t have a store yet?{" "}
           <Link
             href="/signup"
-            className="font-medium text-primary underline-offset-4 hover:underline"
+            className="font-medium text-primary-ink underline-offset-4 hover:underline"
           >
             Start selling
           </Link>

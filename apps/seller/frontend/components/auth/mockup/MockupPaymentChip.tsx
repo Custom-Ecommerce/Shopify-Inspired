@@ -15,8 +15,8 @@ export function MockupPaymentChip({ className }: { className?: string }) {
       translucent
       className={cn("flex items-center gap-3 py-2 pl-2 pr-5 text-left", className)}
     >
-      <span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-primary/20 bg-primary/10">
-        <Wallet className="size-4 text-primary-foreground dark:text-primary" aria-hidden="true" />
+      <span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-primary-ink/20 bg-primary/10">
+        <Wallet className="size-4 text-primary-foreground dark:text-primary-ink" aria-hidden="true" />
       </span>
 
       <div className="flex min-w-0 flex-col">

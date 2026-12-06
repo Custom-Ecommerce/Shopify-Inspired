@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Card, CardContent } from "@/components/ui/card";
+import { PageHeader } from "@/components/layout/PageContainer";
 
 const MAX_BYTES = 2 * 1024 * 1024;
 
@@ -68,9 +69,9 @@ export default function ImportProductsPage() {
   const rowsToShow = report?.rows.filter((row) => row.status === "error" || row.warnings.length > 0) ?? [];
 
   return (
-    <div className="p-6 sm:p-8 max-w-3xl">
-      <h1 className="font-heading text-2xl mb-1">Import Products</h1>
-      <div className="text-sm text-muted-foreground mb-6 flex flex-col gap-2">
+    <div className="flex min-w-0 flex-col gap-6">
+      <PageHeader title="Import products" />
+      <div className="flex max-w-3xl flex-col gap-2 text-sm text-muted-foreground">
         <p>
           One product is one or more rows that share a <code className="font-mono text-xs">Handle</code>. The first row carries the product; each further row
           is one more variant. A Handle that already exists updates that product, and an empty cell leaves its value alone.
@@ -84,9 +85,9 @@ export default function ImportProductsPage() {
         <a href={`/api/dashboard/products/export?template=1&storeId=${encodeURIComponent(storeId)}`} className="underline underline-offset-4 w-fit">Download the CSV template</a>
       </div>
 
-      <input type="file" accept=".csv,text/csv" onChange={handleFile} className="text-sm mb-6 block" />
+      <input type="file" accept=".csv,text/csv" onChange={handleFile} className="block text-sm" />
 
-      {running && <Progress value={null} className="mb-4" />}
+      {running && <Progress value={null} />}
 
       <div className="flex flex-wrap gap-2">
         <Button variant="clay-soft" onClick={() => run(true)} disabled={!file || running}>Validate only</Button>

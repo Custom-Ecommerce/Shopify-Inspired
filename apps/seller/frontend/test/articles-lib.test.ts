@@ -280,7 +280,7 @@ test("the blog pages call the BFF routes, not the old Payload ones, and the form
 
 test("the media page is in the navigation and the breadcrumb", () => {
   assert.match(source("components/dashboard/DashboardSidebar.tsx"), /href: "\/media", label: "Media"/);
-  assert.match(source("components/dashboard/shared/DashboardBreadcrumb.tsx"), /media: "Media"/);
+  assert.match(source("lib/page-titles.ts"), /media: "Media"/);
   assert.match(source("app/(dashboard)/s/[storeId]/media/page.tsx"), /<MediaLibrary \/>/);
   assert.match(source("app/api/proxy/media/route.ts"), /export function GET/);
 });

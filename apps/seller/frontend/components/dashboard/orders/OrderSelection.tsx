@@ -57,7 +57,7 @@ export function OrderSelectionProvider({ storeId, children }: { storeId: string;
 }
 
 const CHECK_TARGET = "flex size-11 shrink-0 cursor-pointer items-center justify-center";
-const CHECK_BOX = "size-4 cursor-pointer accent-primary disabled:cursor-not-allowed";
+const CHECK_BOX = "size-4 cursor-pointer accent-primary-ink disabled:cursor-not-allowed";
 
 export function OrderCheckbox({ id, label }: { id: string; label: string }) {
   const { selected, atLimit, toggle } = useSelection();

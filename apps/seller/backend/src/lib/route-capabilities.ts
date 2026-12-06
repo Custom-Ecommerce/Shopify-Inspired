@@ -210,6 +210,7 @@ export const ROUTE_CAPABILITIES: Readonly<Record<string, RouteAccess>> = Object.
   'storefront/v1/contact POST': 'public',
   // S8-B6: the anonymous counters; no session, no cookie.
   'storefront/v1/events POST': 'public',
+  'storefront/v1/platform-theme GET': 'public',
   'storefront/v1/stores/[id]/abandoned-cart PUT': 'public',
   'storefront/v1/stores/[id]/articles GET': 'public',
   'storefront/v1/stores/[id]/articles/[slug] GET': 'public',

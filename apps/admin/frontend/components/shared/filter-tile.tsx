@@ -17,8 +17,8 @@ export function FilterTile({ label, value, hint, active, onSelect, valueClassNam
       aria-pressed={active}
       onClick={onSelect}
       className={cn(
-        "flex flex-col gap-1 rounded-2xl border border-border bg-card p-5 text-left shadow-sm transition-[box-shadow,border-color] duration-200 hover:border-primary/30 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none",
-        active && "ring-2 ring-primary border-primary/40",
+        "flex flex-col gap-1 rounded-2xl border border-border bg-card p-5 text-left shadow-sm transition-[box-shadow,border-color] duration-200 hover:border-primary-ink/30 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none",
+        active && "ring-2 ring-primary-ink border-primary-ink/40",
       )}
     >
       <span className="text-sm font-medium tracking-wide text-muted-foreground">{label}</span>
