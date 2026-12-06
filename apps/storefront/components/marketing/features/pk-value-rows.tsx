@@ -6,61 +6,48 @@ import { Card } from "@/components/shared/card";
 import { Reveal } from "@/components/shared/reveal";
 import { staggerDelay } from "@/components/shared/motion";
 import {
+  ORDER_FLOW_STATUSES,
   PK_VALUE_ROWS,
-  PAYMENT_AND_COURIER_CHIPS,
   type PkValueVisualKind,
 } from "@/content/marketing/features";
 import { cn } from "@/lib/utils";
 
+/** The message Markazify prepares, with the order's own values left as {names} (the same wording as the seller dashboard, English first). No order, name or amount is invented. */
 function CodWhatsappVisual() {
   return (
     <Card padding="md" className="w-full max-w-md">
-      <div className="flex items-center justify-between gap-3 border-b border-border pb-3.5">
-        <div className="min-w-0">
-          <p className="truncate text-sm font-medium text-foreground">WhatsApp Order Check</p>
-          <p className="truncate text-xs text-muted-foreground">
-            Order <span className="font-mono">#ORD-7291</span> &middot; Rs. 4,250 (COD)
-          </p>
-        </div>
-        <span className="inline-flex h-6 shrink-0 items-center rounded-full bg-success-subtle px-2.5 text-xs font-medium text-success-subtle-foreground">
-          Verified
-        </span>
+      <div className="border-b border-border pb-3.5">
+        <p className="text-sm font-medium text-foreground">The message Markazify prepares</p>
+        <p className="text-xs text-muted-foreground">You open it in WhatsApp and press send.</p>
       </div>
 
       <div className="mt-4 flex flex-col gap-2.5 text-xs sm:text-sm">
-        <div className="max-w-[88%] self-start rounded-lg border border-border bg-surface-2 px-3.5 py-2.5 text-foreground">
-          Salam Ahmad! We received your COD order of Rs. 4,250 at Demo Store. Reply YES to confirm dispatch.
+        <div className="max-w-[92%] self-start rounded-lg border border-border bg-surface-2 px-3.5 py-2.5 text-foreground">
+          Hi {"{customer}"}, this is {"{store}"}. Please confirm your order {"{order number}"} ({"{total}"}, cash on delivery). Reply YES to confirm or
+          tell us what to change.
         </div>
-        <div className="w-fit self-end rounded-lg bg-primary px-3.5 py-2 font-medium text-primary-foreground">
-          YES, confirm my order
-        </div>
-        <div className="max-w-[88%] self-start rounded-lg border border-border bg-surface-2 px-3.5 py-2 text-muted-foreground">
-          Shukriya! Your order is confirmed and ready for courier pickup.
-        </div>
+        <p className="text-xs text-muted-foreground">The same message follows in Urdu. Then you note the answer on the order.</p>
       </div>
     </Card>
   );
 }
 
-function PaymentsCouriersVisual() {
+function OrderFlowVisual() {
   return (
     <Card padding="md" className="w-full max-w-md">
-      <div className="flex items-center justify-between border-b border-border pb-3">
-        <span className="text-xs text-muted-foreground">Checkout &amp; Dispatch</span>
-        <span className="text-xs text-muted-foreground">PKR Native</span>
+      <div className="border-b border-border pb-3">
+        <span className="text-xs text-muted-foreground">An order moves through</span>
       </div>
 
-      <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-        {PAYMENT_AND_COURIER_CHIPS.map((chip) => (
-          <div
-            key={chip.label}
-            className="flex flex-col justify-between gap-2 rounded-md border border-border bg-surface-2 p-3"
-          >
-            <span className="text-xs text-muted-foreground">{chip.group}</span>
-            <span className="text-sm font-medium text-foreground">{chip.label}</span>
-          </div>
+      <ol className="mt-4 flex flex-col gap-2">
+        {ORDER_FLOW_STATUSES.map((status, index) => (
+          <li key={status} className="flex items-center gap-3 rounded-md border border-border bg-surface-2 px-3 py-2">
+            <span className="font-mono text-xs text-muted-foreground">{String(index + 1).padStart(2, "0")}</span>
+            <span className="text-sm font-medium text-foreground">{status}</span>
+          </li>
         ))}
-      </div>
+      </ol>
+      <p className="mt-3 text-xs text-muted-foreground">An order can also be Cancelled or Returned.</p>
     </Card>
   );
 }
@@ -72,26 +59,23 @@ function MobileStoreVisual() {
         <div className="mx-auto mb-2 h-1 w-12 rounded-full bg-border" />
         <div className="overflow-hidden rounded-2xl border border-border bg-background">
           <div className="flex items-center justify-between border-b border-border bg-surface-1 px-3 py-2">
-            <span className="text-xs font-medium text-foreground">Noor Threads</span>
-            <span className="inline-flex items-center rounded-full border border-border px-2 py-0.5 text-[11px] font-medium text-muted-foreground tabular-nums">
-              Rs. 2,800
-            </span>
+            <span className="text-xs font-medium text-foreground">Your store</span>
           </div>
           <div className="space-y-2.5 p-3">
             <div className="grid grid-cols-2 gap-2">
               <div className="rounded-md border border-border bg-surface-1 p-2">
                 <div className="mb-1.5 h-12 rounded-sm bg-secondary" />
-                <div className="truncate text-[11px] font-medium text-foreground">Cotton Shawl</div>
-                <div className="text-[11px] font-medium tabular-nums text-muted-foreground">Rs. 1,400</div>
+                <div className="h-1.5 w-3/4 rounded-full bg-border-strong" />
+                <div className="mt-1.5 h-1.5 w-1/2 rounded-full bg-border" />
               </div>
               <div className="rounded-md border border-border bg-surface-1 p-2">
                 <div className="mb-1.5 h-12 rounded-sm bg-secondary" />
-                <div className="truncate text-[11px] font-medium text-foreground">Khaddar Suit</div>
-                <div className="text-[11px] font-medium tabular-nums text-muted-foreground">Rs. 2,800</div>
+                <div className="h-1.5 w-2/3 rounded-full bg-border-strong" />
+                <div className="mt-1.5 h-1.5 w-1/2 rounded-full bg-border" />
               </div>
             </div>
             <div className="rounded-md bg-primary py-2 text-center text-xs font-medium text-primary-foreground">
-              Complete Order (COD / JazzCash)
+              Place order
             </div>
           </div>
         </div>
@@ -102,7 +86,7 @@ function MobileStoreVisual() {
 
 function RowVisual({ kind }: { kind: PkValueVisualKind }) {
   if (kind === "cod-whatsapp") return <CodWhatsappVisual />;
-  if (kind === "payments-couriers") return <PaymentsCouriersVisual />;
+  if (kind === "order-flow") return <OrderFlowVisual />;
   return <MobileStoreVisual />;
 }
 
@@ -113,7 +97,7 @@ export function PkValueRows() {
         id="pk-features-heading"
         eyebrow="Built for Pakistan"
         title="Everything a Pakistani online store needs on day one"
-        lead="No foreign plugins or complicated workarounds. Verify Cash on Delivery orders, collect local wallet payments, and ship across the country."
+        lead="No foreign plugins or complicated workarounds. Confirm Cash on Delivery orders, follow each order to delivery, and sell to shoppers on their phones."
         align="center"
       />
 

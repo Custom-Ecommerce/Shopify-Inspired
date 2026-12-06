@@ -1,11 +1,14 @@
-import { FAQS } from "@/content/marketing/faqs";
+import { buildFaqs } from "@/content/marketing/faqs";
+import { loadCardCheckout } from "@/lib/platform-payments";
+import { marketingPaymentCopy } from "@/lib/marketing-payments";
 import { Section } from "@/components/shared/section";
 import { SectionHeading } from "@/components/shared/section-heading";
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/components/ui/accordion";
 import { Reveal } from "@/components/shared/reveal";
 import { MessageCircle } from "lucide-react";
 
-export function FaqSection() {
+export async function FaqSection() {
+  const faqs = buildFaqs(marketingPaymentCopy(await loadCardCheckout()));
   return (
     <Section id="faq" labelledBy="faq-heading">
       <div className="flex flex-col lg:flex-row gap-12 lg:gap-24 items-start w-full">
@@ -27,7 +30,7 @@ export function FaqSection() {
         <div className="flex-1 w-full">
           <Reveal>
             <Accordion defaultValue={["item-1", "item-2"]} className="w-full">
-              {FAQS.map((faq) => (
+              {faqs.map((faq) => (
                 <AccordionItem key={faq.id} value={faq.id} className="border-b border-border">
                   <AccordionTrigger className="min-h-14 rounded-sm text-left text-base font-medium transition-colors hover:text-muted-foreground hover:no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                     {faq.question}

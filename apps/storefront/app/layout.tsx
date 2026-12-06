@@ -32,7 +32,7 @@ export const metadata: Metadata = {
     template: `%s | ${BRAND.name}`,
   },
   description:
-    "Markazify helps Pakistani sellers open an online store with Cash on Delivery, WhatsApp order checks, JazzCash and EasyPaisa.",
+    "Markazify helps Pakistani sellers open an online store with Cash on Delivery, prices in rupees and storefronts built for phones.",
 };
 
 export const viewport: Viewport = {

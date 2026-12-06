@@ -135,7 +135,7 @@ export default function SignupPage() {
                 type="text"
                 autoComplete="name"
                 value={name}
-                placeholder="John Doe" onChange={(e) => setName(e.target.value)}
+                placeholder="Your full name" onChange={(e) => setName(e.target.value)}
                 className="h-11 pl-10"
                 required
               />

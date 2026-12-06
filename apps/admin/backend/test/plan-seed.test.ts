@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import { SubscriptionPlanModel } from '@/lib/workspace';
 import { createPlanRequestSchema } from '../../../../packages/contracts/src/plans';
 import * as planNs from '../../../../scripts/lib/bootstrap-admin-plan.mjs';
-import { PLANS as MARKETING_PLANS } from '../../../storefront/content/marketing/pricing';
 
 // Sprint 6 EP-14.US01.T05 (D-118): the Free and Growth seed. Pure planning: no database.
 
@@ -70,40 +69,35 @@ test('the key is matched exactly: a plan called FREE or free-2 is not Free', () 
   assert.deepEqual(result.createPlans.map((p) => p.key), ['free', 'growth']);
 });
 
-// ---------------------------------------------------------------------------------------------------- drift: the marketing pricing page
+// ---------------------------------------------------------------------------------------------------- the plan rows are the only copy
+// Sprint 15 phase 1: the marketing pricing page reads the stored plans live, so the old drift tests against a typed copy of the plans are gone. What stays is what the
+// seed itself must state truthfully.
 
-const marketing = (id: string) => MARKETING_PLANS.find((p) => p.id === id)!;
-
-test('drift: the seeded Free and Growth match apps/storefront/content/marketing/pricing.ts on price, product limit, domain and themes', () => {
+test('themes (S11-B1, owner decision 2026-11-28): every seeded plan lists all themes, none promises premium or standard themes, and no limit gates them', () => {
   for (const key of ['free', 'growth']) {
-    const seeded = seed(key);
-    const shown = marketing(key);
-    assert.ok(shown, key + ' is on the pricing page');
-    assert.equal(seeded.name, shown.name, key + ' name');
-    assert.equal(seeded.priceRs, shown.monthlyPrice, key + ' price');
-    const text = shown.features.join(' | ').toLowerCase();
-
-    // product limit: "Up to 10 products" / "Unlimited products"
-    const upTo = /up to (\d+) products/.exec(text);
-    if (upTo) assert.equal(seeded.limits.products, Number(upTo[1]), key + ' product limit');
-    else assert.equal(/unlimited products/.test(text) ? null : 'unknown', seeded.limits.products, key + ' product limit (unlimited is null)');
-
-    // domain: Growth promises a custom domain, Free a Markazify subdomain only
-    assert.equal(/custom domain/.test(text), seeded.limits.customDomain, key + ' custom domain');
-
-    // themes (S11-B1, owner decision 2026-11-28): every plan has all themes; no plan promises premium or standard themes, and no limit gates them
+    const text = seed(key).features.join(' | ').toLowerCase();
     assert.equal(/all themes/.test(text), true, key + ' all themes');
     assert.equal(/premium themes|standard themes/.test(text), false, key + ' no theme tiers');
-    assert.equal('premiumThemes' in seeded.limits, false, key + ' has no premiumThemes limit');
+    assert.equal('premiumThemes' in seed(key).limits, false, key + ' has no premiumThemes limit');
   }
 });
 
-test('drift: the marketing page lists exactly the plans that are seeded, and the seed lists the marketing features word for word', () => {
-  assert.deepEqual(MARKETING_PLANS.map((p) => p.id), plan.PLAN_SEEDS.map((p) => p.key));
-  for (const shown of MARKETING_PLANS) assert.deepEqual([...seed(shown.id).features], [...shown.features], shown.id + ' features');
+test('the feature lines match the limits: the product limit and the custom domain', () => {
+  for (const key of ['free', 'growth']) {
+    const seeded = seed(key);
+    const text = seeded.features.join(' | ').toLowerCase();
+    const upTo = /up to (\d+) products/.exec(text);
+    if (upTo) assert.equal(seeded.limits.products, Number(upTo[1]), key + ' product limit');
+    else assert.equal(/unlimited products/.test(text) ? null : 'unknown', seeded.limits.products, key + ' product limit (unlimited is null)');
+    assert.equal(/custom domain/.test(text), seeded.limits.customDomain, key + ' custom domain');
+  }
 });
 
-test('the limits the marketing page does not mention (stores, staff seats, API keys) are the D-118 values', () => {
+test('no seeded feature line claims a payment gateway, a wallet or a courier the product does not have', () => {
+  for (const p of plan.PLAN_SEEDS) for (const line of p.features) assert.equal(/gateway|jazzcash|easypaisa|courier booking|tcs|leopards|trax/i.test(line), false, p.key + ': ' + line);
+});
+
+test('the stores, staff seats and API keys limits are the D-118 values', () => {
   const free = seed('free').limits;
   const growth = seed('growth').limits;
   assert.deepEqual([free.stores, free.staffSeats, free.apiKeys], [1, 0, 0]);

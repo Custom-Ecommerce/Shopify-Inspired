@@ -61,6 +61,12 @@ export const PLATFORM_BANNER_LIMIT: RateLimitRule = { name: 'platform-banner', l
 /** Sprint 15a: the platform theme. Three frontends ask and each keeps the answer for a minute, so this is far above normal use. */
 export const PLATFORM_THEME_LIMIT: RateLimitRule = { name: 'platform-theme', limit: 300, windowMs: 60_000 };
 
+/** Sprint 15 phase 1: the plans on the marketing site's pricing page. The marketing server keeps the answer for a minute, so this is far above normal use. */
+export const PLATFORM_PLANS_LIMIT: RateLimitRule = { name: 'platform-plans', limit: 300, windowMs: 60_000 };
+
+/** Sprint 15 phase 1: whether the platform takes card checkout, read by the marketing site (kept a minute there, so this is far above normal use). */
+export const PLATFORM_PAYMENTS_LIMIT: RateLimitRule = { name: 'platform-payments', limit: 300, windowMs: 60_000 };
+
 export interface RateLimitStore {
   /** Adds one to the key's counter, creating it if needed, and returns the new count. */
   hit(key: string, expiresAt: Date): Promise<number>;

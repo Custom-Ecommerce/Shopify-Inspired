@@ -28,6 +28,7 @@
     "./subscription-payments": "./src/subscription-payments.ts",
     "./support": "./src/support.ts",
     "./platform-banner": "./src/platform-banner.ts",
+    "./plans": "./src/plans.ts",
     "./sales-channel": "./src/sales-channel.ts",
     "./pos": "./src/pos.ts"
   },

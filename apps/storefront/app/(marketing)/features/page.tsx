@@ -4,28 +4,31 @@ import { ClosingCta } from "@/components/marketing/cta/closing-cta";
 import { Card } from "@/components/shared/card";
 import { Reveal } from "@/components/shared/reveal";
 import { staggerDelay } from "@/components/shared/motion";
-import { FEATURES } from "@/content/marketing/features";
+import { buildFeatures } from "@/content/marketing/features";
+import { loadCardCheckout } from "@/lib/platform-payments";
+import { marketingPaymentCopy } from "@/lib/marketing-payments";
 import { buildPageMetadata } from "@/lib/seo";
 
 export const metadata = buildPageMetadata({
   title: "Features",
   description:
-    "Tools for Pakistani sellers: Cash on Delivery with WhatsApp checks, JazzCash and EasyPaisa payments, courier booking and storefronts built for phones.",
+    "Tools for Pakistani sellers: Cash on Delivery with WhatsApp messages to confirm orders, courier and tracking details on orders, and storefronts built for phones.",
   path: "/features",
 });
 
-export default function FeaturesPage() {
+export default async function FeaturesPage() {
+  const features = buildFeatures(marketingPaymentCopy(await loadCardCheckout()));
   return (
     <>
       <PageHeader
         eyebrow="Features"
         title="Tools for selling online in Pakistan"
-        lead="Cash on Delivery, local payments, courier booking and storefronts built for phones, in one place."
+        lead="Cash on Delivery, order confirmation by WhatsApp, courier and tracking details and storefronts built for phones, in one place."
       />
 
       <section aria-label="Feature list" className="mx-auto w-full max-w-7xl px-4 pb-(--section-y) sm:px-6 lg:px-8">
         <ul className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {FEATURES.map((feature, i) => {
+          {features.map((feature, i) => {
             const Icon = feature.icon;
             return (
               <li key={feature.id} className="flex">

@@ -507,7 +507,7 @@ export function PosCounter() {
           />
         </div>
         <button type="button" className="min-h-12 self-start text-sm font-medium underline underline-offset-4" onClick={() => setSplitOpen((open) => !open)} aria-expanded={splitOpen}>
-          {splitOpen ? "Hide other payments" : "Split payment: card, JazzCash, Easypaisa"}
+          {splitOpen ? "Hide other payments" : "Record other payments taken: card, JazzCash, Easypaisa"}
         </button>
         {splitOpen ? (
           <div className="grid grid-cols-2 gap-3">

@@ -22,6 +22,8 @@
     "check:env": "node scripts/check-env-coverage.mjs",
     "check:contrast": "pnpm --filter @markaz/design-tokens check:contrast",
     "check:page-wrappers": "node scripts/check-page-wrappers.mjs",
+    "check:claims": "node scripts/check-claims.mjs",
+    "check:tokens": "pnpm --filter @markaz/storefront check:tokens",
     "bootstrap:admin": "node scripts/bootstrap-admin-data.mjs",
     "backfill:phone-key": "pnpm --filter @markaz/contracts exec node --import tsx ../../scripts/backfill-order-phone-key.mjs",
     "migrate:old-themes": "pnpm --filter @markaz/contracts exec node --import tsx ../../scripts/migrate-old-themes.mjs",

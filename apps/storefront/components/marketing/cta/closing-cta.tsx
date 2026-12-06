@@ -12,7 +12,7 @@ export function ClosingCta() {
           Ready to start selling?
         </h2>
         <p className="mt-4 max-w-xl text-lead text-muted-foreground text-pretty">
-          Set up your store from the dashboard, take Cash on Delivery and local payments, and get help in Urdu or English.
+          Set up your store from the dashboard, take Cash on Delivery orders, and get help in Urdu or English.
         </p>
         <Button asChild size="xl" className="mt-8 rounded-full shadow-none">
           <a href={getSellerPortalUrl("signup")}>

@@ -251,8 +251,8 @@ export default async function DashboardOverviewPage({
         Blueprint §5.3:
           col 0: Revenue → coinVariant="brand" (hero metric — primary fill coin)
           col 1–3: neutral coins
-        Hardcoded trend direction: server-side computation would require historical
-        data not currently fetched. These are advisory labels (blueprint §5.3 note).
+        Sprint 15 phase 1: no trend chips. They used to say "+8% vs last month", "+12% from yesterday" and "-2% vs last month" whatever the store's numbers were;
+        a comparison with an earlier period needs that period's figures, which this page does not fetch, so nothing is shown.
       */}
       <div className="grid grid-cols-2 gap-4 md:grid-cols-4 lg:gap-6">
         {/* S8-B4: money summaries are the owner's (earnings); the other roles do not see the tile. */}
@@ -262,7 +262,6 @@ export default async function DashboardOverviewPage({
           value={revenue > 0 ? `PKR ${revenue.toLocaleString()}` : "—"}
           icon={DollarSign}
           coinVariant="brand"
-          delta={{ value: "8%", label: "vs last month", direction: "up" }}
           href={storeHref(storeId, "/earnings")}
         />
         ) : null}
@@ -270,14 +269,12 @@ export default async function DashboardOverviewPage({
           label="Orders Today"
           value={ordersToday}
           icon={ShoppingCart}
-          delta={{ value: "12%", label: "from yesterday", direction: "up" }}
           href={storeHref(storeId, "/orders")}
         />
         <MetricTile
           label="Pending Orders"
           value={pendingOrders}
           icon={Package}
-          delta={{ value: "2%", label: "vs last month", direction: "down" }}
           href={storeHref(storeId, "/orders?status=pending")}
         />
         <MetricTile

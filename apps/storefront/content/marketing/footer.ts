@@ -12,7 +12,7 @@ export const footerColumns: Record<string, FooterLink[]> = {
   Features: [
     { label: 'Features', href: '/features' },
     { label: 'Cash on Delivery', href: '/#features' },
-    { label: 'Payments & Couriers', href: '/#features' }
+    { label: 'Orders & Delivery', href: '/#features' }
   ],
   Company: [
     { label: 'About Us', href: '/about' }

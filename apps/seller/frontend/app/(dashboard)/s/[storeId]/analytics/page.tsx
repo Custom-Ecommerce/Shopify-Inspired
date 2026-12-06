@@ -18,10 +18,15 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   COUNTERS_NOTE,
   NOT_ALLOWED_TEXT,
+  NO_ORDERS_TEXT,
+  NO_ORDERS_TITLE,
+  NO_SALES_TEXT,
+  NO_SALES_TITLE,
   NO_VISITS_TEXT,
   NO_VISITS_TITLE,
   PERIODS,
   PERIOD_LABELS,
+  countText,
   funnelBars,
   hasVisits,
   overallText,
@@ -176,10 +181,10 @@ export default function DashboardAnalyticsPage() {
 
           <div className="grid min-w-0 grid-cols-1 gap-6 md:grid-cols-2">
             <SectionCard title="Top products by views">
-              <RankedList rows={data.topByViews.map((row) => ({ key: row.slug, name: row.name, value: `${row.views} views` }))} empty="No product views yet." />
+              <RankedList rows={data.topByViews.map((row) => ({ key: row.slug, name: row.name, value: countText(row.views, "view") }))} empty="No product views yet." />
             </SectionCard>
             <SectionCard title="Top products by orders">
-              <RankedList rows={data.topByOrders.map((row, index) => ({ key: row.slug ?? `${row.name}-${index}`, name: row.name, value: `${row.orders} orders` }))} empty="No orders in this period." />
+              <RankedList rows={data.topByOrders.map((row, index) => ({ key: row.slug ?? `${row.name}-${index}`, name: row.name, value: countText(row.orders, "order") }))} empty="No orders in this period." />
             </SectionCard>
           </div>
 
@@ -191,33 +196,41 @@ export default function DashboardAnalyticsPage() {
           {data.channels ? <ChannelSalesSection channels={data.channels} /> : null}
 
           <ChartCard title="Revenue" description="Daily order totals, without cancelled and returned orders">
-            <ChartContainer config={revenueChartConfig} className="h-[260px] w-full">
-              <BarChart data={data.revenue.daily}>
-                <XAxis dataKey="date" tickLine={false} axisLine={false} tick={{ fontSize: 10 }} tickFormatter={shortDay} />
-                <YAxis tickLine={false} axisLine={false} tick={{ fontSize: 10 }} width={44} />
-                <ChartTooltip content={<ChartTooltipContent formatter={(value) => `PKR ${Number(value).toLocaleString()}`} />} />
-                <Bar dataKey="amount" fill="var(--color-amount)" radius={[3, 3, 0, 0]} />
-              </BarChart>
-            </ChartContainer>
+            {data.revenue.daily.some((day) => day.amount > 0) ? (
+              <ChartContainer config={revenueChartConfig} className="h-[260px] w-full">
+                <BarChart data={data.revenue.daily}>
+                  <XAxis dataKey="date" tickLine={false} axisLine={false} tick={{ fontSize: 10 }} tickFormatter={shortDay} />
+                  <YAxis tickLine={false} axisLine={false} tick={{ fontSize: 10 }} width={44} />
+                  <ChartTooltip content={<ChartTooltipContent formatter={(value) => `PKR ${Number(value).toLocaleString()}`} />} />
+                  <Bar dataKey="amount" fill="var(--color-amount)" radius={[3, 3, 0, 0]} />
+                </BarChart>
+              </ChartContainer>
+            ) : (
+              <EmptyState title={NO_SALES_TITLE} description={NO_SALES_TEXT} />
+            )}
           </ChartCard>
 
           <div className="grid min-w-0 grid-cols-1 gap-6 md:grid-cols-2">
             <ChartCard title="Orders by Status">
-              <ChartContainer config={statusLegendConfig(Object.keys(data.ordersByStatus))} className="h-[280px] w-full">
-                <PieChart>
-                  <Pie data={Object.entries(data.ordersByStatus).map(([name, value]) => ({ name, value }))} dataKey="value" nameKey="name" innerRadius={50} outerRadius={80}>
-                    {Object.keys(data.ordersByStatus).map((name) => (
-                      <Cell key={name} fill={STATUS_COLORS[name] ?? "var(--muted)"} />
-                    ))}
-                  </Pie>
-                  <ChartTooltip content={<ChartTooltipContent />} />
-                  <ChartLegend content={<ChartLegendContent nameKey="name" className="flex-wrap gap-x-3 gap-y-1" />} />
-                </PieChart>
-              </ChartContainer>
+              {Object.keys(data.ordersByStatus).length > 0 ? (
+                <ChartContainer config={statusLegendConfig(Object.keys(data.ordersByStatus))} className="h-[280px] w-full">
+                  <PieChart>
+                    <Pie data={Object.entries(data.ordersByStatus).map(([name, value]) => ({ name, value }))} dataKey="value" nameKey="name" innerRadius={50} outerRadius={80}>
+                      {Object.keys(data.ordersByStatus).map((name) => (
+                        <Cell key={name} fill={STATUS_COLORS[name] ?? "var(--muted)"} />
+                      ))}
+                    </Pie>
+                    <ChartTooltip content={<ChartTooltipContent />} />
+                    <ChartLegend content={<ChartLegendContent nameKey="name" className="flex-wrap gap-x-3 gap-y-1" />} />
+                  </PieChart>
+                </ChartContainer>
+              ) : (
+                <EmptyState title={NO_ORDERS_TITLE} description={NO_ORDERS_TEXT} />
+              )}
             </ChartCard>
 
             <SectionCard title="Top Cities">
-              <RankedList rows={data.topCities.map((c) => ({ key: c.city, name: c.city, value: `${c.orders} orders` }))} empty="No cities yet." />
+              <RankedList rows={data.topCities.map((c) => ({ key: c.city, name: c.city, value: countText(c.orders, "order") }))} empty="No cities yet." />
             </SectionCard>
           </div>
 

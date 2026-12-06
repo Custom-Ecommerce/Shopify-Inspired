@@ -9,8 +9,8 @@ import { Container } from "@/components/shared/container";
 import { getSellerPortalUrl } from "@/lib/urls";
 
 const HERO_TRUST_POINTS = [
-  "COD with WhatsApp verification",
-  "JazzCash and EasyPaisa",
+  "Cash on Delivery",
+  "WhatsApp message to confirm orders",
   "Support in Urdu and English",
 ] as const;
 
@@ -30,7 +30,7 @@ export function PremiumHero() {
             </h1>
 
             <p className="mt-6 max-w-xl text-lead text-muted-foreground text-pretty">
-              Create your own online shop with Cash on Delivery, JazzCash, EasyPaisa and local couriers.
+              Create your own online shop, take Cash on Delivery orders and follow each one to delivery.
             </p>
 
             <div className="mt-8 flex w-full flex-col gap-3 sm:w-auto sm:flex-row">

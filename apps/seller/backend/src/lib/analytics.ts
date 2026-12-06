@@ -240,9 +240,12 @@ export function percent(part: number, total: number): number {
  * The funnel of the counters of some days. These are COUNTERS, NOT PEOPLE: one visitor can view many products, and an order can come without a counted visit
  * (a browser with Do Not Track), so a step can be larger than the one before; the percentage is then shown as 100.
  */
-export function funnelOf(rows: readonly Row[]): AnalyticsFunnel {
+export function funnelOf(rows: readonly Row[], onlineOrders?: number): AnalyticsFunnel {
   const sum = (field: string) => rows.reduce((total, row) => total + Math.max(0, whole(row[field])), 0);
   const counts = FUNNEL_STEPS.map(sum);
+  // Sprint 15 phase 1: the last step is the REAL online orders of the period (the order records, the same rule as the rest of the page), not the daily counter, so the
+  // funnel and the "Total orders" figure cannot disagree about how many orders there were. The steps before it stay counters.
+  if (onlineOrders !== undefined) counts[counts.length - 1] = Math.max(0, Math.trunc(onlineOrders));
   return {
     steps: FUNNEL_STEPS.map((key, i) => ({
       key,
@@ -330,6 +333,7 @@ export async function buildAnalytics(storeId: string, period: AnalyticsPeriod, n
   const bySlug = new Map(viewed.map((row) => [String(row.slug), row]));
 
   const visits = new Map(statRows.map((row) => [String(row.day), whole(row.visits)]));
+  const channels = channelSales(breakdownRows[0]);
 
   return {
     period,
@@ -339,7 +343,7 @@ export async function buildAnalytics(storeId: string, period: AnalyticsPeriod, n
     revenue: { daily: summary.daily },
     topCities,
     topProducts: byRevenue.map((row) => ({ id: String(row._id), title: String(row.title ?? ''), revenue: whole(row.revenue), orders: whole(row.orders) })),
-    funnel: funnelOf(statRows),
+    funnel: funnelOf(statRows, channels.byChannel.find((row) => row.channel === 'online')?.orders),
     traffic: keys.map((date) => ({ date, visits: visits.get(date) ?? 0 })),
     // A product that is gone keeps its slug (views) or the name on the order (orders).
     topByViews: views.map((row) => ({ name: String(bySlug.get(row.productSlug)?.title ?? row.productSlug), slug: row.productSlug, views: row.views })),
@@ -347,6 +351,6 @@ export async function buildAnalytics(storeId: string, period: AnalyticsPeriod, n
       const product = byId.get(String(row._id));
       return { name: String(product?.title ?? row.title ?? ''), slug: typeof product?.slug === 'string' ? product.slug : null, orders: whole(row.orders) };
     }),
-    channels: channelSales(breakdownRows[0]),
+    channels,
   };
 }

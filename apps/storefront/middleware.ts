@@ -8,7 +8,10 @@ import { PREVIEW_CACHE_CONTROL, confirmPreviewToken, previewCookie, previewSecon
 
 export const config = {
   matcher: [
-    '/((?!_next/static|_next/image|favicon.ico|theme-assets/).*)',
+    // Sprint 15 phase 1: a static picture (public/themes/*.webp, public/theme-previews/*) is never a page, so the host rules below do not apply to it. Before this,
+    // the image optimizer's own read of such a file went through them and was answered with something that is not an image ("isn't a valid image", 400), so
+    // every picture on /themes came up broken.
+    '/((?!_next/static|_next/image|favicon.ico|theme-assets/|.*\\.(?:webp|avif|png|jpe?g|gif|svg|ico)$).*)',
   ],
 };
 

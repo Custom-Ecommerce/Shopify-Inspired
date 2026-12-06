@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { STEP_LABELS, funnelBars, hasVisits, overallText, percentText, statusLegendConfig } from "../lib/analytics-view";
+import { STEP_LABELS, countText, funnelBars, funnelIsUneven, hasVisits, overallText, percentText, statusLegendConfig } from "../lib/analytics-view";
 import { roleCan, roleSeesMenu } from "../lib/role-access";
 import { TRUNCATED_MESSAGE, isTruncated, periodRange, salesExportHref, salesFileName } from "../lib/sales-export";
 
@@ -21,17 +21,60 @@ const funnel = {
   overall: 3.5,
 };
 
-test("the funnel bars: a label, a width of the first step and the share of the step before", () => {
+test("the funnel bars: a label, a width (the share of the largest step) and the share of the step before", () => {
   const bars = funnelBars(funnel);
   assert.deepEqual(bars.map((bar) => [bar.label, bar.width, bar.note]), [
     [STEP_LABELS.visits, 100, "Start"],
     [STEP_LABELS.productViews, 75, "75% of the step before"],
     [STEP_LABELS.addToCart, 15, "20% of the step before"],
     [STEP_LABELS.checkoutStarts, 6, "40% of the step before"],
-    [STEP_LABELS.orders, 3.5, "58.3% of the step before"],
+    [STEP_LABELS.orders, 4, "58.3% of the step before"],
   ]);
   assert.equal(percentText(0), "0%");
   assert.equal(overallText(funnel), "3.5% of visits ended in an order");
+});
+
+// Sprint 15 phase 1: the funnel never contradicts itself.
+const uneven = {
+  steps: [
+    { key: "visits" as const, count: 7, fromPrevious: null, fromStart: 100 },
+    { key: "productViews" as const, count: 5, fromPrevious: 71.4, fromStart: 71.4 },
+    { key: "addToCart" as const, count: 1, fromPrevious: 20, fromStart: 14.3 },
+    { key: "checkoutStarts" as const, count: 2, fromPrevious: 100, fromStart: 28.6 },
+    { key: "orders" as const, count: 16, fromPrevious: 100, fromStart: 100 },
+  ],
+  overall: 100,
+};
+
+test("a step larger than the one before says so in words: never a percentage that cannot be true", () => {
+  const bars = funnelBars(uneven);
+  assert.equal(bars[3]!.note, "More than the step before (these are counts, not people)");
+  assert.equal(bars[4]!.note, "More than the step before (these are counts, not people)");
+  assert.equal(funnelIsUneven(uneven), true);
+  assert.equal(funnelIsUneven(funnel), false);
+  assert.ok(bars.every((bar) => bar.width >= 0 && bar.width <= 100));
+});
+
+test("a bar is never empty beside a count that is not zero, even when there are no visits", () => {
+  const noVisits = { steps: funnel.steps.map((step, index) => ({ ...step, count: index === 4 ? 3 : 0 })), overall: 0 };
+  const bars = funnelBars(noVisits);
+  assert.equal(bars[4]!.width, 100);
+  assert.equal(bars[4]!.note, "More than the step before (these are counts, not people)");
+  assert.equal(bars[1]!.note, "Nothing in the step before");
+});
+
+test("no conversion rate from a handful of visits or from an uneven funnel", () => {
+  assert.equal(overallText(uneven), "7 visits counted so far: too few for a conversion rate.");
+  assert.equal(overallText({ ...uneven, steps: uneven.steps.map((step, i) => (i === 0 ? { ...step, count: 1 } : step)) }), "1 visit counted so far: too few for a conversion rate.");
+  const manyVisitsUneven = { ...uneven, steps: uneven.steps.map((step, i) => (i === 0 ? { ...step, count: 40 } : step)) };
+  assert.equal(overallText(manyVisitsUneven), "Some steps are larger than the step before them, so no conversion rate is shown.");
+  assert.equal(overallText({ ...funnel }), "3.5% of visits ended in an order");
+});
+
+test("counts read as words: 1 order, 2 orders", () => {
+  assert.equal(countText(1, "order"), "1 order");
+  assert.equal(countText(0, "order"), "0 orders");
+  assert.equal(countText(1200, "view"), "1,200 views");
 });
 
 test("no data is no visits; any counter makes the funnel worth showing", () => {

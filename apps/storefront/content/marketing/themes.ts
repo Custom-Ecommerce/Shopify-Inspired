@@ -23,21 +23,23 @@ export interface ThemeItem {
   /** S11-B1 (owner decision 2026-11-28): every theme is on every plan, so every theme is free to use. */
   tier: "free";
   screenshot: ThemeScreenshot | null;
-  /** Sprint 7 (D-115): not finished. Shown as "Coming soon", with no live demo link. */
-  comingSoon: boolean;
 }
 
-/** Builds the marketing view of one manifest entry. Copy is limited to what the manifest states. */
+/** Builds the marketing view of one manifest entry. Copy is limited to what the manifest states. A theme that is not finished is not built here: see THEMES. */
 export function toThemeItem(entry: { slug: string; label: string; tier: string; status?: string }): ThemeItem {
   return {
     id: entry.slug,
     name: entry.label,
-    description: entry.status === "coming_soon" ? "Coming soon." : "Included on every plan, the Free plan too.",
+    description: "Included on every plan, the Free plan too.",
     tier: "free",
     screenshot: SCREENSHOTS[entry.slug] ?? null,
-    comingSoon: entry.status === "coming_soon",
   };
 }
 
-/** Gallery entries for the home showcase and /themes. Derived from the platform manifest. */
-export const THEMES: ThemeItem[] = listGalleryThemes().map(toThemeItem);
+/**
+ * Gallery entries for the home showcase and /themes. Derived from the platform manifest. Sprint 15 phase 1: a theme that is not finished (status
+ * "coming_soon") is not listed at all: nothing that does not exist yet is shown as if it were on offer.
+ */
+export const THEMES: ThemeItem[] = listGalleryThemes()
+  .filter((entry) => entry.status !== "coming_soon")
+  .map(toThemeItem);

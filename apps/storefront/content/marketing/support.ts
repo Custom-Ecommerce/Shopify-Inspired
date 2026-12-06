@@ -1,23 +1,14 @@
-import { Headset, MessageCircle, Mail, Languages } from "lucide-react";
+import { Headset } from "lucide-react";
 
-/** Support promises. Only what the owner has confirmed or the plans already state. */
+/**
+ * Support promises. Only what the owner has confirmed. Sprint 15 phase 1: the "priority WhatsApp support" card is gone (the pricing page shows the support
+ * each plan lists, from the real plan data), and so is the example chat.
+ */
 export const SUPPORT_HIGHLIGHTS = [
   {
     id: "local",
     icon: Headset,
     title: "Support in Urdu and English",
-    description:
-      "Ask us about Cash on Delivery, couriers and local payments. You can write to us in Urdu or English.",
+    description: "Ask us about setting up your store, your orders and Cash on Delivery. You can write to us in Urdu or English.",
   },
-  {
-    id: "priority",
-    icon: MessageCircle,
-    title: "Priority WhatsApp support",
-    description: "Growth plan stores get priority WhatsApp support. Free plan stores get community support.",
-  },
-] as const;
-
-export const SUPPORT_CHANNELS = [
-  { id: "form", icon: Mail, label: "Contact form" },
-  { id: "language", icon: Languages, label: "Urdu and English" },
 ] as const;

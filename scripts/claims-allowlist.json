@@ -1,0 +1,124 @@
+{
+ "_about": "Places where a word the guard bans is TRUE. Each entry names the file, the rules it may break and why it is true there. An entry that no longer matches anything fails the guard (stale), so the list cannot grow into a blanket. Never add a marketing file: the marketing site claims no wallet, courier or automatic WhatsApp.",
+ "entries": [
+  {
+   "file": "apps/admin/frontend/components/settings/settings-form.tsx",
+   "rules": [
+    "wallet-names"
+   ],
+   "reason": "Admin setting text: tells sellers they can pay their plan by bank, JazzCash or Easypaisa. True: the seller pays outside the platform and an admin confirms the money by hand (no gateway)."
+  },
+  {
+   "file": "apps/admin/frontend/components/subscription-payments/payments-view.tsx",
+   "rules": [
+    "wallet-names"
+   ],
+   "reason": "Admin screen where sellers report a plan payment made by bank, JazzCash or Easypaisa and an admin checks and confirms it by hand. True: it is a manual record, not a gateway."
+  },
+  {
+   "file": "apps/admin/frontend/lib/payouts.ts",
+   "rules": [
+    "wallet-names"
+   ],
+   "reason": "Payout method names an admin records when paying a seller (bank, JazzCash, Easypaisa). True: the money is sent outside the platform and only recorded here."
+  },
+  {
+   "file": "apps/admin/frontend/lib/subscription-payments.ts",
+   "rules": [
+    "wallet-names"
+   ],
+   "reason": "Labels of the method a seller says they paid a plan with. True: a manual record of a payment made outside the platform."
+  },
+  {
+   "file": "apps/seller/backend/src/lib/notifications.ts",
+   "rules": [
+    "wallet-names"
+   ],
+   "reason": "Payout method labels in the payout email to a seller. True: the payout really is sent by bank, JazzCash or Easypaisa, outside the platform, and recorded."
+  },
+  {
+   "file": "apps/seller/backend/src/lib/payout-settlement.ts",
+   "rules": [
+    "wallet-names"
+   ],
+   "reason": "Payout method values stored with a payout. True: how an admin paid the seller, recorded by hand."
+  },
+  {
+   "file": "apps/seller/backend/src/lib/returns.ts",
+   "rules": [
+    "wallet-names"
+   ],
+   "reason": "Refund method values (bank, JazzCash, Easypaisa, cash) the seller records when refunding a customer. True: the seller refunds outside the platform and records how."
+  },
+  {
+   "file": "apps/seller/backend/src/lib/sales-report.ts",
+   "rules": [
+    "wallet-names"
+   ],
+   "reason": "The payment methods that are not Cash on Delivery, for the sales report. True: counter (POS) payments are recorded with these method names."
+  },
+  {
+   "file": "apps/seller/backend/src/lib/store-readiness.ts",
+   "rules": [
+    "wallet-names"
+   ],
+   "reason": "Go-live checklist line: add where we pay the seller (bank, JazzCash or Easypaisa). True: these are the payout destinations."
+  },
+  {
+   "file": "apps/seller/backend/src/lib/store-settings.ts",
+   "rules": [
+    "wallet-names"
+   ],
+   "reason": "Payout method values of the store settings. True: where the platform pays the seller."
+  },
+  {
+   "file": "apps/seller/frontend/app/(dashboard)/s/[storeId]/orders/[id]/page.tsx",
+   "rules": [
+    "courier-names"
+   ],
+   "reason": "The courier names a seller can pick to NOTE on an order next to the tracking number. True: it is a free-text label for the seller's own record; nothing is booked with these couriers."
+  },
+  {
+   "file": "apps/seller/frontend/components/dashboard/settings/PaymentsTab.tsx",
+   "rules": [
+    "wallet-names"
+   ],
+   "reason": "Payout method choices (bank, JazzCash, Easypaisa) in the seller's payout settings. True: where the platform pays the seller."
+  },
+  {
+   "file": "apps/seller/frontend/components/pos/PosCounter.tsx",
+   "rules": [
+    "wallet-names"
+   ],
+   "reason": "Counter (POS) screen: the cashier RECORDS that a customer paid by card, JazzCash or Easypaisa at the counter. True: a record of a payment taken outside the platform; the label says \"Record\"."
+  },
+  {
+   "file": "apps/seller/frontend/lib/earnings.ts",
+   "rules": [
+    "wallet-names"
+   ],
+   "reason": "Payout method names shown in the seller's earnings. True: how payouts were sent."
+  },
+  {
+   "file": "apps/seller/frontend/lib/pos-cart.ts",
+   "rules": [
+    "wallet-names"
+   ],
+   "reason": "Labels of the payment methods a counter sale can be recorded with. True: manual record of a counter payment."
+  },
+  {
+   "file": "apps/seller/frontend/lib/returns-view.ts",
+   "rules": [
+    "wallet-names"
+   ],
+   "reason": "Refund method labels the seller records. True: the seller refunds outside the platform and records how."
+  },
+  {
+   "file": "apps/seller/frontend/lib/subscription-view.ts",
+   "rules": [
+    "wallet-names"
+   ],
+   "reason": "Plan payment method choices the seller picks when they say \"I paid\". True: the seller pays outside the platform and an admin confirms by hand."
+  }
+ ]
+}

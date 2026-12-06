@@ -34,6 +34,10 @@ jobs:
         run: pnpm check:page-wrappers
       - name: Contrast of the four platform themes, light and dark
         run: pnpm check:contrast
+      - name: No banned claim (a wallet checkout, courier booking, automatic WhatsApp, a hand-typed counter) on the marketing site, in the portals or in the messages
+        run: pnpm check:claims
+      - name: No colour literal outside the storefront's styles/tokens.css
+        run: pnpm check:tokens
       - name: tsc --noEmit, packages/contracts first
         run: pnpm --filter @markaz/contracts run type-check
       - name: tsc --noEmit, every other workspace

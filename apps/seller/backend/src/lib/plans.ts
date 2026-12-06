@@ -40,13 +40,23 @@ export function toPublicPlan(doc: Doc): PublicPlan | null {
   };
 }
 
-/** The active plans, cheapest sort order first. Any signed-in seller may read them; an admin session is refused. */
-export async function listPublicPlans(ctx: AuthContext): Promise<PublicPlan[]> {
-  if (ctx.actor !== 'seller') throw new HttpError(403, 'Only a seller can read the plans');
-  assertCan(ctx.actor, 'read', 'subscriptionPlans', PUBLIC_PLAN_FIELDS);
+/** The active plans, in sort order, as public fields. `actor` is who asks: a signed-in seller, or the anonymous marketing site ('public'). */
+async function readActivePlans(actor: 'seller' | 'public'): Promise<PublicPlan[]> {
+  assertCan(actor, 'read', 'subscriptionPlans', PUBLIC_PLAN_FIELDS);
   const rows = (await SubscriptionPlanModel.find({ isActive: { $ne: false }, key: { $type: 'string' } } as never)
     .select(SELECT)
     .sort({ sortOrder: 1, priceRs: 1, _id: 1 })
     .lean()) as unknown as Doc[];
   return rows.map(toPublicPlan).filter((plan): plan is PublicPlan => plan !== null);
+}
+
+/** The active plans, cheapest sort order first. Any signed-in seller may read them; an admin session is refused. */
+export async function listPublicPlans(ctx: AuthContext): Promise<PublicPlan[]> {
+  if (ctx.actor !== 'seller') throw new HttpError(403, 'Only a seller can read the plans');
+  return readActivePlans('seller');
+}
+
+/** Sprint 15 phase 1: the same plans for the marketing site's pricing page (no session). Public fields only, the same rows a seller sees. */
+export async function listMarketingPlans(): Promise<PublicPlan[]> {
+  return readActivePlans('public');
 }

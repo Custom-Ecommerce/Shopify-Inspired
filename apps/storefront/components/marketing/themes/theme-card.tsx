@@ -68,19 +68,17 @@ export function ThemeCard({
               {theme.name}
             </Heading>
             <span className="rounded-full border border-border px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
-              {theme.comingSoon ? "Coming soon" : tierLabel}
+              {tierLabel}
             </span>
           </div>
           <p className="flex-1 text-sm leading-relaxed text-muted-foreground">{theme.description}</p>
 
-          {theme.comingSoon ? null : (
           <div className="mt-2 flex flex-wrap items-center gap-x-6 gap-y-1">
             <Link href={`/themes/${theme.id}`} className={LINK}>
               View details
               <span className="sr-only"> for the {theme.name} theme</span>
             </Link>
           </div>
-          )}
         </div>
       </Card>
     </Reveal>
