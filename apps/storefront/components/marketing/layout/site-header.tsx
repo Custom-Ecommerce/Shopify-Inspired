@@ -16,7 +16,7 @@ export function SiteHeader({ site }: { site: SiteView }) {
   // A link to a part that is hidden is not offered (no link to nothing).
   const links = navLinks.filter((link) => isLinkLive(site, link.href));
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-border bg-background">
+    <header className="mk-header sticky top-0 z-40 w-full border-b border-border bg-background">
       <Container className="flex h-16 items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-8">
           <BrandMark brand={brand} className="min-h-11 min-w-0" />

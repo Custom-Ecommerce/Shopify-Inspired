@@ -10,6 +10,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { LoadingRows } from "@/components/dashboard/shared/LoadingRows";
 
 /*
  * Sprint 4 EP-08.US04.T02: the seller's own account. Three forms (profile, password, email) and "Sign out of all other
@@ -297,9 +298,7 @@ function NotificationPrefsCard() {
             </button>
           </FormAlert>
         ) : prefs === null ? (
-          <p className="flex items-center gap-2 text-sm text-muted-foreground">
-            <Loader2 className="size-4 animate-spin" aria-hidden="true" /> Loading…
-          </p>
+          <LoadingRows label="Loading your profile" rows={3} />
         ) : (
           PREF_ROWS.map((row) => (
             <div key={row.key} className="flex items-start justify-between gap-4">
@@ -357,9 +356,7 @@ export default function AccountPage() {
           </button>
         </FormAlert>
       ) : me === null ? (
-        <p className="flex items-center gap-2 text-sm text-muted-foreground">
-          <Loader2 className="size-4 animate-spin" aria-hidden="true" /> Loading…
-        </p>
+        <LoadingRows label="Loading your devices" rows={3} />
       ) : (
         <>
           <ProfileForm me={me} onSaved={(next) => setMe({ ...me, ...next })} />

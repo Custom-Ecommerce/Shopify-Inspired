@@ -9,6 +9,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { useActiveStoreId } from "@/lib/dashboard-context";
 import { useStoreFetch } from "@/lib/hooks/use-store-fetch";
 import { storeHref } from "@/lib/store-routes";
+import { LoadingRows } from "@/components/dashboard/shared/LoadingRows";
 
 /**
  * EP-07.US03.T01: the bell in the dashboard header. It asks the seller backend for the unread count every 60 seconds
@@ -147,7 +148,7 @@ export function AlertBell() {
         </div>
 
         <div className="max-h-80 overflow-y-auto" aria-live="polite">
-          {list.kind === "loading" && <p className="px-3 py-6 text-center text-sm text-muted-foreground">Loading…</p>}
+          {list.kind === "loading" && <LoadingRows label="Loading alerts" className="p-3" />}
           {list.kind === "error" && (
             <div className="px-3 py-6 text-center text-sm">
               <p className="text-muted-foreground">Could not load your notifications.</p>

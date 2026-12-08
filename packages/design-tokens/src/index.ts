@@ -2,6 +2,8 @@ import { THEME_SWATCHES } from './swatches.generated';
 
 /** The second axis: the font pairing (src/fonts.ts). A colour theme never dictates a font. */
 export * from './fonts';
+/** Motion of the platform UI (src/motion.ts, themes/motion.css). */
+export * from './motion';
 
 /**
  * The platform themes: what the seller portal, the admin console and the marketing site can look like. One list, used by the admin picker, the

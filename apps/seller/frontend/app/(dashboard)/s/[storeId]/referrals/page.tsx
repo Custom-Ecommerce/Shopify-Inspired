@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Copy, Loader2 } from "lucide-react";
+import { Copy } from "lucide-react";
 import type { ReferralOverview } from "@markaz/contracts/referral";
 import { FormAlert } from "@/components/auth/AccountCard";
 import { PageHeader } from "@/components/dashboard/shared/PageHeader";
@@ -12,6 +12,7 @@ import { useDashboard } from "@/lib/dashboard-context";
 import { useStoreFetch } from "@/lib/hooks/use-store-fetch";
 import { NO_LINK_TEXT, OWNER_ONLY_TEXT, earnedText, howItWorksText, joinedText, rewardText, shareText, statusText } from "@/lib/referrals-view";
 import { roleCan } from "@/lib/role-access";
+import { LoadingRows } from "@/components/dashboard/shared/LoadingRows";
 
 /**
  * Sprint 8 (S8-B5, D-118): the owner's referrals, read only: the code, the share link, the referred sellers (masked names, never an email) and what they earned.
@@ -67,9 +68,7 @@ export default function ReferralsPage() {
           </button>
         </FormAlert>
       ) : data === null ? (
-        <p className="flex items-center gap-2 text-sm text-muted-foreground" role="status">
-          <Loader2 className="size-4 animate-spin" aria-hidden="true" /> Loading…
-        </p>
+        <LoadingRows label="Loading referrals" rows={3} />
       ) : (
         <>
           <SectionCard title="Your referral link">

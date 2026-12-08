@@ -25,14 +25,14 @@ export function PremiumHero({ site }: { site: SiteView }) {
             </p>
           ) : null}
 
-          <h1 id="hero-heading" className="mk-display text-foreground">
+          <h1 id="hero-heading" className="mk-display mk-hero-slide text-foreground">
             {hero.headline}
           </h1>
 
-          {hero.lead ? <p className="mk-lead mt-5 text-muted-foreground">{hero.lead}</p> : null}
+          {hero.lead ? <p className="mk-lead mk-hero-slide mt-5 text-muted-foreground">{hero.lead}</p> : null}
 
           {hero.primaryCta || secondary ? (
-            <div className="mt-8 flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+            <div className="mk-hero-rise mt-8 flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
               {hero.primaryCta ? <SignupButton label={hero.primaryCta} className="sm:min-w-44" /> : null}
               {secondary ? <SecondaryButton href="/themes" label={secondary} /> : null}
             </div>
@@ -52,7 +52,7 @@ export function PremiumHero({ site }: { site: SiteView }) {
           ) : null}
         </div>
 
-        <div className="mx-auto w-full max-w-md min-w-0 lg:max-w-none">
+        <div className={"mx-auto w-full max-w-md min-w-0 lg:max-w-none " + (hero.screenshot ? "mk-hero-slide" : "mk-hero-rise")}>
           {hero.screenshot ? (
             <div className="relative aspect-[16/10] overflow-hidden rounded-xl border border-border bg-muted">
               <Image src={hero.screenshot.url} alt={hero.screenshot.alt} fill priority sizes="(min-width: 1024px) 46vw, (min-width: 640px) 448px, 90vw" className="object-cover object-top" />

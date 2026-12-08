@@ -23,6 +23,7 @@ import {
   STATUS_LABELS,
   type DomainState,
 } from "@/lib/domain-view";
+import { LoadingRows } from "@/components/dashboard/shared/LoadingRows";
 
 const TONE: Record<DomainState["status"], string> = {
   unset: "bg-muted text-muted-foreground",
@@ -141,7 +142,7 @@ export default function DashboardDomainPage() {
     <div className="flex min-w-0 flex-col gap-6">
       <PageHeader title="Your own domain" description={`Show ${store.name} on your own web address, like shop.yourbrand.pk.`} />
 
-      {!loaded && <p className="text-sm text-muted-foreground">Loading…</p>}
+      {!loaded && <LoadingRows label="Loading the domain" rows={3} />}
 
       {loaded && state === null && !error && <p className="text-sm text-destructive">We could not load your domain. Please refresh the page.</p>}
 

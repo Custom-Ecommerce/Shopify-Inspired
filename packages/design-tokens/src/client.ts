@@ -1,6 +1,7 @@
 import {
-  DEFAULT_FONT_ID, DEFAULT_THEME_ID, FONT_COOKIE, THEME_COOKIE, fontCookieAssignment, fontCookieRemoval, isFontId, isThemeId, parseFontCookie, parseThemeCookie,
-  themeCookieAssignment, themeCookieRemoval, type ColorMode, type FontId, type ThemeChoice, type ThemeId,
+  DEFAULT_FONT_ID, DEFAULT_THEME_ID, FONT_COOKIE, MOTION_COOKIE, THEME_COOKIE, fontCookieAssignment, fontCookieRemoval, isFontId, isThemeId, motionCookieAssignment,
+  motionCookieRemoval, parseFontCookie, parseMotionCookie, parseThemeCookie, themeCookieAssignment, themeCookieRemoval, type ColorMode, type FontId, type MotionChoice,
+  type ThemeChoice, type ThemeId,
 } from './index';
 
 /**
@@ -74,4 +75,23 @@ export function clearFontChoice(): FontId {
   const font = platformDefaultFont();
   document.documentElement.setAttribute('data-font', font);
   return font;
+}
+
+/** The user's own motion choice, or null when the device setting decides ("Follow system"). */
+export function savedMotionChoice(): MotionChoice | null {
+  if (typeof document === 'undefined') return null;
+  const hit = document.cookie.split('; ').find((part) => part.startsWith(MOTION_COOKIE + '='));
+  return parseMotionCookie(hit === undefined ? null : hit.slice(MOTION_COOKIE.length + 1));
+}
+
+/** "Reduced" or "Full" for this user: <html data-motion> now, the cookie for every next page. */
+export function chooseMotion(choice: MotionChoice): void {
+  document.documentElement.setAttribute('data-motion', choice);
+  document.cookie = motionCookieAssignment(choice, location.protocol === 'https:');
+}
+
+/** "Follow system": no cookie and no attribute, so prefers-reduced-motion decides again. */
+export function clearMotionChoice(): void {
+  document.cookie = motionCookieRemoval(location.protocol === 'https:');
+  document.documentElement.removeAttribute('data-motion');
 }

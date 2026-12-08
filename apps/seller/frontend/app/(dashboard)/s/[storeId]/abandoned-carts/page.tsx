@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Loader2, MessageCircle, Trash2 } from "lucide-react";
+import { MessageCircle, Trash2 } from "lucide-react";
 import type { AbandonedCartList, SellerAbandonedCart } from "@markaz/contracts";
 import { whatsappLink } from "@markaz/notifications/whatsapp";
 import { FormAlert } from "@/components/auth/AccountCard";
@@ -14,6 +14,7 @@ import { CART_TABS, cartErrorText, cartListQuery, cartWhatsappText, itemLine, mi
 import { displayPhone } from "@/lib/customer-view";
 import { formatRs } from "@/lib/format";
 import { useStoreFetch } from "@/lib/hooks/use-store-fetch";
+import { LoadingRows } from "@/components/dashboard/shared/LoadingRows";
 
 /**
  * Sprint 5 EP-28.US01.T04 (D-107): the carts shoppers left in this store, WhatsApp first. Each card shows the items and their value, how long ago
@@ -106,9 +107,7 @@ export default function AbandonedCartsPage() {
       {notice ? <FormAlert tone="success">{notice}</FormAlert> : null}
 
       {list === null && !error ? (
-        <p className="text-sm text-muted-foreground" role="status">
-          <Loader2 className="mr-1 inline size-4 animate-spin" aria-hidden="true" /> Loading...
-        </p>
+        <LoadingRows label="Loading abandoned carts" rows={4} />
       ) : null}
       {list && list.docs.length === 0 ? <EmptyState title="No carts here" description="When a shopper leaves a cart after giving their phone, it appears here." /> : null}
 

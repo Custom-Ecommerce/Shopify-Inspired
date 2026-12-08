@@ -30,10 +30,10 @@ export async function FaqSection({ site }: { site: SiteView }) {
 
         <div className="min-w-0 border-t border-border-strong">
           {items.map((faq, index) => (
-            <details key={faq.id} open={index === 0} className="group border-b border-border">
+            <details key={faq.id} open={index === 0} className="mk-faq group border-b border-border">
               <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 text-lg font-medium text-foreground [&::-webkit-details-marker]:hidden">
                 <span className="min-w-0">{faq.question}</span>
-                <ChevronDown className="size-5 shrink-0 text-muted-foreground group-open:rotate-180" aria-hidden="true" />
+                <ChevronDown className="size-5 shrink-0 text-muted-foreground transition-transform duration-200 group-open:rotate-180" aria-hidden="true" />
               </summary>
               <p className="mk-body pb-5 text-muted-foreground">{faq.answer}</p>
             </details>

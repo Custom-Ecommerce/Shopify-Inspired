@@ -1,4 +1,4 @@
-import { FONT_COOKIE, FONT_IDS, FONT_PUBLIC_PATH, THEME_COOKIE, THEME_IDS, fontPreloads } from "@markaz/design-tokens";
+import { FONT_COOKIE, FONT_IDS, FONT_PUBLIC_PATH, MOTION_CHOICES, MOTION_COOKIE, THEME_COOKIE, THEME_IDS, fontPreloads } from "@markaz/design-tokens";
 
 /**
  * Sprint 15 phase 3: the marketing pages are static, so the server cannot read the visitor's theme cookie. The page is rendered in the PLATFORM's default theme
@@ -39,6 +39,16 @@ export function fontBootScript(): string {
     "(f[e.getAttribute('data-font')]||[]).forEach(function(n){" +
     "var l=document.createElement('link');l.rel='preload';l.as='font';l.type='font/woff2';l.crossOrigin='anonymous';" +
     "l.href='" + FONT_PUBLIC_PATH + "'+n+'" + end + "';document.head.appendChild(l)})" +
+    "}catch(_){}})()"
+  );
+}
+
+/** Phase 5: the visitor's own "Reduced" or "Full" (cookie `mz-motion`, mirroring parseMotionCookie). Without one, the device setting decides (motion.css). */
+export function motionBootScript(): string {
+  return (
+    "(function(){try{" +
+    "var c=document.cookie.match(/(?:^|; )" + MOTION_COOKIE + "=([^;]*)/);" +
+    "if(c&&" + JSON.stringify(MOTION_CHOICES) + ".indexOf(c[1])>-1)document.documentElement.setAttribute('data-motion',c[1])" +
     "}catch(_){}})()"
   );
 }

@@ -14,7 +14,7 @@ export function DashboardList({ site }: { site: SiteView }) {
       <h2 id="dashboard-heading" className={dashboard.title ? "mk-h2 mb-8 text-foreground" : "sr-only"}>
         {dashboard.title || "In your seller dashboard"}
       </h2>
-      <ul className="grid grid-cols-2 gap-x-4 sm:gap-x-8 lg:grid-cols-4">
+      <ul data-reveal-stagger className="grid grid-cols-2 gap-x-4 sm:gap-x-8 lg:grid-cols-4">
         {dashboard.items.map((area) => (
           <li key={area.title} className="min-w-0 border-t border-border-strong py-4 [overflow-wrap:anywhere]">
             <p className="text-base font-semibold text-foreground">{area.title}</p>

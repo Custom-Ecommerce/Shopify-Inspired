@@ -1,4 +1,5 @@
 import { SecondaryButton, SignupButton } from "@/components/marketing/cta/actions";
+import { PlanFeature } from "@/components/marketing/motion/plan-feature";
 import { Section } from "@/components/shared/section";
 import { SectionHeading } from "@/components/shared/section-heading";
 import { loadPublicPlans } from "@/lib/public-plans";
@@ -22,7 +23,7 @@ export async function PricingTeaser() {
           The plans could not be loaded just now. Please try again in a moment.
         </p>
       ) : (
-        <ul className="grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-border bg-border sm:grid-cols-[repeat(auto-fit,minmax(14rem,1fr))]">
+        <ul data-reveal-stagger className="grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-border bg-border sm:grid-cols-[repeat(auto-fit,minmax(14rem,1fr))]">
           {cards.map((plan) => (
             <li key={plan.key} className="flex flex-col gap-1 bg-card p-5">
               <h3 className="text-base font-semibold text-foreground">{plan.name}</h3>
@@ -30,7 +31,11 @@ export async function PricingTeaser() {
                 <span className="text-3xl font-semibold tracking-tight text-foreground tabular-nums">{plan.priceText}</span>
                 {plan.perText ? <span className="text-base text-muted-foreground">{plan.perText}</span> : null}
               </p>
-              {plan.features[0] ? <p className="text-base text-muted-foreground">{plan.features[0]}</p> : null}
+              {plan.features[0] ? (
+                <p className="text-base text-muted-foreground">
+                  <PlanFeature text={plan.features[0]} />
+                </p>
+              ) : null}
             </li>
           ))}
         </ul>

@@ -1,0 +1,130 @@
+/* Sprint 15 phase 5, part B: motion of the platform UI (marketing site, seller portal, admin console). Never loaded for a seller's store.
+   The numbers are the same as src/motion.ts. Only transform and opacity move. */
+
+:root {
+  --motion-fast: 120ms;
+  --motion-base: 200ms;
+  --motion-slow: 320ms;
+  --motion-ease: cubic-bezier(0.2, 0, 0, 1);
+  --motion-ease-enter: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --motion-ease-exit: cubic-bezier(0.3, 0, 1, 1);
+  --motion-sm: 4px;
+  --motion-md: 8px;
+  --motion-lg: 16px;
+}
+
+@keyframes mz-fade {
+  from { opacity: 0; }
+}
+/* For a page that has just been swapped in: never from nothing, so a slow phone does not see a blank screen. */
+@keyframes mz-page {
+  from { opacity: 0.3; }
+}
+@keyframes mz-rise {
+  from { opacity: 0; transform: translateY(var(--motion-md)); }
+}
+/* The same without the fade, for words that must be readable (and measured) at the first paint. */
+@keyframes mz-slide {
+  from { transform: translateY(var(--motion-md)); }
+}
+@keyframes mz-grow {
+  from { transform: scaleX(0); }
+}
+@keyframes mz-flash {
+  from { opacity: 0.16; }
+  to { opacity: 0; }
+}
+@keyframes mz-bob {
+  50% { transform: translateY(calc(var(--motion-sm) * -1)); }
+}
+
+.mz-fade { animation: mz-fade var(--motion-base) var(--motion-ease-enter) backwards; }
+.mz-rise { animation: mz-rise var(--motion-slow) var(--motion-ease-enter) backwards; }
+.mz-page { animation: mz-page var(--motion-base) var(--motion-ease-enter); }
+/* A menu that has just opened, and a drawer coming in from the side. */
+.mz-pop { animation: mz-rise var(--motion-fast) var(--motion-ease-enter) backwards; }
+@keyframes mz-drawer {
+  from { transform: translateX(-100%); }
+}
+.mz-drawer { animation: mz-drawer var(--motion-base) var(--motion-ease-enter); }
+
+/* A bar that fills to its real value: only the drawing grows, the value is there from the start. */
+.mz-grow { transform-origin: left center; animation: mz-grow var(--motion-slow) var(--motion-ease-enter); }
+[dir="rtl"] .mz-grow { transform-origin: right center; }
+
+/* A row that has just arrived: a wash of the primary colour over each cell, fading once. */
+.mz-new-row > :is(td, th) { position: relative; }
+.mz-new-row > :is(td, th)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--primary);
+  opacity: 0;
+  animation: mz-flash 1600ms var(--motion-ease-exit);
+}
+
+/* The sidebar changes width at once (a width cannot move without moving the page); its contents fade back in. Two names, so each change starts it again. */
+@keyframes mz-side-open {
+  from { opacity: 0.3; }
+}
+@keyframes mz-side-closed {
+  from { opacity: 0.3; }
+}
+[data-state="expanded"] .mz-sidebar { animation: mz-side-open var(--motion-base) var(--motion-ease-enter); }
+[data-state="collapsed"] .mz-sidebar { animation: mz-side-closed var(--motion-base) var(--motion-ease-enter); }
+
+/* Native <dialog>: fades and settles in, and out again, where the browser can animate it. */
+.mz-dialog {
+  opacity: 0;
+  transform: translateY(var(--motion-md)) scale(0.98);
+  transition:
+    opacity var(--motion-base) var(--motion-ease),
+    transform var(--motion-base) var(--motion-ease),
+    overlay var(--motion-base) allow-discrete,
+    display var(--motion-base) allow-discrete;
+}
+.mz-dialog[open] {
+  opacity: 1;
+  transform: none;
+}
+@starting-style {
+  .mz-dialog[open] {
+    opacity: 0;
+    transform: translateY(var(--motion-md)) scale(0.98);
+  }
+}
+.mz-dialog::backdrop { opacity: 0; transition: opacity var(--motion-base) var(--motion-ease), overlay var(--motion-base) allow-discrete, display var(--motion-base) allow-discrete; }
+.mz-dialog[open]::backdrop { opacity: 1; }
+@starting-style {
+  .mz-dialog[open]::backdrop { opacity: 0; }
+}
+
+/* ---- Less motion: the device asks for it and the viewer has not chosen "Full", or the viewer chose "Reduced". Everything arrives at once and nothing repeats.
+        A spinner keeps turning: it is the only sign that work is going on. ---- */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]),
+  :root:not([data-motion="full"]) *:not(.animate-spin),
+  :root:not([data-motion="full"]) *::before,
+  :root:not([data-motion="full"]) *::after,
+  :root:not([data-motion="full"]) ::backdrop {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+:root[data-motion="reduced"],
+:root[data-motion="reduced"] *:not(.animate-spin),
+:root[data-motion="reduced"] *::before,
+:root[data-motion="reduced"] *::after,
+:root[data-motion="reduced"] ::backdrop {
+  animation-duration: 1ms !important;
+  animation-delay: 0ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 1ms !important;
+  transition-delay: 0ms !important;
+  scroll-behavior: auto !important;
+}

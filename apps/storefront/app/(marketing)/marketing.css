@@ -77,3 +77,108 @@
     line-height: 1.9;
   }
 }
+
+/* ---- Phase 5 part B: motion. Tokens and keyframes are in @markaz/design-tokens (motion.css), which also stops all of it for people who want less. ----
+   Nothing here is hidden without a script: a block only waits to rise if reveal-on-scroll.tsx saw it below the fold. Words at the top of the first screen
+   slide without fading, so they are readable (and measured) at the first paint. */
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="reduced"]) {
+    scroll-behavior: smooth;
+  }
+}
+:root[data-motion="full"] {
+  scroll-behavior: smooth;
+}
+
+/* A block below the fold, waiting; it rises once as it scrolls in. What takes the keyboard focus is never left waiting. */
+.mk-wait {
+  opacity: 0;
+}
+.mk-wait:focus-within {
+  opacity: 1;
+}
+.mk-in {
+  animation: mk-reveal var(--motion-slow) var(--motion-ease-enter) backwards;
+}
+@keyframes mk-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(var(--motion-lg));
+  }
+}
+/* Cards in a list follow one another. */
+.mk-in [data-reveal-stagger] > * {
+  animation: mk-reveal var(--motion-slow) var(--motion-ease-enter) backwards;
+}
+.mk-in [data-reveal-stagger] > :nth-child(2) { animation-delay: 60ms; }
+.mk-in [data-reveal-stagger] > :nth-child(3) { animation-delay: 120ms; }
+.mk-in [data-reveal-stagger] > :nth-child(4) { animation-delay: 180ms; }
+.mk-in [data-reveal-stagger] > :nth-child(n + 5) { animation-delay: 240ms; }
+
+/* The first screen. */
+.mk-hero-slide {
+  animation: mz-slide var(--motion-slow) var(--motion-ease-enter) backwards;
+}
+.mk-hero-rise {
+  animation: mz-rise var(--motion-slow) var(--motion-ease-enter) backwards;
+  animation-delay: var(--mk-delay, 80ms);
+}
+/* The drawing: the cash note and the top parcel lift a few pixels, three times, and rest. */
+.mk-bob {
+  animation: mz-bob 3.2s ease-in-out 3;
+}
+.mk-bob-late {
+  animation-delay: 600ms;
+}
+
+/* A card under the pointer lifts a little. */
+.mk-lift {
+  transition: transform var(--motion-base) var(--motion-ease);
+}
+@media (hover: hover) {
+  .mk-lift:hover {
+    transform: translateY(calc(var(--motion-sm) * -1));
+  }
+}
+
+/* The header gains a shadow once the page has moved under it (where the browser can tie it to the scroll). */
+@supports (animation-timeline: scroll()) {
+  .mk-header::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    box-shadow: 0 8px 20px -14px color-mix(in oklab, var(--foreground) 55%, transparent);
+    opacity: 0;
+    animation: mk-header-lift linear both;
+    animation-timeline: scroll();
+    animation-range: 0 64px;
+  }
+}
+@keyframes mk-header-lift {
+  to {
+    opacity: 1;
+  }
+}
+
+/* A question opens and closes with a short fade, where the browser can; the answer itself is always in the page. */
+.mk-faq::details-content {
+  opacity: 0;
+  transition:
+    opacity var(--motion-base) var(--motion-ease),
+    content-visibility var(--motion-base) allow-discrete;
+}
+.mk-faq[open]::details-content {
+  opacity: 1;
+}
+.mk-faq[open] > p {
+  animation: mz-slide var(--motion-base) var(--motion-ease-enter);
+}
+
+@media print {
+  .mk-wait {
+    opacity: 1;
+  }
+}

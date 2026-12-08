@@ -17,7 +17,7 @@ export const metadata: Metadata = {
  * another theme. The font pairing (data-font, cookie mz-font > platform default > classic) is written the same way. Both live in packages/design-tokens.
  */
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const { theme, dark, font, platform } = await resolveHtmlTheme();
+  const { theme, dark, font, motion, platform } = await resolveHtmlTheme();
   return (
     <html
       lang="en"
@@ -25,6 +25,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       data-platform-theme={platform.theme}
       data-font={font}
       data-platform-font={platform.font}
+      data-motion={motion ?? undefined}
       className={cn("font-sans", dark && "dark")}
       suppressHydrationWarning
     >

@@ -32,6 +32,8 @@ jobs:
         run: pnpm check:env
       - name: Every dashboard page renders inside the one PageContainer (no page sets its own container, centring, max width, padding or margin)
         run: pnpm check:page-wrappers
+      - name: Nothing in the platform UI animates a layout property (only transform, opacity and colours)
+        run: pnpm check:motion
       - name: Contrast of the four platform themes, light and dark
         run: pnpm check:contrast
       - name: No banned claim (a wallet checkout, courier booking, automatic WhatsApp, a hand-typed counter) on the marketing site, in the portals or in the messages

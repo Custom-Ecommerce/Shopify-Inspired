@@ -25,6 +25,7 @@ import { customerPath, displayPhone } from "@/lib/customer-view";
 import { BLOCK_REASON_MAX, BLOCKLIST_MAX, blockProblem } from "@/lib/fraud-view";
 import { useStoreFetch } from "@/lib/hooks/use-store-fetch";
 import { storeHref } from "@/lib/store-routes";
+import { LoadingRows } from "@/components/dashboard/shared/LoadingRows";
 
 type Notice = { tone: "error" | "success"; text: string } | null;
 
@@ -184,9 +185,7 @@ export default function BlocklistPage() {
             </button>
           </FormAlert>
         ) : rows === null ? (
-          <p className="flex items-center gap-2 text-sm text-muted-foreground" role="status">
-            <Loader2 className="size-4 animate-spin" aria-hidden="true" /> Loading…
-          </p>
+          <LoadingRows label="Loading the blocklist" rows={3} />
         ) : rows.length === 0 ? (
           <p className="text-sm text-muted-foreground">No one is blocked.</p>
         ) : (

@@ -74,8 +74,8 @@ export function Header({ user, capabilities = null }: { user: SessionUser; capab
       </header>
       {open ? (
         <div ref={drawerRef} className="fixed inset-0 z-40 md:hidden" role="dialog" aria-modal="true" aria-label="Navigation">
-          <button type="button" tabIndex={-1} aria-hidden="true" className="absolute inset-0 bg-foreground/20 backdrop-blur-xs" onClick={() => setOpen(false)} />
-          <div className="relative flex h-full w-72 max-w-[85vw] flex-col overflow-y-auto border-r border-border bg-sidebar pb-3 text-sidebar-foreground shadow-sm">
+          <button type="button" tabIndex={-1} aria-hidden="true" className="mz-fade absolute inset-0 bg-foreground/20 backdrop-blur-xs" onClick={() => setOpen(false)} />
+          <div className="mz-drawer relative flex h-full w-72 max-w-[85vw] flex-col overflow-y-auto border-r border-border bg-sidebar pb-3 text-sidebar-foreground shadow-sm">
             <div className="flex items-center justify-between px-3 py-4">
               <BrandMark />
               <Button variant="ghost" size="icon" className="size-7" aria-label="Close navigation" onClick={() => setOpen(false)}>

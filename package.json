@@ -22,6 +22,7 @@
     "check:env": "node scripts/check-env-coverage.mjs",
     "check:contrast": "pnpm --filter @markaz/design-tokens check:contrast",
     "check:page-wrappers": "node scripts/check-page-wrappers.mjs",
+    "check:motion": "node scripts/check-motion.mjs",
     "check:claims": "pnpm --filter @markaz/contracts exec node --import tsx ../../scripts/check-claims.mjs",
     "check:tokens": "pnpm --filter @markaz/storefront check:tokens",
     "bootstrap:admin": "node scripts/bootstrap-admin-data.mjs",

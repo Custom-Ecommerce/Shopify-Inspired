@@ -2,13 +2,15 @@ import React from "react";
 import { AppProviders } from "@/context/app-providers";
 import { loadPlatformAppearance } from "@/lib/platform-theme";
 import { rootMetadata, rootViewport } from "@/lib/root-metadata";
-import { fontBootScript, themeBootScript } from "@/lib/theme-boot";
+import { fontBootScript, motionBootScript, themeBootScript } from "@/lib/theme-boot";
 import "../globals.css";
 // Sprint 15a: the four platform themes (amber-minimal, caffeine, candyland, claude). Loaded for the marketing routes only; a seller's store never gets this CSS,
 // and its <html data-theme> is its own slug, so nothing here can reach it.
 import "@markaz/design-tokens/css/themes.css";
 // Phase 5: the five font pairings (the second axis). Marketing only as well; every rule in it needs <html data-font>, which a store never has.
 import "@markaz/design-tokens/css/fonts.css";
+// Phase 5: the motion tokens and the "less motion" rules, the same as in the portal and the console.
+import "@markaz/design-tokens/css/motion.css";
 import "./marketing.css";
 
 export const metadata = rootMetadata;
@@ -24,10 +26,12 @@ export const viewport = rootViewport;
 export default async function MarketingRootLayout({ children }: { children: React.ReactNode }) {
   const { theme, font } = await loadPlatformAppearance();
   return (
-    <html lang="en" data-theme={theme} data-font={font} suppressHydrationWarning>
+    // data-scroll-behavior: Next keeps its own page changes instant although anchors on the page scroll smoothly (marketing.css).
+    <html lang="en" data-theme={theme} data-font={font} data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeBootScript() }} />
         <script dangerouslySetInnerHTML={{ __html: fontBootScript() }} />
+        <script dangerouslySetInnerHTML={{ __html: motionBootScript() }} />
       </head>
       <body className="min-h-dvh bg-background font-sans text-foreground antialiased selection:bg-primary-ink/15 selection:text-primary-ink">
         <AppProviders>{children}</AppProviders>

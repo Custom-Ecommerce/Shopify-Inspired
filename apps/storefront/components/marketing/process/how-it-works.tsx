@@ -20,7 +20,7 @@ export async function HowItWorks({ site }: { site: SiteView }) {
     <Section id="how-it-works" labelledBy="process-heading" tone="muted">
       <SectionHeading id="process-heading" eyebrow={heading.eyebrow} title={heading.title} fallback="How it works" lead={heading.lead} />
 
-      <ol className={cn("grid grid-cols-1 gap-y-8 md:gap-x-8", columns)}>
+      <ol data-reveal-stagger className={cn("grid grid-cols-1 gap-y-8 md:gap-x-8", columns)}>
         {items.map((step, i) => (
           <li key={step.title} className="relative flex gap-4 md:flex-col md:gap-5">
             {i < items.length - 1 ? <span aria-hidden="true" className="absolute start-5 top-11 h-[calc(100%-0.75rem)] w-px bg-border-strong md:start-14 md:top-5 md:h-px md:w-[calc(100%-2.5rem)]" /> : null}

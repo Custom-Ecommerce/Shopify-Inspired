@@ -79,7 +79,7 @@ export function UserMenu({ user }: { user: SessionUser }) {
         <span className="flex size-8 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary-ink">{initials}</span>
       </Button>
       {open ? (
-        <div id="account-panel" role="group" aria-label="Account" className="absolute right-0 z-50 mt-2 max-h-[calc(100dvh-5rem)] w-60 overflow-y-auto rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-sm">
+        <div id="account-panel" role="group" aria-label="Account" className="mz-pop absolute right-0 z-50 mt-2 max-h-[calc(100dvh-5rem)] w-60 overflow-y-auto rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-sm">
           <div className="flex flex-col gap-0.5 px-2 py-1.5">
             <p className="truncate text-sm font-medium">{user.name}</p>
             <p className="truncate text-xs text-muted-foreground">{user.email}</p>

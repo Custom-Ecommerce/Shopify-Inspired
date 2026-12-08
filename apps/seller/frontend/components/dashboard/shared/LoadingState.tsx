@@ -1,4 +1,4 @@
-import { Loader2 } from "lucide-react";
+import { LoadingRows } from "@/components/dashboard/shared/LoadingRows";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 
@@ -6,34 +6,22 @@ interface LoadingStateProps {
   message?: string;
   className?: string;
   /**
-   * "spinner"  — simple centred spinner (default; for small inline fetches).
-   * "skeleton" — table-shaped skeleton rows (use for full-page route loading.tsx).
+   * "rows"     — a few skeleton rows (default; for a part of a page that is being fetched).
+   * "skeleton" — tiles and table rows (use for a whole page).
    */
-  variant?: "spinner" | "skeleton";
-  /** Number of skeleton rows to render (only used when variant="skeleton"). */
+  variant?: "rows" | "skeleton";
+  /** Number of skeleton rows to render. */
   rows?: number;
 }
 
 /**
- * LoadingState — blueprint §2.7 / §4.7.
- *
- * Two variants:
- *  - "spinner"  : keeps existing behaviour (backward compat). Inline spinner
- *                 for client-side data fetches (useDashboardData refresh etc).
- *  - "skeleton" : shaped skeleton rows for route-level loading.tsx files
- *                 (avoids layout shift per blueprint §4.7).
- *
- * Poppins font-medium for the message (drops old font-mono).
+ * LoadingState — blueprint §2.7 / §4.7. Phase 5: skeletons in place of a spinner and the word "Loading", so the page keeps its shape while the data is on its way.
  */
-export function LoadingState({
-  message = "Loading…",
-  className = "",
-  variant = "spinner",
-  rows = 5,
-}: LoadingStateProps) {
+export function LoadingState({ message = "Loading", className = "", variant = "rows", rows = 5 }: LoadingStateProps) {
   if (variant === "skeleton") {
     return (
-      <div className={cn("flex flex-col gap-3 py-4", className)}>
+      <div role="status" className={cn("flex flex-col gap-3 py-4", className)}>
+        <span className="sr-only">{message.replace(/[.…]+$/, "")}…</span>
         {/* Header-shaped skeleton */}
         <Skeleton className="h-8 w-48 rounded-xl" />
         {/* Metric tile row */}
@@ -45,21 +33,11 @@ export function LoadingState({
         {/* Table-shaped skeletons */}
         <Skeleton className="mt-2 h-10 w-full rounded-2xl" />
         {Array.from({ length: rows }).map((_, i) => (
-          <Skeleton key={i} className="h-14 w-full rounded-2xl opacity-60" style={{ opacity: 1 - i * 0.1 }} />
+          <Skeleton key={i} className="h-14 w-full rounded-2xl" style={{ opacity: 1 - i * 0.1 }} />
         ))}
       </div>
     );
   }
 
-  return (
-    <div
-      className={cn(
-        "flex flex-col items-center justify-center gap-3 py-16 text-muted-foreground",
-        className
-      )}
-    >
-      <Loader2 className="size-8 animate-spin text-primary-ink" aria-hidden="true" />
-      <p className="text-sm font-medium">{message}</p>
-    </div>
-  );
+  return <LoadingRows label={message} rows={rows} className={cn("py-4", className)} />;
 }

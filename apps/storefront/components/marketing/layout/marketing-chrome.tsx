@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { SiteFooter } from "@/components/marketing/layout/site-footer";
 import { SiteHeader } from "@/components/marketing/layout/site-header";
+import { RevealOnScroll } from "@/components/marketing/motion/reveal-on-scroll";
 import type { SiteView } from "@/lib/site-content-chain";
 
 /** The frame of every marketing page: skip link, header, the page, footer. The live pages and the admin's Preview use the same one, with different content. */
@@ -19,6 +20,7 @@ export function MarketingChrome({ site, banner, children }: { site: SiteView; ba
         {children}
       </main>
       <SiteFooter site={site} />
+      <RevealOnScroll />
     </div>
   );
 }

@@ -42,6 +42,8 @@ export const MIN_PAIRS = [
   ['status-warning', 'status-warning-soft', TEXT],
   ['status-danger', 'status-danger-soft', TEXT],
   ['status-neutral', 'status-neutral-soft', TEXT],
+  // The information toast (base.css); the success, warning and error toasts are the status pairs above.
+  ['info-subtle-foreground', 'info-subtle', TEXT],
   ['sidebar-foreground', 'sidebar', TEXT],
   ['sidebar-primary-foreground', 'sidebar-primary', TEXT],
   ['sidebar-accent-foreground', 'sidebar-accent', TEXT],

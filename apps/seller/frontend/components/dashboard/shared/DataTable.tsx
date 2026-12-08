@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { NewRowMarker } from "@/components/dashboard/shared/NewRowMarker";
 import { Surface } from "@/components/shared/Surface";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -175,6 +176,7 @@ export function DataTable<T>({
               data.map((row) => (
                 <TableRow
                   key={keyExtractor(row)}
+                  data-row-id={keyExtractor(row)}
                   className="h-14 border-border transition-colors hover:bg-accent/50"
                 >
                   {columns.map((col, i) => (
@@ -192,6 +194,7 @@ export function DataTable<T>({
           </TableBody>
         </Table>
       </div>
+      <NewRowMarker ids={data.map(keyExtractor)} />
     </Surface>
   );
 }

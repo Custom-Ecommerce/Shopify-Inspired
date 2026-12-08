@@ -1,5 +1,6 @@
 import { Check } from "lucide-react";
 import { BUTTON_CLASS, SignupButton } from "@/components/marketing/cta/actions";
+import { PlanFeature } from "@/components/marketing/motion/plan-feature";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/shared/container";
 import { loadPublicPlans } from "@/lib/public-plans";
@@ -42,7 +43,7 @@ export async function PricingSection() {
         ) : (
           <ul className="grid grid-cols-1 gap-4 md:grid-cols-[repeat(auto-fit,minmax(15rem,1fr))]">
             {cards.map((plan) => (
-              <li key={plan.key} className="flex flex-col rounded-xl border border-border bg-card p-6">
+              <li key={plan.key} className="mk-lift mk-hero-rise flex flex-col rounded-xl border border-border bg-card p-6">
                 <h3 className="mk-h3 text-foreground">{plan.name}</h3>
 
                 <p className="mt-4 flex flex-wrap items-baseline gap-x-2">
@@ -55,7 +56,9 @@ export async function PricingSection() {
                     {plan.features.map((feature) => (
                       <li key={feature} className="flex items-start gap-3 text-base text-foreground">
                         <Check className="mt-1 size-4 shrink-0 text-primary-ink" aria-hidden="true" />
-                        <span>{feature}</span>
+                        <span>
+                          <PlanFeature text={feature} />
+                        </span>
                       </li>
                     ))}
                   </ul>

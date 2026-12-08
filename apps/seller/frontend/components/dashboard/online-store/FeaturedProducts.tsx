@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useStoreHref } from "@/lib/dashboard-context";
 import { useStoreFetch } from "@/lib/hooks/use-store-fetch";
+import { LoadingRows } from "@/components/dashboard/shared/LoadingRows";
 
 interface Row {
   id: string;
@@ -119,9 +120,7 @@ export function FeaturedProducts() {
             </button>
           </FormAlert>
         ) : featured === null ? (
-          <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground">
-            <Loader2 className="size-4 animate-spin" aria-hidden="true" /> Loading…
-          </p>
+          <LoadingRows label="Loading products" rows={4} />
         ) : featured.length === 0 ? (
           <p className="text-sm text-muted-foreground">Nothing is featured yet. When empty: the home page picks from your newest and best rated products.</p>
         ) : (

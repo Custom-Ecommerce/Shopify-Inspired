@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Loader2 } from "lucide-react";
 import { FormAlert } from "@/components/auth/AccountCard";
 import { PageHeader } from "@/components/dashboard/shared/PageHeader";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -20,6 +19,7 @@ import { ProfileTab } from "./ProfileTab";
 import { SeoTab } from "./SeoTab";
 import type { SaveResult } from "./shared";
 import { TaxTab } from "./TaxTab";
+import { LoadingRows } from "@/components/dashboard/shared/LoadingRows";
 
 export const SETTINGS_TABS = [
   { value: "profile", label: "Profile & Branding" },
@@ -150,9 +150,7 @@ export function StoreSettingsView() {
           </button>
         </FormAlert>
       ) : settings === null ? (
-        <p className="flex items-center gap-2 text-sm text-muted-foreground">
-          <Loader2 className="size-4 animate-spin" aria-hidden="true" /> Loading…
-        </p>
+        <LoadingRows label="Loading store settings" rows={6} />
       ) : (
         <>
           <Tabs value={tab} onValueChange={(value) => changeTab(String(value))}>

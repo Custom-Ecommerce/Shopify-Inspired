@@ -24,7 +24,10 @@ export function MobileNav({ brand, links }: { brand: BrandView; links: readonly 
       <SheetTrigger render={<Button variant="ghost" className="min-h-11 min-w-11 shrink-0 px-2 lg:hidden" aria-label="Open menu" />}>
         <Menu className="size-6" aria-hidden="true" />
       </SheetTrigger>
-      <SheetContent side="right" className="flex flex-col overflow-y-auto border-border bg-background px-6 pt-4">
+      <SheetContent
+        side="right"
+        className="flex flex-col overflow-y-auto border-border bg-background px-6 pt-4 transition-[translate,opacity] duration-200 data-[side=right]:data-ending-style:translate-x-full data-[side=right]:data-starting-style:translate-x-full"
+      >
         <SheetHeader className="sr-only">
           <SheetTitle>Menu</SheetTitle>
         </SheetHeader>

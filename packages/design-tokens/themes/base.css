@@ -100,3 +100,19 @@
     letter-spacing: var(--tracking-normal);
   }
 }
+
+/* Coloured toasts (sonner): its own green and amber text is under 4.5:1 on its tint, so the tint and the text come from the theme's status tokens. */
+:root [data-sonner-toaster][data-sonner-theme] {
+  --success-bg: var(--success-subtle);
+  --success-text: var(--success-subtle-foreground);
+  --success-border: color-mix(in oklab, var(--success-subtle-foreground) 30%, transparent);
+  --warning-bg: var(--warning-subtle);
+  --warning-text: var(--warning-subtle-foreground);
+  --warning-border: color-mix(in oklab, var(--warning-subtle-foreground) 30%, transparent);
+  --info-bg: var(--info-subtle);
+  --info-text: var(--info-subtle-foreground);
+  --info-border: color-mix(in oklab, var(--info-subtle-foreground) 30%, transparent);
+  --error-bg: var(--destructive-subtle);
+  --error-text: var(--destructive-subtle-foreground);
+  --error-border: color-mix(in oklab, var(--destructive-subtle-foreground) 30%, transparent);
+}

@@ -73,7 +73,7 @@ export function PlanBanner({ compact = false }: { compact?: boolean }) {
               aria-valuenow={bar.used}
               className="h-2 w-full overflow-hidden rounded-full bg-muted"
             >
-              <div className={cn("h-full rounded-full transition-[width]", FILL[bar.tone])} style={{ width: bar.percent + "%" }} />
+              <div className={cn("mz-grow h-full rounded-full", FILL[bar.tone])} style={{ width: bar.percent + "%" }} />
             </div>
           </li>
         ))}

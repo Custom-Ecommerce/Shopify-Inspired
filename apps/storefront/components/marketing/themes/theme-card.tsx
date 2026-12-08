@@ -25,7 +25,7 @@ export function ThemeCard({
   const Heading = headingTag;
 
   return (
-    <article aria-labelledby={`theme-${theme.id}-title`} className="flex h-full w-full flex-col overflow-hidden rounded-xl border border-border bg-card">
+    <article aria-labelledby={`theme-${theme.id}-title`} className="mk-lift flex h-full w-full flex-col overflow-hidden rounded-xl border border-border bg-card">
       {theme.image ? (
         <figure className="border-b border-border bg-muted">
           <div className="relative aspect-[4/3]">

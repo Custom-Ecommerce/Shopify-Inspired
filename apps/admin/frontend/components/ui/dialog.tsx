@@ -50,7 +50,7 @@ export function Dialog({ open, onClose, title, description, busy = false, classN
         pressedBackdrop.current = false;
       }}
       className={cn(
-        "m-auto w-[calc(100%-2rem)] max-w-lg rounded-2xl border border-border bg-popover p-0 text-popover-foreground shadow-lg backdrop:bg-foreground/20 backdrop:backdrop-blur-xs",
+        "mz-dialog m-auto w-[calc(100%-2rem)] max-w-lg rounded-2xl border border-border bg-popover p-0 text-popover-foreground shadow-lg backdrop:bg-foreground/20 backdrop:backdrop-blur-xs",
         className,
       )}
     >

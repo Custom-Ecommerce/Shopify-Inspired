@@ -2,7 +2,7 @@
 
 import { useTheme } from "next-themes";
 import { useLayoutEffect, useRef } from "react";
-import { fontBootScript, themeBootScript } from "@/lib/theme-boot";
+import { fontBootScript, motionBootScript, themeBootScript } from "@/lib/theme-boot";
 
 /**
  * Sprint 15 phase 4: a 404 (or a page that failed to render) of a static page is drawn by the browser, and a script that React creates in <head> there never runs.
@@ -16,7 +16,7 @@ export function ApplyThemeCookie() {
     if (done.current) return;
     done.current = true;
     const script = document.createElement("script");
-    script.textContent = themeBootScript() + ";" + fontBootScript();
+    script.textContent = themeBootScript() + ";" + fontBootScript() + ";" + motionBootScript();
     document.head.appendChild(script);
     script.remove();
     // next-themes may have read the stored light/dark before the script wrote it: tell it.

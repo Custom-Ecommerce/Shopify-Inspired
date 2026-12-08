@@ -11,6 +11,7 @@
     "./css/portal.css": "./themes/portal.css",
     "./css/themes.css": "./themes/index.css",
     "./css/fonts.css": "./themes/fonts.css",
+    "./css/motion.css": "./themes/motion.css",
     "./client": "./src/client.ts"
   },
   "scripts": {

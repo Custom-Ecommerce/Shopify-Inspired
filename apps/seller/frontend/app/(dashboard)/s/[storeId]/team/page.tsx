@@ -43,6 +43,7 @@ import {
   type MemberRole,
   type Refusal,
 } from "@/lib/team-view";
+import { LoadingRows } from "@/components/dashboard/shared/LoadingRows";
 
 type Notice = { tone: "error" | "success"; text: string; upgradeHint?: string | null } | null;
 
@@ -206,9 +207,7 @@ export default function TeamPage() {
             </button>
           </FormAlert>
         ) : data === null ? (
-          <p className="flex items-center gap-2 text-sm text-muted-foreground" role="status">
-            <Loader2 className="size-4 animate-spin" aria-hidden="true" /> Loading…
-          </p>
+          <LoadingRows label="Loading the team" rows={3} />
         ) : data.members.length === 0 ? (
           <p className="text-sm text-muted-foreground">You are the only one working in this store.</p>
         ) : (

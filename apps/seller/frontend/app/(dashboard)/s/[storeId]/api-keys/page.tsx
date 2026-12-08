@@ -42,6 +42,7 @@ import { announcePlanLimit } from "@/lib/plan-usage";
 import { canUse } from "@/lib/role-access";
 import { storeHref } from "@/lib/store-routes";
 import { refusalFrom, type Refusal } from "@/lib/team-view";
+import { LoadingRows } from "@/components/dashboard/shared/LoadingRows";
 
 /**
  * Sprint 8 (S8-B4, D-118): the store's API keys for the read-only v1 API. Owner only. Create (name and permissions), see the secret ONCE with a copy button, list,
@@ -230,9 +231,7 @@ export default function ApiKeysPage() {
             </button>
           </FormAlert>
         ) : data === null ? (
-          <p className="flex items-center gap-2 text-sm text-muted-foreground" role="status">
-            <Loader2 className="size-4 animate-spin" aria-hidden="true" /> Loading…
-          </p>
+          <LoadingRows label="Loading API keys" rows={3} />
         ) : data.keys.length === 0 ? (
           <p className="text-sm text-muted-foreground">No keys yet.</p>
         ) : (

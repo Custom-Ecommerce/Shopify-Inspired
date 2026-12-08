@@ -2,7 +2,8 @@ import "server-only";
 
 import { cookies } from "next/headers";
 import {
-  DEFAULT_FONT_ID, DEFAULT_THEME_ID, FONT_COOKIE, THEME_COOKIE, isFontId, isThemeId, resolveFont, themeHtmlAttributes, type FontId, type ThemeId,
+  DEFAULT_FONT_ID, DEFAULT_THEME_ID, FONT_COOKIE, MOTION_COOKIE, THEME_COOKIE, isFontId, isThemeId, parseMotionCookie, resolveFont, themeHtmlAttributes, type FontId,
+  type MotionChoice, type ThemeId,
 } from "@markaz/design-tokens";
 
 /** Cache tag of the platform appearance read. A change by an admin is picked up within the TTL (the backend and this read both keep it a minute). */
@@ -42,6 +43,8 @@ export interface HtmlAppearance {
   theme: ThemeId;
   dark: boolean;
   font: FontId;
+  /** The user's own "Reduced" or "Full"; null follows the device. */
+  motion: MotionChoice | null;
   /** The platform's defaults, so "Use platform default" can switch at once. */
   platform: PlatformAppearance;
 }
@@ -52,5 +55,6 @@ export async function resolveHtmlTheme(): Promise<HtmlAppearance> {
   const platform = await loadPlatformAppearance();
   const attrs = themeHtmlAttributes({ cookie: jar.get(THEME_COOKIE)?.value, platform: platform.theme });
   const font = resolveFont({ cookie: jar.get(FONT_COOKIE)?.value, platform: platform.font });
-  return { theme: attrs["data-theme"], dark: attrs.darkClass, font, platform };
+  const motion = parseMotionCookie(jar.get(MOTION_COOKIE)?.value);
+  return { theme: attrs["data-theme"], dark: attrs.darkClass, font, motion, platform };
 }

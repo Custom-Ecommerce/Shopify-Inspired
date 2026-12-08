@@ -4,10 +4,12 @@ import { useEffect, useState } from "react";
 import { useTheme } from "next-themes";
 import { Check, Monitor, Moon, Sun } from "lucide-react";
 import {
-  DEFAULT_FONT_ID, DEFAULT_THEME_ID, FONT_FAMILIES, FONT_PAIRINGS, THEMES, fontPairing, isThemeId, type ColorMode, type FontId, type ThemeId, type ThemeInfo,
+  DEFAULT_FONT_ID, DEFAULT_THEME_ID, FONT_FAMILIES, FONT_PAIRINGS, THEMES, fontPairing, isThemeId, type ColorMode, type FontId, type MotionChoice, type ThemeId,
+  type ThemeInfo,
 } from "@markaz/design-tokens";
 import {
-  chooseFont, chooseTheme, clearFontChoice, clearThemeChoice, platformDefaultFont, platformDefaultTheme, rememberMode, savedFontChoice, savedThemeChoice,
+  chooseFont, chooseMotion, chooseTheme, clearFontChoice, clearMotionChoice, clearThemeChoice, platformDefaultFont, platformDefaultTheme, rememberMode, savedFontChoice,
+  savedMotionChoice, savedThemeChoice,
 } from "@markaz/design-tokens/client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -18,6 +20,7 @@ import { cn } from "@/lib/utils";
  * System. A choice is applied at once (<html data-theme> and next-themes) and saved in the cookie `mz-theme`, so the server renders the next page already in it.
  * "Use platform default" removes the cookie: the theme the platform owner chose applies again, and a later change of it reaches this user too.
  * Phase 5: "Font" is the second, independent choice (cookie `mz-font`). Its options are names, not samples, so opening this page fetches no other pairing's files.
+ * Phase 5: "Motion" follows the device's own setting unless the user says "Reduced" or "Full" (cookie `mz-motion`).
  * (This file is the same in the seller portal and in the admin console: there is no shared UI package.)
  */
 
@@ -106,6 +109,38 @@ function FontChoice({ ready, own, platform, onSelect }: { ready: boolean; own: F
   );
 }
 
+const MOTION_OPTIONS: ReadonlyArray<{ value: MotionChoice | null; label: string; detail: string }> = [
+  { value: null, label: "Follow system", detail: "What this device is set to" },
+  { value: "reduced", label: "Reduced", detail: "Screens change at once" },
+  { value: "full", label: "Full", detail: "Short fades and slides" },
+];
+
+/** How much the screens move: the device's setting (null) or the user's own, as radios. */
+function MotionChoiceGroup({ ready, own, onSelect }: { ready: boolean; own: MotionChoice | null; onSelect: (choice: MotionChoice | null) => void }) {
+  return (
+    <fieldset className="flex flex-col gap-3">
+      <legend className="mb-1 text-sm font-medium">Motion</legend>
+      <div className="grid gap-2 sm:grid-cols-3">
+        {MOTION_OPTIONS.map((option) => (
+          <label
+            key={option.value ?? "system"}
+            className={cn(
+              "flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border px-4 py-2 transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring",
+              ready && own === option.value ? "border-primary-ink bg-primary/10" : "border-border hover:border-input",
+            )}
+          >
+            <input type="radio" name="my-motion" value={option.value ?? ""} checked={ready && own === option.value} onChange={() => onSelect(option.value)} className="size-4 shrink-0 accent-primary-ink" />
+            <span className="min-w-0">
+              <span className="block text-sm font-medium">{option.label}</span>
+              <span className={cn("block text-xs", ready && own === option.value ? "text-foreground" : "text-muted-foreground")}>{option.detail}</span>
+            </span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
 export function AppearanceCard() {
   const { theme: mode, setTheme } = useTheme();
   const [ready, setReady] = useState(false);
@@ -114,6 +149,7 @@ export function AppearanceCard() {
   const [platform, setPlatform] = useState<ThemeId>(DEFAULT_THEME_ID);
   const [ownFont, setOwnFont] = useState<FontId | null>(null);
   const [platformFont, setPlatformFont] = useState<FontId>(DEFAULT_FONT_ID);
+  const [ownMotion, setOwnMotion] = useState<MotionChoice | null>(null);
 
   // Read after mount: the server chose <html data-theme> from the cookie or the platform default.
   useEffect(() => {
@@ -123,6 +159,7 @@ export function AppearanceCard() {
     setPlatform(platformDefaultTheme());
     setOwnFont(savedFontChoice());
     setPlatformFont(platformDefaultFont());
+    setOwnMotion(savedMotionChoice());
     setReady(true);
   }, []);
 
@@ -207,6 +244,16 @@ export function AppearanceCard() {
             if (font === null) clearFontChoice();
             else chooseFont(font);
             setOwnFont(font);
+          }}
+        />
+
+        <MotionChoiceGroup
+          ready={ready}
+          own={ownMotion}
+          onSelect={(choice) => {
+            if (choice === null) clearMotionChoice();
+            else chooseMotion(choice);
+            setOwnMotion(choice);
           }}
         />
       </CardContent>

@@ -38,18 +38,22 @@ export function ShopIllustration({ className }: { className?: string }) {
       <rect x="312" y="188" width="28" height="26" rx="4" className="fill-background stroke-foreground" />
 
       {/* Cash */}
+      <g className="mk-bob">
       <g transform="rotate(-9 436 190)">
         <rect x="382" y="158" width="108" height="64" rx="9" className="fill-card stroke-foreground" />
         <circle cx="436" cy="190" r="16" className="fill-primary stroke-foreground" />
         <circle cx="398" cy="190" r="4" className="fill-foreground" />
         <circle cx="474" cy="190" r="4" className="fill-foreground" />
       </g>
+      </g>
 
       {/* Parcels */}
       <rect x="300" y="298" width="148" height="98" rx="6" className="fill-muted stroke-foreground" />
       <rect x="362" y="298" width="24" height="98" className="fill-primary stroke-foreground" />
-      <rect x="338" y="232" width="92" height="66" rx="6" className="fill-card stroke-foreground" />
-      <rect x="375" y="232" width="18" height="66" className="fill-primary stroke-foreground" />
+      <g className="mk-bob mk-bob-late">
+        <rect x="338" y="232" width="92" height="66" rx="6" className="fill-card stroke-foreground" />
+        <rect x="375" y="232" width="18" height="66" className="fill-primary stroke-foreground" />
+      </g>
     </svg>
   );
 }

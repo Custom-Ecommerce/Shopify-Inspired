@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useStoreFetch } from "@/lib/hooks/use-store-fetch";
 import { fetchMediaPage, mediaDisplayName, type MediaItem } from "@/lib/media";
+import { LoadingRows } from "@/components/dashboard/shared/LoadingRows";
 
 /**
  * Sprint 7 (S7-B2): choose a picture from the store's media library (the cover of an article, or an image to put in its text). Images only: a video
@@ -50,7 +51,7 @@ export function MediaPickerDialog({
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>Pictures from your media library. Upload new ones on the Media page.</DialogDescription>
         </DialogHeader>
-        {loading ? <p className="text-sm text-muted-foreground">Loading…</p> : null}
+        {loading ? <LoadingRows label="Loading your media" rows={3} /> : null}
         {problem ? <p role="alert" className="text-sm text-destructive">{problem}</p> : null}
         {!loading && !problem && items.length === 0 ? <p className="text-sm text-muted-foreground">Your library has no pictures yet.</p> : null}
         <ul className="grid max-h-[60vh] grid-cols-3 gap-2 overflow-y-auto sm:grid-cols-4">

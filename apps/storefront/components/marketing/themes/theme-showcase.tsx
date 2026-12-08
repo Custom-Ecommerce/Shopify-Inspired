@@ -18,7 +18,7 @@ export function ThemeShowcase({ site }: { site: SiteView }) {
     <Section id="themes" labelledBy="themes-heading">
       <SectionHeading id="themes-heading" eyebrow={model.home.eyebrow} title={model.home.title} fallback="Themes" lead={model.home.lead} />
 
-      <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <ul data-reveal-stagger className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {featured.map((card) => (
           <li key={card.id} className="flex">
             <ThemeCard theme={toThemeItem(manifest.find((entry) => entry.slug === card.id)!, card.image)} exampleLabel={model.exampleLabel} compact />
