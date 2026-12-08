@@ -7,45 +7,21 @@ export interface PageHeaderProps {
   eyebrow?: string;
   title: string;
   lead?: string;
-  align?: "start" | "center";
-  className?: string;
+  /** Actions or details that belong to the heading. */
+  children?: React.ReactNode;
 }
 
-/**
- * Shared header for every inner marketing page: one h1, the same container,
- * the same top and bottom rhythm. The type classes are static strings on
- * purpose: never merge a type token and a text colour through cn().
- */
-export function PageHeader({
-  id = "page-title",
-  eyebrow,
-  title,
-  lead,
-  align = "start",
-  className,
-}: PageHeaderProps) {
-  const centred = align === "center";
-
+/** Shared header for every inner marketing page: one h1 on the same left edge, the same rhythm above and below. */
+export function PageHeader({ id = "page-title", eyebrow, title, lead, children }: PageHeaderProps) {
   return (
-    <Container className={`pb-12 pt-12 md:pb-16 md:pt-16 ${centred ? "text-center" : ""} ${className ?? ""}`}>
-      <div className={centred ? "mx-auto flex max-w-3xl flex-col items-center" : "flex max-w-3xl flex-col"}>
-        {eyebrow && (
-          <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">{eyebrow}</p>
-        )}
-        <h1 id={id} className="mt-3 text-h1 font-heading font-semibold tracking-tight leading-[1.1] text-balance">
+    <Container className="pb-10 pt-10 md:pb-14 md:pt-16">
+      <div className="flex flex-col gap-4">
+        {eyebrow && eyebrow !== title ? <p className="text-base font-medium text-muted-foreground">{eyebrow}</p> : null}
+        <h1 id={id} className="mk-h1 max-w-3xl text-foreground">
           {title}
         </h1>
-        {lead && (
-          <p
-            className={
-              centred
-                ? "mt-5 text-lead text-muted-foreground leading-relaxed text-balance"
-                : "mt-5 text-lead text-muted-foreground leading-relaxed text-pretty"
-            }
-          >
-            {lead}
-          </p>
-        )}
+        {lead ? <p className="mk-lead text-muted-foreground">{lead}</p> : null}
+        {children}
       </div>
     </Container>
   );

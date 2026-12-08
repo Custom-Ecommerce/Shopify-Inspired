@@ -51,7 +51,7 @@ export interface SiteSectionMeta {
 
 export const SITE_SECTION_META: Readonly<Record<SiteSectionKey, SiteSectionMeta>> = Object.freeze({
   settings: { label: 'Site settings', description: 'Brand name, tagline, logo, support email, WhatsApp number, social links and support hours.', group: 'Site', previewPath: '/', legal: false },
-  hero: { label: 'Home hero', description: 'The first screen of the home page, its dashboard list and the closing call to action.', group: 'Home page', previewPath: '/', legal: false },
+  hero: { label: 'Home hero', description: 'The first screen of the home page and its picture, the dashboard list and the closing call to action.', group: 'Home page', previewPath: '/', legal: false },
   highlights: { label: 'Home highlights', description: 'The three feature rows under the hero.', group: 'Home page', previewPath: '/', legal: false },
   steps: { label: 'How it works', description: 'The numbered steps from sign-up to the first order.', group: 'Home page', previewPath: '/', legal: false },
   features: { label: 'Features page', description: 'The heading and the feature cards of the Features page.', group: 'Pages', previewPath: '/features', legal: false },
@@ -172,6 +172,8 @@ const heroSchema = z
     secondaryCta: text(30).default({ en: '', ur: '' }),
     note: text(120).default({ en: '', ur: '' }),
     trustPoints: list(text(60), 4),
+    /** Sprint 15 phase 4: a real picture for the first screen (for example a screenshot of a Markazify-owned demo store). Without one the site draws its own shapes. */
+    screenshot: image.default(null),
     dashboardTitle: text(60).default({ en: '', ur: '' }),
     dashboardItems: list(z.object({ title: text(60), detail: text(100) }).strict(), 10),
     closingTitle: text(80).default({ en: '', ur: '' }),
@@ -485,6 +487,7 @@ export function publishIssues(key: SiteSectionKey, content: unknown, options: Pu
     if (typeof pic.alt?.en !== 'string' || pic.alt.en.trim() === '') issues.push({ path: path + '.alt.en', message: 'Alt text is required for every picture.' });
   };
   if (key === 'settings') checkImage('logo', root.logo);
+  if (key === 'hero') checkImage('screenshot', root.screenshot);
   if (key === 'testimonials') (root.items as unknown[] | undefined)?.forEach((item, i) => checkImage('items.' + i + '.photo', (item as Record<string, unknown>).photo));
   if (key === 'themes') (root.items as unknown[] | undefined)?.forEach((item, i) => checkImage('items.' + i + '.image', (item as Record<string, unknown>).image));
 

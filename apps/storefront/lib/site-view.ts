@@ -42,6 +42,62 @@ export function picture(value: { url: string; alt: Text } | null | undefined): P
   return alt === "" ? null : { url: value.url, alt };
 }
 
+// ------------------------------------------------------------------------------------------------------------------------------ links
+
+/** The blocks of the home page a link can point at, and the section each one needs. */
+const HOME_ANCHORS: Readonly<Record<string, SiteSectionKey>> = {
+  "how-it-works": "steps",
+  features: "highlights",
+  themes: "themes",
+  testimonials: "testimonials",
+  integrations: "integrations",
+  support: "support",
+  faq: "faq",
+};
+
+/** Whether a section has anything to show. Only the sections a link can lead to are listed. */
+function hasContent(site: SiteView, key: SiteSectionKey): boolean {
+  if (site.section(key) === null) return false;
+  if (key === "highlights") return highlightsModel(site) !== null;
+  if (key === "steps") return (site.section("steps")?.items ?? []).some((item) => filled(words(item.title)));
+  if (key === "faq") return (site.section("faq")?.items ?? []).some((item) => filled(words(item.question)));
+  if (key === "support") return supportModel(site) !== null;
+  if (key === "testimonials") return testimonialsModel(site) !== null;
+  if (key === "integrations") return integrationsModel(site) !== null;
+  if (key === "features") return filled(words(site.section("features")?.title));
+  if (key === "about") return aboutModel(site) !== null;
+  if (key === "themes") {
+    const themes = site.section("themes");
+    return themes !== null && themes.items.length > 0 && filled(words(themes.pageTitle));
+  }
+  return true;
+}
+
+/**
+ * Whether an address on this site leads somewhere: the one rule for the header, the footer, the buttons and the sitemap, so no link ever points at a part that is
+ * hidden. An address this list does not know (an outside address, /pricing, /contact) is live: those do not depend on the content.
+ */
+export function isLinkLive(site: SiteView, href: string): boolean {
+  if (!href.startsWith("/")) return true;
+  const [rawPath, anchor] = href.split("#");
+  const path = (rawPath ?? "").split("?")[0]!.replace(/\/+$/, "") || "/";
+  if (path === "/") {
+    const needed = anchor === undefined ? undefined : HOME_ANCHORS[anchor];
+    return needed === undefined ? true : hasContent(site, needed);
+  }
+  if (path === "/features") return hasContent(site, "features");
+  if (path === "/about") return hasContent(site, "about");
+  if (path === "/themes" || path.startsWith("/themes/")) return hasContent(site, "themes");
+  const legal = LEGAL_KEYS.find((key) => LEGAL_ROUTE[key] === path);
+  return legal === undefined ? true : legalModel(site, legal) !== null;
+}
+
+/** The picture to put on a shared link: the hero picture, else the logo. Never a made-up one; none means the card has no picture. */
+export function shareImage(site: SiteView, fallbackBrand: string): Picture | null {
+  const hero = site.section("hero");
+  return picture(hero?.screenshot) ?? settingsModel(site, fallbackBrand).logo;
+}
+
 // ------------------------------------------------------------------------------------------------------------------------------ settings, footer, legal
 
 export interface SiteSettings {
@@ -86,17 +142,17 @@ export interface FooterModel {
   social: Array<{ label: string; url: string }>;
 }
 
-/** The footer: the link groups, plus the contact lines of the settings (under a group named Support, else a group of their own), and the published legal pages. */
+/** The footer: the link groups (only links that lead somewhere), plus the contact lines of the settings (under a group named Support, else a group of their own), and the published legal pages. */
 export function footerModel(site: SiteView, fallbackBrand: string): FooterModel {
   const footer = site.section("footer");
   const settings = settingsModel(site, fallbackBrand);
   const columns: FooterModel["columns"] = (footer?.groups ?? [])
     .map((group) => ({
       title: words(group.title),
-      // A link to the FAQ block of the home page goes when that block is hidden (no link to nothing).
+      // A link to a part that is hidden (a block of the home page, an unpublished page) goes with it: no link to nothing.
       links: group.links
         .map((link) => ({ label: words(link.label), href: link.href.trim() }))
-        .filter((link) => filled(link.label) && filled(link.href) && (link.href !== "/#faq" || site.section("faq") !== null)),
+        .filter((link) => filled(link.label) && filled(link.href) && isLinkLive(site, link.href)),
     }))
     .filter((group) => filled(group.title) && group.links.length > 0);
   if (filled(settings.whatsapp) || filled(settings.email)) {
@@ -148,6 +204,8 @@ export interface HeroModel {
   secondaryCta: string;
   note: string;
   trustPoints: string[];
+  /** The real picture the owner uploaded (with alt text), or null: the page then draws its own shapes. */
+  screenshot: Picture | null;
   dashboard: { title: string; items: Array<{ title: string; detail: string }> } | null;
 }
 
@@ -163,6 +221,7 @@ export function heroModel(site: SiteView): HeroModel | null {
     secondaryCta: words(hero.secondaryCta),
     note: words(hero.note),
     trustPoints: hero.trustPoints.map(words).filter(filled),
+    screenshot: picture(hero.screenshot),
     dashboard: items.length > 0 ? { title: words(hero.dashboardTitle), items } : null,
   };
 }
@@ -307,7 +366,7 @@ export function integrationsModel(site: SiteView): IntegrationsModel | null {
 export interface ThemeCardModel {
   id: string;
   name: string;
-  /** The picture the admin uploaded for it, when there is one; otherwise the bundled screenshot (the page decides) . */
+  /** The picture the admin uploaded for it, when there is one; without one the theme is shown by its name and description. */
   image: Picture | null;
 }
 

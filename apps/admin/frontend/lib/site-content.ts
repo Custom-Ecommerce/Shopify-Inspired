@@ -118,11 +118,12 @@ export const SECTION_FORMS: Readonly<Record<SiteSectionKey, readonly FieldGroup[
         text("secondaryCta", "Second button", 30),
         text("note", "Note under the buttons", 120),
         { kind: "list", name: "trustPoints", label: "Trust points", itemLabel: "Point", max: 4, of: { text: { max: 60 } } },
+        { kind: "image", name: "screenshot", label: "Picture", hint: "A real screenshot, for example of your own demo store (a wide picture, about 1600 by 1000). Without one the site shows a simple drawing." },
       ],
     },
     {
       title: "Dashboard list",
-      description: "The list next to the headline.",
+      description: "The list under the feature rows of the home page.",
       fields: [
         text("dashboardTitle", "List title", 60),
         { kind: "list", name: "dashboardItems", label: "Rows", itemLabel: "Row", max: 10, of: { fields: [text("title", "Title", 60), text("detail", "Detail", 100)] } },
@@ -333,7 +334,7 @@ export const SECTION_FORMS: Readonly<Record<SiteSectionKey, readonly FieldGroup[
     { title: "Home page block", fields: [text("eyebrow", "Small label", 40), text("title", "Title", 100), text("lead", "Intro", 240, { multiline: true })] },
     {
       title: "Themes shown",
-      description: "Pick the themes, in the order shown. A theme without a picture uses its bundled screenshot.",
+      description: "Pick the themes, in the order shown. A theme without a picture is shown by its name and description.",
       fields: [{ kind: "list", name: "items", label: "Themes", itemLabel: "Theme", max: 12, of: { fields: [{ kind: "select", name: "slug", label: "Theme", options: "themes" }, { kind: "image", name: "image", label: "Picture" }] } }],
     },
   ],

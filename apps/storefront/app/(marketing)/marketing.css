@@ -1,0 +1,77 @@
+/* Sprint 15 phase 4: the marketing site's type and spacing scale. Imported by the marketing root layout only; a seller's store never gets it.
+   Sizes only: every colour and font comes from the active platform theme (packages/design-tokens).
+
+   Type:    display 36 to 60 px, h1 32 to 48, h2 26 to 36, h3 20, lead 18 to 20, body 16. Text runs at most 60ch (about 70 characters).
+   Spacing: the 4 px steps of Tailwind inside a block; one section rhythm (56 to 96 px) between blocks. */
+
+@layer components {
+  :root {
+    --mk-section: clamp(3.5rem, 2rem + 5vw, 6rem);
+  }
+
+  .mk-section {
+    padding-block: var(--mk-section);
+  }
+
+  .mk-display,
+  .mk-h1,
+  .mk-h2,
+  .mk-h3 {
+    font-family: var(--font-heading);
+    font-weight: 600;
+    text-wrap: balance;
+    overflow-wrap: break-word;
+  }
+
+  .mk-display {
+    font-size: clamp(2.25rem, 1.55rem + 3.1vw, 3.75rem);
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+  }
+
+  .mk-h1 {
+    font-size: clamp(2rem, 1.6rem + 1.8vw, 3rem);
+    line-height: 1.12;
+    letter-spacing: -0.025em;
+  }
+
+  .mk-h2 {
+    font-size: clamp(1.625rem, 1.4rem + 1vw, 2.25rem);
+    line-height: 1.18;
+    letter-spacing: -0.02em;
+  }
+
+  .mk-h3 {
+    font-size: 1.25rem;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+  }
+
+  .mk-lead {
+    font-size: clamp(1.125rem, 1.08rem + 0.2vw, 1.25rem);
+    line-height: 1.6;
+    max-width: 54ch;
+    text-wrap: pretty;
+    overflow-wrap: break-word;
+  }
+
+  .mk-body {
+    font-size: 1rem;
+    line-height: 1.65;
+    max-width: 60ch;
+    text-wrap: pretty;
+    overflow-wrap: break-word;
+  }
+
+  /* The header stays at the top: what takes the keyboard focus must not stop underneath it. */
+  main :is(a, button, input, select, textarea, summary) {
+    scroll-margin-top: 5rem;
+  }
+
+  /* Urdu (and any right-to-left block): joined letters must not be pulled together, and Nastaliq needs more line height. */
+  [dir="rtl"] :is(.mk-display, .mk-h1, .mk-h2, .mk-h3, .mk-lead, .mk-body),
+  :is(.mk-display, .mk-h1, .mk-h2, .mk-h3, .mk-lead, .mk-body):is([dir="rtl"], :lang(ur)) {
+    letter-spacing: 0;
+    line-height: 1.9;
+  }
+}

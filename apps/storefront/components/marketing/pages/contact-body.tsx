@@ -1,5 +1,7 @@
 import { PageHeader } from "@/components/marketing/layout/page-header";
 import { ContactForm } from "@/components/marketing/contact/contact-form";
+import { TEXT_LINK } from "@/components/marketing/cta/actions";
+import { Container } from "@/components/shared/container";
 import { BRAND } from "@/lib/brand";
 import type { SiteView } from "@/lib/site-content-chain";
 import { contactModel } from "@/lib/site-view";
@@ -14,39 +16,41 @@ export function ContactBody({ site }: { site: SiteView }) {
   return (
     <>
       <PageHeader title={contact.title || "Contact"} lead={contact.lead || undefined} />
-      <div className="mx-auto w-full max-w-2xl px-4 pb-(--section-y) sm:px-6 lg:px-8">
+      <Container className={"grid grid-cols-1 items-start gap-8 pb-(--mk-section)" + (hasDetails ? " lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-16" : "")}>
+        <div className="w-full max-w-2xl min-w-0">
+          <ContactForm />
+        </div>
         {hasDetails ? (
-          <dl data-testid="contact-details" className="mb-8 grid grid-cols-1 gap-4 rounded-lg border border-border bg-surface-1 p-6 text-sm sm:grid-cols-2">
+          <dl data-testid="contact-details" className="flex min-w-0 flex-col divide-y divide-border border-y border-border">
             {contact.whatsapp ? (
-              <div>
-                <dt className="font-medium text-foreground">WhatsApp</dt>
-                <dd className="mt-1">
-                  <a href={`https://wa.me/${contact.whatsapp}`} className="text-muted-foreground underline decoration-border-strong underline-offset-4 hover:text-foreground">
+              <div className="py-4">
+                <dt className="text-base font-semibold text-foreground">WhatsApp</dt>
+                <dd>
+                  <a href={`https://wa.me/${contact.whatsapp}`} className={TEXT_LINK}>
                     +{contact.whatsapp}
                   </a>
                 </dd>
               </div>
             ) : null}
             {contact.email ? (
-              <div>
-                <dt className="font-medium text-foreground">Email</dt>
-                <dd className="mt-1">
-                  <a href={`mailto:${contact.email}`} className="text-muted-foreground underline decoration-border-strong underline-offset-4 hover:text-foreground">
+              <div className="py-4">
+                <dt className="text-base font-semibold text-foreground">Email</dt>
+                <dd>
+                  <a href={`mailto:${contact.email}`} className={TEXT_LINK + " [overflow-wrap:anywhere]"}>
                     {contact.email}
                   </a>
                 </dd>
               </div>
             ) : null}
             {contact.hours ? (
-              <div>
-                <dt className="font-medium text-foreground">Support hours</dt>
-                <dd className="mt-1 text-muted-foreground">{contact.hours}</dd>
+              <div className="py-4">
+                <dt className="text-base font-semibold text-foreground">Support hours</dt>
+                <dd className="mt-1 text-base text-muted-foreground">{contact.hours}</dd>
               </div>
             ) : null}
           </dl>
         ) : null}
-        <ContactForm />
-      </div>
+      </Container>
     </>
   );
 }

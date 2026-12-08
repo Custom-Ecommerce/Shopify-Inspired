@@ -14,15 +14,15 @@ export function IntegrationsSection({ site }: { site: SiteView }) {
   const { heading, items } = model;
   return (
     <Section id="integrations" labelledBy="integrations-heading">
-      {heading.title ? <SectionHeading id="integrations-heading" eyebrow={heading.eyebrow || undefined} title={heading.title} lead={heading.lead || undefined} align="center" /> : <h2 id="integrations-heading" className="sr-only">Integrations</h2>}
-      <ul className="mx-auto grid max-w-3xl grid-cols-1 divide-y divide-border border-y border-border">
+      <SectionHeading id="integrations-heading" eyebrow={heading.eyebrow} title={heading.title} fallback="Integrations" lead={heading.lead} />
+      <ul className="grid grid-cols-1 gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
         {items.map((item) => (
-          <li key={item.id} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-4">
-            <span className="text-base font-medium text-foreground">{item.name}</span>
-            <span className="flex items-baseline gap-3 text-sm text-muted-foreground">
-              {item.note ? <span>{item.note}</span> : null}
-              {item.comingSoon ? <span className="rounded-full border border-border px-2.5 py-0.5 text-xs font-medium">{COMING_SOON_LABEL}</span> : null}
-            </span>
+          <li key={item.id} className="border-t border-border-strong py-4">
+            <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-base font-semibold text-foreground">
+              {item.name}
+              {item.comingSoon ? <span className="rounded-full border border-border-strong px-2.5 py-0.5 text-sm font-medium text-muted-foreground">{COMING_SOON_LABEL}</span> : null}
+            </p>
+            {item.note ? <p className="mt-1 text-base text-muted-foreground">{item.note}</p> : null}
           </li>
         ))}
       </ul>

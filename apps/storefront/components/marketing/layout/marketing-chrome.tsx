@@ -15,7 +15,7 @@ export function MarketingChrome({ site, banner, children }: { site: SiteView; ba
       </a>
       {banner}
       <SiteHeader site={site} />
-      <main id="main-content" className="flex-1">
+      <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
         {children}
       </main>
       <SiteFooter site={site} />

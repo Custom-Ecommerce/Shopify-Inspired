@@ -1,79 +1,42 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import { notFound } from "next/navigation";
-import { THEME_SLUGS, getThemeEntry } from "@markaz/platform-kit/themes";
-import { Button } from "@/components/ui/button";
-import { Container } from "@/components/shared/container";
-import { ViewAllLink } from "@/components/shared/view-all-link";
-import { ThemeDeviceStack } from "@/components/marketing/themes/theme-device-stack";
-import { toThemeItem } from "@/content/marketing/themes";
+import { THEME_SLUGS } from "@markaz/platform-kit/themes";
+import { ThemeDetailBody } from "@/components/marketing/pages/theme-detail-body";
+import { galleryThemes, toThemeItem } from "@/content/marketing/themes";
+import { BRAND } from "@/lib/brand";
+import { loadSiteContent } from "@/lib/site-content";
+import { isLinkLive, shareImage, themesModel } from "@/lib/site-view";
 import { buildPageMetadata } from "@/lib/seo";
-import { getSellerPortalUrl } from "@/lib/urls";
 
 export function generateStaticParams() {
   return THEME_SLUGS.map((slug) => ({ slug }));
 }
 
+/** A theme has a page when it is finished AND the Themes showcase lists it (and the showcase itself is published). */
+async function findTheme(slug: string) {
+  const site = await loadSiteContent();
+  const entry = galleryThemes().find((candidate) => candidate.slug === slug);
+  const card = themesModel(site, galleryThemes())?.items.find((item) => item.id === slug);
+  if (entry === undefined || card === undefined || !isLinkLive(site, "/themes")) return null;
+  return { site, theme: toThemeItem(entry, card.image) };
+}
+
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  const entry = getThemeEntry(slug);
-  if (!entry || entry.status !== "available" || entry.hiddenFromSellers === true) return { title: "Theme not found" };
+  const found = await findTheme(slug);
+  if (found === null) return { title: "Theme not found", robots: { index: false } };
 
-  const theme = toThemeItem(entry);
   return buildPageMetadata({
-    title: `${theme.name} theme`,
-    description: `${theme.name} is a ${theme.tier} theme for Markazify stores. ${theme.description} See how it looks, then use it for your own store.`,
-    path: `/themes/${theme.id}`,
+    title: `${found.theme.name} theme`,
+    description: `${found.theme.name}: ${found.theme.description} Free on every Markazify plan.`,
+    path: `/themes/${found.theme.id}`,
+    image: found.theme.image ?? shareImage(found.site, BRAND.name),
   });
 }
 
 export default async function ThemeDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const entry = getThemeEntry(slug);
-  if (!entry || entry.status !== "available" || entry.hiddenFromSellers === true) notFound();
-
-  const theme = toThemeItem(entry);
-  const tierLabel = "Free";
-
-  return (
-    <Container className="grid items-center gap-12 pb-(--section-y) pt-12 md:pt-16 lg:grid-cols-2 lg:gap-16">
-      <div className="flex flex-col">
-        <span className="inline-flex w-fit items-center rounded-full border border-border px-3 py-1 text-xs font-medium text-muted-foreground">
-          {tierLabel}
-        </span>
-        <h1 id="page-title" className="mt-4 text-h1 font-heading font-semibold tracking-tight leading-[1.1] text-balance">
-          {theme.name}
-        </h1>
-        <p className="mt-5 text-lead leading-relaxed text-muted-foreground text-pretty">{theme.description}</p>
-
-        <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-          <Button asChild size="xl" className="rounded-full shadow-none">
-            <a href={getSellerPortalUrl("signup")}>Use this theme</a>
-          </Button>
-        </div>
-
-        <div className="mt-8">
-          <ViewAllLink href="/themes">Back to all themes</ViewAllLink>
-        </div>
-      </div>
-
-      <div className="mx-auto w-full max-w-md">
-        {theme.screenshot ? (
-          <Image
-            src={theme.screenshot.desktop}
-            alt={`${theme.name} theme on a laptop`}
-            width={1280}
-            height={800}
-            sizes="(min-width: 1024px) 40vw, 90vw"
-            priority
-            className="h-auto w-full rounded-lg border border-border"
-          />
-        ) : (
-          <div aria-hidden="true">
-            <ThemeDeviceStack id={theme.id} />
-          </div>
-        )}
-      </div>
-    </Container>
-  );
+  const found = await findTheme(slug);
+  if (found === null) notFound();
+  return <ThemeDetailBody site={found.site} slug={slug} />;
 }

@@ -1,10 +1,9 @@
 import { Banknote, Check, Globe, MessageCircle, Smartphone, Store, Truck, type LucideIcon } from "lucide-react";
 import { PageHeader } from "@/components/marketing/layout/page-header";
 import { ClosingCta } from "@/components/marketing/cta/closing-cta";
+import { SignupButton } from "@/components/marketing/cta/actions";
 import { NotPublished } from "@/components/marketing/pages/not-published";
-import { Card } from "@/components/shared/card";
-import { Reveal } from "@/components/shared/reveal";
-import { staggerDelay } from "@/components/shared/motion";
+import { Container } from "@/components/shared/container";
 import { loadCardCheckout } from "@/lib/platform-payments";
 import { marketingPaymentCopy } from "@/lib/marketing-payments";
 import type { SiteView } from "@/lib/site-content-chain";
@@ -18,33 +17,37 @@ export async function FeaturesBody({ site }: { site: SiteView }) {
   if (model === null) return <NotPublished />;
   return (
     <>
-      <PageHeader eyebrow={model.heading.eyebrow || undefined} title={model.heading.title} lead={model.heading.lead || undefined} />
+      <PageHeader eyebrow={model.heading.eyebrow || undefined} title={model.heading.title} lead={model.heading.lead || undefined}>
+        <div className="mt-2">
+          <SignupButton />
+        </div>
+      </PageHeader>
 
       {model.items.length > 0 ? (
-        <section aria-label="Feature list" className="mx-auto w-full max-w-7xl px-4 pb-(--section-y) sm:px-6 lg:px-8">
-          <ul className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {model.items.map((feature, i) => {
+        <Container className="pb-(--mk-section)">
+          <ul aria-label="Features" className="grid grid-cols-1 gap-x-16 md:grid-cols-2">
+            {model.items.map((feature) => {
               const Icon = ICONS[feature.icon] ?? Check;
               return (
-                <li key={feature.id} className="flex">
-                  <Reveal delay={staggerDelay(i, 80)} className="flex h-full w-full">
-                    <Card as="article" padding="responsive" className="flex h-full w-full flex-col gap-4">
-                      <Icon className="size-5 text-muted-foreground" aria-hidden="true" />
-                      <h2 className="text-xl font-semibold tracking-tight text-foreground">{feature.title}</h2>
-                      {feature.description ? <p className="text-sm leading-relaxed text-muted-foreground">{feature.description}</p> : null}
-                      {feature.detail ? (
-                        <p className="mt-auto flex items-start gap-2 border-t border-border pt-4 text-sm font-medium text-foreground">
-                          <Check className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-                          <span>{feature.detail}</span>
-                        </p>
-                      ) : null}
-                    </Card>
-                  </Reveal>
+                <li key={feature.id} className="flex gap-4 border-t border-border-strong py-8">
+                  <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-muted">
+                    <Icon className="size-5 text-foreground" aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0">
+                    <h2 className="mk-h3 text-foreground">{feature.title}</h2>
+                    {feature.description ? <p className="mk-body mt-2 text-muted-foreground">{feature.description}</p> : null}
+                    {feature.detail ? (
+                      <p className="mt-3 flex items-start gap-2 text-base font-medium text-foreground">
+                        <Check className="mt-1 size-4 shrink-0 text-primary-ink" aria-hidden="true" />
+                        <span>{feature.detail}</span>
+                      </p>
+                    ) : null}
+                  </div>
                 </li>
               );
             })}
           </ul>
-        </section>
+        </Container>
       ) : null}
 
       <ClosingCta site={site} />

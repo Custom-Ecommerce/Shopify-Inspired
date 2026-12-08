@@ -81,7 +81,12 @@ check("only the active theme's stylesheet: a theme's own CSS import is replaced,
 });
 
 check("the store pages never use the platform's next-themes (the theme scope owns the mode) and there is no public demo route", () => {
-  assert.equal(/AppProviders|next-themes/.test(text("apps", "storefront", "app", "layout.tsx")), false);
+  // Sprint 15 phase 3: the stores and the system pages have root layouts of their own; no app/layout.tsx may wrap them again.
+  assert.equal(existsSync(join(root, "apps", "storefront", "app", "layout.tsx")), false);
+  for (const parts of [["app", "(store)", "layout.tsx"], ["app", "(system)", "layout.tsx"], ["app", "(store)", "tenant", "[tenantKey]", "layout.tsx"], ["components", "shared", "store-root.tsx"]]) {
+    // The import or the element, not a comment that mentions the name.
+    assert.equal(/from ["'](next-themes|@\/context\/app-providers)["']|<AppProviders/.test(text("apps", "storefront", ...parts)), false, parts.join("/"));
+  }
   assert.equal(existsSync(join(root, "apps", "storefront", "app", "(store)", "demo")), false);
 });
 

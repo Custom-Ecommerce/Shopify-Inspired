@@ -18,7 +18,6 @@ export function BrandMark({ className, href = "/", brand, ...props }: Omit<React
     <Link
       href={href}
       className={cn("flex items-center gap-2 rounded-md outline-none focus-visible:ring-3 focus-visible:ring-ring/50", className)}
-      aria-label={`${name} Home`}
       {...props}
     >
       {logo !== null ? (
@@ -31,9 +30,11 @@ export function BrandMark({ className, href = "/", brand, ...props }: Omit<React
           >
             {name.charAt(0)}
           </div>
-          <span className="font-heading text-xl font-semibold tracking-tight text-foreground">{name}</span>
+          <span className="truncate font-heading text-xl font-semibold tracking-tight text-foreground">{name}</span>
         </>
       )}
+      {/* The link's name is what is seen, then where it goes. */}
+      <span className="sr-only">, home page</span>
     </Link>
   );
 }

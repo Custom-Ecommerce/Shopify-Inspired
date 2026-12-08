@@ -1,5 +1,7 @@
 import { PageHeader } from "@/components/marketing/layout/page-header";
+import { ClosingCta } from "@/components/marketing/cta/closing-cta";
 import { NotPublished } from "@/components/marketing/pages/not-published";
+import { Container } from "@/components/shared/container";
 import type { SiteView } from "@/lib/site-content-chain";
 import { aboutModel } from "@/lib/site-view";
 
@@ -11,14 +13,17 @@ export function AboutBody({ site }: { site: SiteView }) {
     <>
       <PageHeader title={about.title} lead={about.lead || undefined} />
       {about.paragraphs.length > 0 ? (
-        <div className="mx-auto w-full max-w-3xl px-4 pb-(--section-y) sm:px-6 lg:px-8">
-          <div className="space-y-5 text-lead leading-relaxed text-muted-foreground">
+        <Container className="pb-(--mk-section)">
+          <div className="space-y-5 text-foreground">
             {about.paragraphs.map((paragraph, i) => (
-              <p key={i}>{paragraph}</p>
+              <p key={i} className="mk-body">
+                {paragraph}
+              </p>
             ))}
           </div>
-        </div>
+        </Container>
       ) : null}
+      <ClosingCta site={site} />
     </>
   );
 }

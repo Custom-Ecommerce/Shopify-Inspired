@@ -8,8 +8,8 @@ import type { SiteContentOf, SiteSectionKey } from './site-content';
  * switch (the FAQ answer about Cash on Delivery, the last step, the payments card) the row says `from: 'payments'` and the text comes from
  * apps/storefront/lib/marketing-payments.ts, so it is not typed here.
  * Not seeded, on purpose: the logo, the support email and the WhatsApp number (no real value exists yet), testimonials (none are approved), integrations
- * (none is listed), the legal documents (the old pages were placeholders: a legal page says "not published yet" until the owner publishes one), and theme pictures
- * (the site falls back to the screenshots it already ships until a picture is uploaded).
+ * (none is listed), the hero picture (none exists yet: the site draws its own shapes), the legal documents (the old pages were placeholders: a legal page says "not published yet" until the owner publishes one), and theme pictures
+ * (until a picture is uploaded a theme is shown by its name and description).
  */
 
 export const SITE_SEED_VERSION = 1;
@@ -43,6 +43,7 @@ export function buildSeedSections(options: SeedOptions): Seed {
       secondaryCta: t('See the themes'),
       note: t('Free plan to start. Support in Urdu and English.'),
       trustPoints: [t('Cash on Delivery'), t('WhatsApp message to confirm orders'), t('Support in Urdu and English')],
+      screenshot: null,
       dashboardTitle: t('In your seller dashboard'),
       dashboardItems: [
         { title: t('Products and categories'), detail: t('Prices in PKR, photos, stock') },
@@ -240,7 +241,7 @@ export function buildSeedSections(options: SeedOptions): Seed {
           title: t('Resources'),
           links: [
             { label: t('FAQ'), href: '/#faq' },
-            { label: t('Support'), href: '/#support' },
+            { label: t('Help from our team'), href: '/#support' },
           ],
         },
         { title: t('Support'), links: [{ label: t('Contact'), href: '/contact' }] },
@@ -248,12 +249,12 @@ export function buildSeedSections(options: SeedOptions): Seed {
       rightsText: t('All rights reserved.'),
     },
     themes: {
-      metaDescription: t('Choose a theme for your Markazify store. See how each theme looks, then pick the one that fits your brand.'),
+      metaDescription: t('Choose a theme for your Markazify store. Every theme is on every plan, so pick the one that fits your brand.'),
       eyebrow: t('Themes'),
       title: t('Themes for your brand'),
-      lead: t('See how each theme looks on a laptop and a phone before you choose one.'),
+      lead: t('Every theme is on every plan, the Free plan too. Pick the one that fits your brand.'),
       pageTitle: t('Themes for your brand'),
-      pageLead: t('See each theme on a laptop and a phone before you choose it for your store.'),
+      pageLead: t('Every theme is on every plan, the Free plan too. Pick the one that fits your brand and what you sell.'),
       exampleLabel: t('Example store'),
       items: options.themeSlugs.map((slug) => ({ slug, image: null })),
     },

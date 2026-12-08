@@ -9,6 +9,7 @@ import "../globals.css";
 // Sprint 15a: the four platform themes (amber-minimal, caffeine, candyland, claude). Loaded for the marketing routes only; a seller's store never gets this CSS,
 // and its <html data-theme> is its own slug, so nothing here can reach it.
 import "@markaz/design-tokens/css/themes.css";
+import "./marketing.css";
 
 export const metadata = rootMetadata;
 export const viewport = rootViewport;

@@ -1,47 +1,43 @@
+import Link from "next/link";
+import { ChevronDown } from "lucide-react";
+import { TEXT_LINK } from "@/components/marketing/cta/actions";
 import { loadCardCheckout } from "@/lib/platform-payments";
 import { marketingPaymentCopy } from "@/lib/marketing-payments";
 import type { SiteView } from "@/lib/site-content-chain";
 import { faqModel } from "@/lib/site-view";
 import { Section } from "@/components/shared/section";
 import { SectionHeading } from "@/components/shared/section-heading";
-import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/components/ui/accordion";
-import { Reveal } from "@/components/shared/reveal";
-import { MessageCircle } from "lucide-react";
 
-/** The questions and answers: the "FAQ" section of the site content. The answer marked to use the payment wording takes it from lib/marketing-payments.ts. */
+/**
+ * The questions and answers: the "FAQ" section of the site content. The answer marked to use the payment wording takes it from lib/marketing-payments.ts. Phase 4:
+ * the browser's own disclosure (details/summary), so it opens without any script, with the keyboard, and every answer is in the page. The first one starts open.
+ */
 export async function FaqSection({ site }: { site: SiteView }) {
   const model = faqModel(site, marketingPaymentCopy(await loadCardCheckout()));
   if (model === null) return null;
   const { heading, items, contactLabel } = model;
   return (
     <Section id="faq" labelledBy="faq-heading">
-      <div className="flex flex-col lg:flex-row gap-12 lg:gap-24 items-start w-full">
-        <div className="flex flex-col lg:sticky lg:top-28 self-start w-full lg:w-[40%]">
-          {heading.title ? <SectionHeading id="faq-heading" eyebrow={heading.eyebrow || undefined} title={heading.title} lead={heading.lead || undefined} align="start" /> : null}
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-16">
+        <div className="min-w-0">
+          <SectionHeading id="faq-heading" eyebrow={heading.eyebrow} title={heading.title} fallback="Questions and answers" lead={heading.lead} className="mb-3 md:mb-3" />
           {contactLabel ? (
-            <a
-              href="/contact"
-              className="-mt-4 inline-flex w-fit items-center gap-2 rounded-sm text-sm font-medium text-foreground underline decoration-border-strong underline-offset-4 transition-colors hover:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <MessageCircle className="size-4 text-muted-foreground" aria-hidden="true" />
+            <Link href="/contact" className={TEXT_LINK}>
               {contactLabel}
-            </a>
+            </Link>
           ) : null}
         </div>
 
-        <div className="flex-1 w-full">
-          <Reveal>
-            <Accordion defaultValue={["item-1", "item-2"]} className="w-full">
-              {items.map((faq) => (
-                <AccordionItem key={faq.id} value={faq.id} className="border-b border-border">
-                  <AccordionTrigger className="min-h-14 rounded-sm text-left text-base font-medium transition-colors hover:text-muted-foreground hover:no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                    {faq.question}
-                  </AccordionTrigger>
-                  <AccordionContent className="text-muted-foreground leading-relaxed">{faq.answer}</AccordionContent>
-                </AccordionItem>
-              ))}
-            </Accordion>
-          </Reveal>
+        <div className="min-w-0 border-t border-border-strong">
+          {items.map((faq, index) => (
+            <details key={faq.id} open={index === 0} className="group border-b border-border">
+              <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 text-lg font-medium text-foreground [&::-webkit-details-marker]:hidden">
+                <span className="min-w-0">{faq.question}</span>
+                <ChevronDown className="size-5 shrink-0 text-muted-foreground group-open:rotate-180" aria-hidden="true" />
+              </summary>
+              <p className="mk-body pb-5 text-muted-foreground">{faq.answer}</p>
+            </details>
+          ))}
         </div>
       </div>
     </Section>

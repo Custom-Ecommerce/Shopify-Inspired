@@ -20,6 +20,11 @@ const nextConfig = {
     );
     return config;
   },
+  // Sprint 15 phase 4: an address that matches no page gets the marketing site's own 404. "fallback" runs only after every page route has been tried. A store's
+  // addresses were already rewritten to /tenant/... by the middleware and are left alone, as are the API, Next's own files and anything with a file extension.
+  async rewrites() {
+    return { beforeFiles: [], afterFiles: [], fallback: [{ source: "/:path((?!tenant/|api/|_next/)[^.]+)", destination: "/page-not-found" }] };
+  },
   allowedDevOrigins: ["*.localhost", "localhost"],
   // The shared workspace package ships TypeScript source (see its package.json `exports`).
   transpilePackages: [

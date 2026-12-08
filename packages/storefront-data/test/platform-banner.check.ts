@@ -118,7 +118,7 @@ check("on a narrow bar: smaller type, two lines at most, the rest cut with an el
 });
 
 check("the cookie policy names the cookie that remembers a closed bar", () => {
-  assert.ok(text("apps/storefront/app/(marketing)/legal/cookies/page.tsx").includes(PLATFORM_BANNER_COOKIE));
+  assert.ok(text("apps/storefront/app/(marketing)/(live)/legal/cookies/page.tsx").includes(PLATFORM_BANNER_COOKIE));
 });
 
 check("every colour pair of the bar is at least 4.5:1", () => {
