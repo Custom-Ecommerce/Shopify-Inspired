@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Check, TriangleAlert } from "lucide-react";
 import { toast } from "sonner";
 import { THEMES, type ThemeId, type ThemeInfo } from "@markaz/design-tokens";
+import { PlatformFontSection } from "@/components/appearance/platform-font-section";
 import { PageHeader } from "@/components/layout/PageContainer";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -138,7 +139,7 @@ function AppearanceSkeleton() {
   );
 }
 
-/** /settings/appearance: the platform's default theme. A user's own choice (in the account menu) still wins for that user. */
+/** /settings/appearance: the platform's default colour theme and font pairing. A user's own choice (in the account menu) still wins for that user. */
 export function AppearanceView() {
   const { data, error, refetch } = useAdminFetch((signal) => getPlatformTheme(signal), []);
 
@@ -146,8 +147,9 @@ export function AppearanceView() {
     <div className="flex min-w-0 flex-col gap-6">
       <PageHeader
         title="Platform theme"
-        description="The default look of the seller portal, this console and the marketing site. Seller stores keep their own themes. Anyone can still pick another theme for themselves from their account menu."
+        description="The default look of the seller portal, this console and the marketing site. Seller stores keep their own themes. Anyone can still pick another theme or font for themselves from their account menu."
       />
+      <h2 className="font-heading text-xl font-semibold">Colour theme</h2>
       {data !== null ? (
         <AppearanceBody initial={data} />
       ) : error !== null ? (
@@ -163,6 +165,7 @@ export function AppearanceView() {
       ) : (
         <AppearanceSkeleton />
       )}
+      <PlatformFontSection />
     </div>
   );
 }

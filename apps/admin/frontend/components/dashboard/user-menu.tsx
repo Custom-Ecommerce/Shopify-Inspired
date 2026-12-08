@@ -6,8 +6,8 @@ import { useTheme } from "next-themes";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { LogOut, Monitor, Moon, Sun, UserRound } from "lucide-react";
-import { THEMES, isThemeId, type ColorMode, type ThemeId } from "@markaz/design-tokens";
-import { chooseTheme, clearThemeChoice, rememberMode, savedThemeChoice } from "@markaz/design-tokens/client";
+import { FONT_PAIRINGS, THEMES, isThemeId, type ColorMode, type FontId, type ThemeId } from "@markaz/design-tokens";
+import { chooseFont, chooseTheme, clearFontChoice, clearThemeChoice, rememberMode, savedFontChoice, savedThemeChoice } from "@markaz/design-tokens/client";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -23,10 +23,13 @@ export function UserMenu({ user }: { user: SessionUser }) {
   const [themeId, setThemeId] = useState<ThemeId | "">("");
   // Whether this browser has its own choice (the cookie), so "Use platform default" is only offered when it would change something.
   const [own, setOwn] = useState(false);
+  // Phase 5: the user's own font pairing; null is "use platform default".
+  const [font, setFont] = useState<FontId | null>(null);
   useEffect(() => {
     const current = document.documentElement.getAttribute("data-theme");
     setThemeId(isThemeId(current) ? current : "");
     setOwn(savedThemeChoice().theme !== null);
+    setFont(savedFontChoice());
   }, [open]);
   const triggerRef = useRef<HTMLButtonElement>(null);
 
@@ -76,7 +79,7 @@ export function UserMenu({ user }: { user: SessionUser }) {
         <span className="flex size-8 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary-ink">{initials}</span>
       </Button>
       {open ? (
-        <div id="account-panel" role="group" aria-label="Account" className="absolute right-0 z-50 mt-2 w-60 rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-sm">
+        <div id="account-panel" role="group" aria-label="Account" className="absolute right-0 z-50 mt-2 max-h-[calc(100dvh-5rem)] w-60 overflow-y-auto rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-sm">
           <div className="flex flex-col gap-0.5 px-2 py-1.5">
             <p className="truncate text-sm font-medium">{user.name}</p>
             <p className="truncate text-xs text-muted-foreground">{user.email}</p>
@@ -145,6 +148,27 @@ export function UserMenu({ user }: { user: SessionUser }) {
                 <Icon className="size-3.5" aria-hidden="true" />
                 <span className="flex-1">{label}</span>
                 {mode === value ? <span className="text-xs text-muted-foreground">Selected</span> : null}
+              </button>
+            ))}
+          </div>
+          <div role="separator" className="-mx-1 my-1 h-px bg-border" />
+          <p id="font-menu-label" className="px-2 py-1 text-xs font-medium text-muted-foreground">Font</p>
+          <div role="radiogroup" aria-labelledby="font-menu-label" className="flex flex-col">
+            {([[null, "Use platform default"], ...FONT_PAIRINGS.map((pairing) => [pairing.id, pairing.label] as const)] as ReadonlyArray<readonly [FontId | null, string]>).map(([value, label]) => (
+              <button
+                key={value ?? "default"}
+                type="button"
+                role="radio"
+                aria-checked={font === value}
+                className="flex min-h-9 items-center gap-2 rounded-md px-2 text-left text-sm hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring aria-checked:font-medium"
+                onClick={() => {
+                  if (value === null) clearFontChoice();
+                  else chooseFont(value);
+                  setFont(value);
+                }}
+              >
+                <span className="flex-1">{label}</span>
+                {font === value ? <span className="text-xs text-muted-foreground">Selected</span> : null}
               </button>
             ))}
           </div>

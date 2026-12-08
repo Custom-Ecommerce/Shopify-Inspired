@@ -1,4 +1,7 @@
-import { DEFAULT_THEME_ID, THEME_COOKIE, isThemeId, parseThemeCookie, themeCookieAssignment, themeCookieRemoval, type ColorMode, type ThemeChoice, type ThemeId } from './index';
+import {
+  DEFAULT_FONT_ID, DEFAULT_THEME_ID, FONT_COOKIE, THEME_COOKIE, fontCookieAssignment, fontCookieRemoval, isFontId, isThemeId, parseFontCookie, parseThemeCookie,
+  themeCookieAssignment, themeCookieRemoval, type ColorMode, type FontId, type ThemeChoice, type ThemeId,
+} from './index';
 
 /**
  * Browser side of the theme menu (the portal's and the console's user menu). A choice is written to the cookie `mz-theme` ("<theme>.<mode>") so the SERVER
@@ -44,4 +47,31 @@ export function clearThemeChoice(): ThemeId {
   const theme = platformDefaultTheme();
   document.documentElement.setAttribute('data-theme', theme);
   return theme;
+}
+
+/** The user's own saved font pairing, or null when they follow the platform default. */
+export function savedFontChoice(): FontId | null {
+  if (typeof document === 'undefined') return null;
+  const hit = document.cookie.split('; ').find((part) => part.startsWith(FONT_COOKIE + '='));
+  return parseFontCookie(hit === undefined ? null : hit.slice(FONT_COOKIE.length + 1));
+}
+
+/** Picks one of the five font pairings for this user: <html data-font> now, the cookie for every next page. */
+export function chooseFont(font: FontId): void {
+  document.documentElement.setAttribute('data-font', font);
+  document.cookie = fontCookieAssignment(font, location.protocol === 'https:');
+}
+
+/** The platform's default pairing, as the server put it on <html data-platform-font> (classic when it is missing). */
+export function platformDefaultFont(): FontId {
+  const value = document.documentElement.getAttribute('data-platform-font');
+  return isFontId(value) ? value : DEFAULT_FONT_ID;
+}
+
+/** "Use platform default": removes the user's own pairing and shows the platform's at once. Returns the pairing now shown. */
+export function clearFontChoice(): FontId {
+  document.cookie = fontCookieRemoval(location.protocol === 'https:');
+  const font = platformDefaultFont();
+  document.documentElement.setAttribute('data-font', font);
+  return font;
 }

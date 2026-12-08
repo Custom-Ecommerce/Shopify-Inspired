@@ -10,6 +10,7 @@ import { resetRateLimits } from '@/lib/storefront/rate-limit';
 type Handler = (request: NextRequest) => Promise<Response>;
 let GET: Handler;
 let stored: unknown;
+let storedFont: unknown;
 let settingsFail: boolean;
 let restore: () => void;
 
@@ -25,6 +26,7 @@ const chain = (value: () => unknown) => {
 
 beforeEach(() => {
   stored = { theme: 'caffeine' };
+  storedFont = undefined;
   settingsFail = false;
   resetRateLimits();
   const settings = PlatformSettingsModel as any;
@@ -33,7 +35,7 @@ beforeEach(() => {
   settings.findOne = () =>
     chain(() => {
       if (settingsFail) throw new Error('down');
-      return { platform: stored };
+      return { platform: stored, platformFont: storedFont };
     });
   restore = () => {
     (mongoose as any).connect = original.connect;
@@ -48,7 +50,7 @@ const ask = () => GET(new NextRequest('http://seller.test/api/storefront/v1/plat
 test('answers the saved theme, with a short public cache', async () => {
   const response = await ask();
   assert.equal(response.status, 200);
-  assert.deepEqual(await response.json(), { data: { theme: 'caffeine' } });
+  assert.deepEqual(await response.json(), { data: { theme: 'caffeine', font: 'classic' } });
   assert.match(response.headers.get('cache-control') ?? '', /public, max-age=60/);
 });
 
@@ -57,15 +59,24 @@ test('nothing saved, an unknown id or a failing database all answer the default 
     stored = value;
     const response = await ask();
     assert.equal(response.status, 200);
-    assert.deepEqual(await response.json(), { data: { theme: 'amber-minimal' } });
+    assert.deepEqual(await response.json(), { data: { theme: 'amber-minimal', font: 'classic' } });
   }
   settingsFail = true;
   const response = await ask();
   assert.equal(response.status, 200);
-  assert.deepEqual(await response.json(), { data: { theme: 'amber-minimal' } });
+  assert.deepEqual(await response.json(), { data: { theme: 'amber-minimal', font: 'classic' } });
 });
 
 test('only the theme id leaves: no admin id, no date', async () => {
   stored = { theme: 'claude', updatedBy: '65a000000000000000000001', updatedAt: '2026-12-01T00:00:00.000Z' };
-  assert.deepEqual(await (await ask()).json(), { data: { theme: 'claude' } });
+  assert.deepEqual(await (await ask()).json(), { data: { theme: 'claude', font: 'classic' } });
+});
+
+test('phase 5: the saved font pairing is answered beside the theme; anything off the whitelist is classic; no admin id leaves', async () => {
+  storedFont = { font: 'editorial', updatedBy: '65a000000000000000000001', updatedAt: '2026-12-08T00:00:00.000Z' };
+  assert.deepEqual(await (await ask()).json(), { data: { theme: 'caffeine', font: 'editorial' } });
+  for (const value of [{ font: 'comic-sans' }, { font: 'Editorial' }, { font: 3 }, { font: { $ne: 1 } }, {}, null]) {
+    storedFont = value;
+    assert.deepEqual(await (await ask()).json(), { data: { theme: 'caffeine', font: 'classic' } }, JSON.stringify(value));
+  }
 });

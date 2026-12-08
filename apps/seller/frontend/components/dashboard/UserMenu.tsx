@@ -5,8 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import { LogOut, Monitor, Moon, Sun, UserCog } from "lucide-react";
-import { THEMES, isThemeId, type ColorMode, type ThemeId } from "@markaz/design-tokens";
-import { chooseTheme, clearThemeChoice, rememberMode, savedThemeChoice } from "@markaz/design-tokens/client";
+import { FONT_PAIRINGS, THEMES, isFontId, isThemeId, type ColorMode, type FontId, type ThemeId } from "@markaz/design-tokens";
+import { chooseFont, chooseTheme, clearFontChoice, clearThemeChoice, rememberMode, savedFontChoice, savedThemeChoice } from "@markaz/design-tokens/client";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -43,11 +43,14 @@ export function UserMenu({ user }: { user: DashboardUser }) {
   // Whether this browser has its own choice (the cookie): "Use platform default" is only offered when it would change something.
   const [own, setOwn] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  // Phase 5: the user's own font pairing; "" is "use platform default".
+  const [font, setFont] = useState<FontId | "">("");
   const href = useStoreHref();
   useEffect(() => {
     const current = document.documentElement.getAttribute("data-theme");
     setThemeId(isThemeId(current) ? current : "");
     setOwn(savedThemeChoice().theme !== null);
+    setFont(savedFontChoice() ?? "");
   }, [menuOpen]);
 
   async function handleLogout() {
@@ -129,6 +132,30 @@ export function UserMenu({ user }: { user: DashboardUser }) {
           <DropdownMenuRadioItem value="system">
             <Monitor className="size-3.5" /> System
           </DropdownMenuRadioItem>
+        </DropdownMenuRadioGroup>
+        <DropdownMenuSeparator />
+        <DropdownMenuGroup>
+          <DropdownMenuLabel>Font</DropdownMenuLabel>
+        </DropdownMenuGroup>
+        <DropdownMenuRadioGroup
+          value={font}
+          onValueChange={(value) => {
+            if (value === "") {
+              clearFontChoice();
+              setFont("");
+              return;
+            }
+            if (!isFontId(value)) return;
+            chooseFont(value);
+            setFont(value);
+          }}
+        >
+          <DropdownMenuRadioItem value="">Use platform default</DropdownMenuRadioItem>
+          {FONT_PAIRINGS.map((option) => (
+            <DropdownMenuRadioItem key={option.id} value={option.id}>
+              {option.label}
+            </DropdownMenuRadioItem>
+          ))}
         </DropdownMenuRadioGroup>
         <DropdownMenuSeparator />
         <DropdownMenuItem variant="destructive" disabled={loggingOut} onClick={handleLogout}>

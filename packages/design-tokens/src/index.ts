@@ -1,5 +1,8 @@
 import { THEME_SWATCHES } from './swatches.generated';
 
+/** The second axis: the font pairing (src/fonts.ts). A colour theme never dictates a font. */
+export * from './fonts';
+
 /**
  * The platform themes: what the seller portal, the admin console and the marketing site can look like. One list, used by the admin picker, the
  * public theme endpoint, the contracts whitelist and every app's layout.
@@ -24,10 +27,10 @@ export interface ThemeInfo {
 }
 
 export const THEMES: readonly ThemeInfo[] = [
-  { id: 'amber-minimal', label: 'Amber Minimal', description: 'Clean and neutral with a warm amber accent. Inter type. The default.', preview: THEME_SWATCHES['amber-minimal'] },
-  { id: 'caffeine', label: 'Caffeine', description: 'Warm coffee browns on soft neutrals. System type.', preview: THEME_SWATCHES.caffeine },
-  { id: 'candyland', label: 'Candyland', description: 'Playful pastels: pink, sky blue and lemon. Poppins type.', preview: THEME_SWATCHES.candyland },
-  { id: 'claude', label: 'Claude', description: 'Paper-warm greys with a terracotta accent. System type.', preview: THEME_SWATCHES.claude },
+  { id: 'amber-minimal', label: 'Amber Minimal', description: 'Clean and neutral with a warm amber accent. The default.', preview: THEME_SWATCHES['amber-minimal'] },
+  { id: 'caffeine', label: 'Caffeine', description: 'Warm coffee browns on soft neutrals.', preview: THEME_SWATCHES.caffeine },
+  { id: 'candyland', label: 'Candyland', description: 'Playful pastels: pink, sky blue and lemon.', preview: THEME_SWATCHES.candyland },
+  { id: 'claude', label: 'Claude', description: 'Paper-warm greys with a terracotta accent.', preview: THEME_SWATCHES.claude },
 ];
 
 export function isThemeId(value: unknown): value is ThemeId {
@@ -85,11 +88,3 @@ export function themeHtmlAttributes(input: { cookie?: string | null; platform?: 
   const choice = parseThemeCookie(input.cookie ?? null);
   return { 'data-theme': resolveTheme(input), darkClass: choice.mode === 'dark' };
 }
-
-/** The font CSS variables each theme needs on <html> (the font files are in fonts/). Themes not listed use the system stack. */
-export const THEME_FONT_VARIABLES: Readonly<Record<ThemeId, readonly string[]>> = {
-  'amber-minimal': ['--font-inter', '--font-jetbrains-mono'],
-  caffeine: [],
-  candyland: ['--font-poppins', '--font-roboto-mono'],
-  claude: [],
-};

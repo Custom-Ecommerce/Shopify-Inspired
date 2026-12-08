@@ -10,10 +10,12 @@
     ".": "./src/index.ts",
     "./css/portal.css": "./themes/portal.css",
     "./css/themes.css": "./themes/index.css",
+    "./css/fonts.css": "./themes/fonts.css",
     "./client": "./src/client.ts"
   },
   "scripts": {
     "build:tokens": "node scripts/build.mjs",
+    "build:fonts": "node --import tsx scripts/build-fonts.mjs",
     "check:contrast": "node scripts/check-contrast.mjs",
     "type-check": "tsc --noEmit",
     "lint": "tsc --noEmit",

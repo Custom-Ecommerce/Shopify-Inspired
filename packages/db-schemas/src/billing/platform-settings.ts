@@ -54,6 +54,20 @@ const platformLookSchema = new Schema(
   { _id: false },
 );
 
+/**
+ * Sprint 15 phase 5: the platform's default font pairing, one of the ids in @markaz/design-tokens (checked by the admin backend before every write; anything
+ * else reads as the default, classic). Its own field, not inside `platform`: a theme save replaces that whole object.
+ */
+const platformFontSchema = new Schema(
+  {
+    font: { type: String, maxlength: 32 },
+    /** The admin account that saved it last, and when. Never sent to a browser. */
+    updatedBy: { type: String },
+    updatedAt: { type: String },
+  },
+  { _id: false },
+);
+
 const platformSettingsSchema = new Schema(
   {
     globalType: { type: String, required: true },
@@ -86,6 +100,7 @@ const platformSettingsSchema = new Schema(
     minAdminAppVersion: { type: String, maxlength: 32 },
     storefrontBanner: { type: storefrontBannerSchema, default: undefined },
     platform: { type: platformLookSchema, default: undefined },
+    platformFont: { type: platformFontSchema, default: undefined },
   },
   { timestamps: true, collection: 'globals' },
 );

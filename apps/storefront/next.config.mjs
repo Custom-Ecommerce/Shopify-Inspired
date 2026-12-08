@@ -25,6 +25,10 @@ const nextConfig = {
   async rewrites() {
     return { beforeFiles: [], afterFiles: [], fallback: [{ source: "/:path((?!tenant/|api/|_next/)[^.]+)", destination: "/page-not-found" }] };
   },
+  // Phase 5: the platform's font files live in a versioned folder (a changed file gets a new one), so a browser may keep them for a year.
+  async headers() {
+    return [{ source: "/mz-fonts/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] }];
+  },
   allowedDevOrigins: ["*.localhost", "localhost"],
   // The shared workspace package ships TypeScript source (see its package.json `exports`).
   transpilePackages: [

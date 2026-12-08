@@ -1,4 +1,4 @@
-/* amber-minimal: tweakcn registry values (https://tweakcn.com/r/themes/amber-minimal.json), untouched. Only the selectors were changed from :root and .dark. Fixes live in ../overrides/amber-minimal.css, never here. */
+/* amber-minimal: tweakcn registry values (https://tweakcn.com/r/themes/amber-minimal.json), untouched apart from the font families, which are left out. Only the selectors were changed from :root and .dark. Fixes live in ../overrides/amber-minimal.css, never here. */
 [data-theme="amber-minimal"] {
   --background: oklch(1.0000 0 0);
   --foreground: oklch(0.2686 0 0);
@@ -33,9 +33,6 @@
   --sidebar-accent-foreground: oklch(0.4732 0.1247 46.2007);
   --sidebar-border: oklch(0.9276 0.0058 264.5313);
   --sidebar-ring: oklch(0.7686 0.1647 70.0804);
-  --font-sans: Inter, sans-serif;
-  --font-serif: Source Serif 4, serif;
-  --font-mono: JetBrains Mono, monospace;
   --shadow-color: hsl(0 0% 0%);
   --shadow-opacity: 0.1;
   --shadow-blur: 8px;
@@ -89,9 +86,6 @@
   --sidebar-accent-foreground: oklch(0.9243 0.1151 95.7459);
   --sidebar-border: oklch(0.3715 0 0);
   --sidebar-ring: oklch(0.7686 0.1647 70.0804);
-  --font-sans: Inter, sans-serif;
-  --font-serif: Source Serif 4, serif;
-  --font-mono: JetBrains Mono, monospace;
   --shadow-color: hsl(0 0% 0%);
   --shadow-opacity: 0.1;
   --shadow-blur: 8px;

@@ -1,4 +1,4 @@
-import { isThemeId, type ThemeId } from "@markaz/design-tokens";
+import { isFontId, isThemeId, type FontId, type ThemeId } from "@markaz/design-tokens";
 import { adminTrafficSchema, type AdminTraffic } from "@markaz/contracts/admin-traffic";
 import { adminReferralListSchema, type AdminReferralList } from "@markaz/contracts/admin-referrals";
 import { referralStateToQuery, type ReferralListState } from "@/lib/referrals";
@@ -358,6 +358,33 @@ export function getPlatformTheme(signal?: AbortSignal): Promise<AdminPlatformThe
 /** Saves the default theme (owner level only; anyone else gets 403). */
 export function updatePlatformTheme(theme: ThemeId): Promise<AdminPlatformTheme> {
   return call("/api/platform-theme", platformThemeParser, { method: "PUT", body: JSON.stringify({ theme }) });
+}
+
+/** Sprint 15 phase 5: the platform's default font pairing (Settings, Platform theme). */
+export interface AdminPlatformFont {
+  font: FontId;
+  /** True when nobody has saved a pairing yet. */
+  isDefault: boolean;
+  canEdit: boolean;
+  updatedAt: string | null;
+  updatedBy: string | null;
+}
+
+const platformFontParser: Parser<AdminPlatformFont> = {
+  safeParse(input) {
+    const v = input as Partial<AdminPlatformFont> | null;
+    if (v === null || typeof v !== "object" || !isFontId(v.font) || typeof v.canEdit !== "boolean" || typeof v.isDefault !== "boolean") return { success: false };
+    return { success: true, data: { font: v.font, isDefault: v.isDefault, canEdit: v.canEdit, updatedAt: typeof v.updatedAt === "string" ? v.updatedAt : null, updatedBy: typeof v.updatedBy === "string" ? v.updatedBy : null } };
+  },
+};
+
+export function getPlatformFont(signal?: AbortSignal): Promise<AdminPlatformFont> {
+  return call("/api/platform-font", platformFontParser, { signal });
+}
+
+/** Saves the default font pairing (owner level only; anyone else gets 403). */
+export function updatePlatformFont(font: FontId): Promise<AdminPlatformFont> {
+  return call("/api/platform-font", platformFontParser, { method: "PUT", body: JSON.stringify({ font }) });
 }
 
 /** The platform's headline numbers: stores, sellers, ledger totals, and outbox health, in one call. */

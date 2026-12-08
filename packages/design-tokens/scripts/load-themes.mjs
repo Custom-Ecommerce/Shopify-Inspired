@@ -16,7 +16,7 @@ export const REQUIRED_COLOR_TOKENS = [
   'sidebar', 'sidebar-foreground', 'sidebar-primary', 'sidebar-primary-foreground', 'sidebar-accent', 'sidebar-accent-foreground', 'sidebar-border', 'sidebar-ring',
   'success', 'success-foreground', 'warning', 'warning-foreground', 'info', 'info-foreground', 'primary-ink', 'focus-ring',
 ];
-export const REQUIRED_OTHER_TOKENS = ['font-sans', 'font-mono', 'font-serif', 'radius', 'shadow-sm', 'shadow-md', 'shadow-lg'];
+export const REQUIRED_OTHER_TOKENS = ['radius', 'shadow-sm', 'shadow-md', 'shadow-lg'];
 
 const strip = (css) => css.replace(/\/\*[\s\S]*?\*\//g, '');
 

@@ -27,12 +27,16 @@ for (const id of FILE_IDS as string[]) {
   }
 }
 
-for (const id of FILE_IDS as string[]) {
-  test(`${id}: the fonts are the same in dark mode as in light mode (upstream's dark block must not undo the self-hosted fonts)`, () => {
-    const { light, dark } = loadTheme(id) as { light: Record<string, string>; dark: Record<string, string> };
-    for (const name of ['--font-sans', '--font-mono']) assert.equal(dark[name], light[name], `${id} ${name}`);
-  });
-}
+test('no colour-theme file names a font family: fonts are the pairing\'s job alone', () => {
+  const files = [
+    ...(FILE_IDS as string[]).flatMap((id) => [`../themes/upstream/${id}.css`, `../themes/overrides/${id}.css`]),
+    '../themes/derived.css', '../themes/default.css', '../themes/index.css',
+  ];
+  for (const file of files) {
+    const css = fs.readFileSync(new URL(file, import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    assert.doesNotMatch(css, /--font-|font-family|@font-face/, file);
+  }
+});
 
 test('upstream files use only [data-theme] selectors, overrides use only the same two selectors', () => {
   for (const id of FILE_IDS as string[]) {

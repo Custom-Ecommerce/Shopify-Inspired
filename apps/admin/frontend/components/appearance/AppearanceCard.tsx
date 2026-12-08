@@ -3,8 +3,12 @@
 import { useEffect, useState } from "react";
 import { useTheme } from "next-themes";
 import { Check, Monitor, Moon, Sun } from "lucide-react";
-import { DEFAULT_THEME_ID, THEMES, isThemeId, type ColorMode, type ThemeId, type ThemeInfo } from "@markaz/design-tokens";
-import { chooseTheme, clearThemeChoice, platformDefaultTheme, rememberMode, savedThemeChoice } from "@markaz/design-tokens/client";
+import {
+  DEFAULT_FONT_ID, DEFAULT_THEME_ID, FONT_FAMILIES, FONT_PAIRINGS, THEMES, fontPairing, isThemeId, type ColorMode, type FontId, type ThemeId, type ThemeInfo,
+} from "@markaz/design-tokens";
+import {
+  chooseFont, chooseTheme, clearFontChoice, clearThemeChoice, platformDefaultFont, platformDefaultTheme, rememberMode, savedFontChoice, savedThemeChoice,
+} from "@markaz/design-tokens/client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
@@ -13,6 +17,7 @@ import { cn } from "@/lib/utils";
  * Sprint 15a (round 2): "Appearance" on the Account page. The same four themes as the platform's own list (THEMES, with their real swatches) plus Light, Dark and
  * System. A choice is applied at once (<html data-theme> and next-themes) and saved in the cookie `mz-theme`, so the server renders the next page already in it.
  * "Use platform default" removes the cookie: the theme the platform owner chose applies again, and a later change of it reaches this user too.
+ * Phase 5: "Font" is the second, independent choice (cookie `mz-font`). Its options are names, not samples, so opening this page fetches no other pairing's files.
  * (This file is the same in the seller portal and in the admin console: there is no shared UI package.)
  */
 
@@ -67,12 +72,48 @@ const MODES: ReadonlyArray<readonly [ColorMode, string, typeof Sun]> = [
   ["system", "System", Monitor],
 ];
 
+/** The five pairings and "Use platform default" (null), as radios. */
+function FontChoice({ ready, own, platform, onSelect }: { ready: boolean; own: FontId | null; platform: FontId; onSelect: (font: FontId | null) => void }) {
+  const options: Array<{ value: FontId | null; label: string; detail: string }> = [
+    { value: null, label: "Use platform default", detail: ready ? `Now: ${fontPairing(platform).label}` : "" },
+    ...FONT_PAIRINGS.map((pairing) => ({
+      value: pairing.id,
+      label: pairing.label,
+      detail: pairing.heading === pairing.text ? FONT_FAMILIES[pairing.text].name : `${FONT_FAMILIES[pairing.heading].name} and ${FONT_FAMILIES[pairing.text].name}`,
+    })),
+  ];
+  return (
+    <fieldset className="flex flex-col gap-3">
+      <legend className="mb-1 text-sm font-medium">Font</legend>
+      <div className="grid gap-2 sm:grid-cols-2">
+        {options.map((option) => (
+          <label
+            key={option.value ?? "default"}
+            className={cn(
+              "flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border px-4 py-2 transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring",
+              ready && own === option.value ? "border-primary-ink bg-primary/10" : "border-border hover:border-input",
+            )}
+          >
+            <input type="radio" name="my-font" value={option.value ?? ""} checked={ready && own === option.value} onChange={() => onSelect(option.value)} className="size-4 shrink-0 accent-primary-ink" />
+            <span className="min-w-0">
+              <span className="block text-sm font-medium">{option.label}</span>
+              <span className={cn("block text-xs", ready && own === option.value ? "text-foreground" : "text-muted-foreground")}>{option.detail}</span>
+            </span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
 export function AppearanceCard() {
   const { theme: mode, setTheme } = useTheme();
   const [ready, setReady] = useState(false);
   const [shown, setShown] = useState<ThemeId>(DEFAULT_THEME_ID);
   const [own, setOwn] = useState(false);
   const [platform, setPlatform] = useState<ThemeId>(DEFAULT_THEME_ID);
+  const [ownFont, setOwnFont] = useState<FontId | null>(null);
+  const [platformFont, setPlatformFont] = useState<FontId>(DEFAULT_FONT_ID);
 
   // Read after mount: the server chose <html data-theme> from the cookie or the platform default.
   useEffect(() => {
@@ -80,6 +121,8 @@ export function AppearanceCard() {
     setShown(isThemeId(current) ? current : DEFAULT_THEME_ID);
     setOwn(savedThemeChoice().theme !== null);
     setPlatform(platformDefaultTheme());
+    setOwnFont(savedFontChoice());
+    setPlatformFont(platformDefaultFont());
     setReady(true);
   }, []);
 
@@ -155,6 +198,17 @@ export function AppearanceCard() {
             {!ready ? "" : own ? `You chose ${label(shown)}. The platform default is ${label(platform)}.` : `You are using the platform default, ${label(platform)}.`}
           </p>
         </div>
+
+        <FontChoice
+          ready={ready}
+          own={ownFont}
+          platform={platformFont}
+          onSelect={(font) => {
+            if (font === null) clearFontChoice();
+            else chooseFont(font);
+            setOwnFont(font);
+          }}
+        />
       </CardContent>
     </Card>
   );

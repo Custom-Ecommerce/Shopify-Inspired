@@ -79,6 +79,8 @@ export const ADMIN_PLATFORM_SETTINGS_WRITABLE_FIELDS = [
 'storefrontBanner',
 // Sprint 15a: the platform theme (platform.theme). Its own route and capability (settings.appearance.write, owner only).
 'platform',
+// Sprint 15 phase 5: the platform font pairing (platformFont.font). Same capability, its own route.
+'platformFont',
 ] as const;
 
 // Sprint 6 EP-14 (D-118): subscription plans are data. What a seller (or the public) may read of a plan: the plan facts, never the Stripe

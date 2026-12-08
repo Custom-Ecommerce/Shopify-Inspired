@@ -1,9 +1,6 @@
 /* amber-minimal: our accessibility fixes on top of themes/upstream/amber-minimal.css. Every line says why. The numbers are checked by scripts/check-contrast.mjs. */
 
 [data-theme="amber-minimal"] {
-  /* Fonts: Inter and JetBrains Mono, self-hosted (lib/fonts.ts in each app sets --font-inter and --font-jetbrains-mono). The fallback keeps text readable if the class is missing. */
-  --font-sans: var(--font-inter, Inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-mono: var(--font-jetbrains-mono, "JetBrains Mono"), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   /* The amber fill is 2.1:1 on white, so it cannot be text, a link or a focus ring. primary-ink is the same hue, darker: 4.5:1+ as text. */
   --primary-ink: oklch(0.5400 0.1500 70.0804);
@@ -32,9 +29,6 @@
 }
 
 [data-theme="amber-minimal"].dark {
-  /* Upstream repeats --font-sans and --font-mono in its dark block with bare names, which (being more specific than the light block) would undo the self-hosted fonts in dark mode. Same values as light. */
-  --font-sans: var(--font-inter, Inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-mono: var(--font-jetbrains-mono, "JetBrains Mono"), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   /* In dark mode the amber fill is already light enough: 7:1+ on the page. */
   --primary-ink: oklch(0.7686 0.1500 70.0804);

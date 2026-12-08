@@ -1,4 +1,4 @@
-import { THEME_COOKIE, THEME_IDS } from "@markaz/design-tokens";
+import { FONT_COOKIE, FONT_IDS, FONT_PUBLIC_PATH, THEME_COOKIE, THEME_IDS, fontPreloads } from "@markaz/design-tokens";
 
 /**
  * Sprint 15 phase 3: the marketing pages are static, so the server cannot read the visitor's theme cookie. The page is rendered in the PLATFORM's default theme
@@ -20,6 +20,25 @@ export function themeBootScript(): string {
     "var m=v[1]==='dark'||v[1]==='light'?v[1]:'';if(m==='dark')e.classList.add('dark');" +
     "var L=localStorage,s=L.getItem('theme'),k=L.getItem('mz-seed');" +
     "if(!s||s===k){if(m){L.setItem('theme',m);L.setItem('mz-seed',m)}else if(k){L.removeItem('theme');L.removeItem('mz-seed')}}" +
+    "}catch(_){}})()"
+  );
+}
+
+/**
+ * Phase 5: the font pairing, the same way. A second small head script: it reads the visitor's own pairing (the cookie `mz-font`, mirroring parseFontCookie),
+ * sets <html data-font> and preloads the two files the ACTIVE pairing draws the first screen with. Preloading here and not in the markup is what keeps a
+ * visitor with their own pairing from also fetching the platform's.
+ */
+export function fontBootScript(): string {
+  const end = "-normal.woff2";
+  const files = Object.fromEntries(FONT_IDS.map((id) => [id, fontPreloads(id).map((url) => url.slice(FONT_PUBLIC_PATH.length, -end.length))]));
+  return (
+    "(function(){try{" +
+    "var e=document.documentElement,c=document.cookie.match(/(?:^|; )" + FONT_COOKIE + "=([^;]*)/),f=" + JSON.stringify(files) + ";" +
+    "if(c&&" + JSON.stringify(FONT_IDS) + ".indexOf(c[1])>-1)e.setAttribute('data-font',c[1]);" +
+    "(f[e.getAttribute('data-font')]||[]).forEach(function(n){" +
+    "var l=document.createElement('link');l.rel='preload';l.as='font';l.type='font/woff2';l.crossOrigin='anonymous';" +
+    "l.href='" + FONT_PUBLIC_PATH + "'+n+'" + end + "';document.head.appendChild(l)})" +
     "}catch(_){}})()"
   );
 }
