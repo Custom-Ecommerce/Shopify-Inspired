@@ -13,6 +13,9 @@ import {
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
 
+/** A full finger target on a phone. */
+const PHONE_TARGET = "max-md:inline-flex max-md:min-h-11 max-md:min-w-11 max-md:items-center";
+
 export function DashboardBreadcrumb() {
   const pathname = usePathname();
 
@@ -27,18 +30,19 @@ export function DashboardBreadcrumb() {
   return (
     <Breadcrumb>
       <BreadcrumbList>
-        <BreadcrumbItem>
+        {/* On a phone the bar has room for one line: two levels down, Home is left to the menu. */}
+        <BreadcrumbItem className={crumbs.length > 1 ? "max-md:hidden" : undefined}>
           {/* BreadcrumbLink uses useRender — render prop is supported */}
-          <BreadcrumbLink render={<Link href={basePath} />}>Overview</BreadcrumbLink>
+          <BreadcrumbLink className={PHONE_TARGET} render={<Link href={basePath} />}>Home</BreadcrumbLink>
         </BreadcrumbItem>
-        {crumbs.map((c) => (
+        {crumbs.map((c, index) => (
           <span key={c.href} className="flex items-center gap-1.5">
-            <BreadcrumbSeparator />
+            <BreadcrumbSeparator className={index === 0 && crumbs.length > 1 ? "max-md:hidden" : undefined} />
             <BreadcrumbItem>
               {c.isLast || !c.link ? (
                 <BreadcrumbPage>{c.label}</BreadcrumbPage>
               ) : (
-                <BreadcrumbLink render={<Link href={c.href} />}>{c.label}</BreadcrumbLink>
+                <BreadcrumbLink className={PHONE_TARGET} render={<Link href={c.href} />}>{c.label}</BreadcrumbLink>
               )}
             </BreadcrumbItem>
           </span>

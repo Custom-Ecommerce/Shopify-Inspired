@@ -11,20 +11,21 @@ import { cn } from "@/lib/utils";
 const FILL: Record<BarTone, string> = { ok: "bg-primary", near: "bg-warning", full: "bg-warning", over: "bg-destructive" };
 
 /**
- * Sprint 6 EP-14.US02 (D-118): the plan banner with usage bars, on the dashboard and the billing page. It reads /api/dashboard/plan-usage once;
+ * Sprint 6 EP-14.US02 (D-118): the plan banner with usage bars, on the dashboard and the billing page. It reads /api/dashboard/plan-usage once, unless the page
+ * already read it on the server and passes it as `initial` (the home page does, so the banner is there from the first paint and moves nothing);
  * if that fails the banner is simply not shown (nothing else on the page depends on it). A stacked layout from 375 px up: the bars are
  * full-width rows, never side by side below the sm breakpoint.
  */
-export function PlanBanner({ compact = false }: { compact?: boolean }) {
+export function PlanBanner({ compact = false, initial = null }: { compact?: boolean; initial?: PlanUsageData | null }) {
   const storeFetch = useStoreFetch();
-  const [usage, setUsage] = useState<PlanUsageData | null>(null);
+  const [usage, setUsage] = useState<PlanUsageData | null>(initial);
 
   // S8-B4: the plan and billing are the owner's: no other role sees the banner or asks for the usage.
   const { activeStore } = useDashboard();
   const showsBilling = canUse(activeStore.role, "billing");
 
   useEffect(() => {
-    if (!showsBilling) return;
+    if (!showsBilling || initial !== null) return;
     let cancelled = false;
     storeFetch("/api/dashboard/plan-usage")
       .then((res) => (res.ok ? res.json() : null))
@@ -35,7 +36,7 @@ export function PlanBanner({ compact = false }: { compact?: boolean }) {
     return () => {
       cancelled = true;
     };
-  }, [storeFetch, showsBilling]);
+  }, [storeFetch, showsBilling, initial]);
 
   if (!showsBilling || usage === null) return null;
   const text = bannerText(usage);

@@ -33,11 +33,8 @@ import {
   telHref,
   type ConfirmationResultValue,
 } from "@/lib/fraud-view";
-import { formatRs } from "@/lib/format";
+import { formatDateTime as when, formatRs } from "@/lib/format";
 import { useStoreFetch } from "@/lib/hooks/use-store-fetch";
-
-const when = (iso: string): string =>
-  new Date(iso).toLocaleString("en-PK", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit", timeZone: "Asia/Karachi" });
 
 /**
  * Sprint 5 EP-11.US01.T05 (D-107): the phone confirmation of a cash on delivery order. While the order is unconfirmed it shows why it was

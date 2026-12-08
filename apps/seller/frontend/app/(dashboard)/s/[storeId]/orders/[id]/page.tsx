@@ -7,7 +7,9 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useStoreFetch } from "@/lib/hooks/use-store-fetch";
 import { storeHref } from "@/lib/store-routes";
-import { formatRs as money } from "@/lib/format";
+import { formatDateTime as dateTime, formatRs as money } from "@/lib/format";
+import { ArrowLeft, Phone } from "lucide-react";
+import { StatusSteps } from "@/components/dashboard/orders/StatusSteps";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -67,16 +69,6 @@ interface ActionError {
   /** The move to try again, for errors that are worth retrying as they are. */
   retry: string | null;
 }
-
-const dateTime = (iso: string): string =>
-  new Date(iso).toLocaleString("en-PK", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-    timeZone: "Asia/Karachi",
-  });
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -918,8 +910,9 @@ export default function OrderDetailPage() {
   }
 
   const backLink = (
-    <Link href={storeHref(params.storeId, "/orders")} className="text-sm text-muted-foreground underline-offset-4 hover:underline">
-      ← All orders
+    <Link href={storeHref(params.storeId, "/orders")} className="inline-flex min-h-11 w-fit items-center gap-1.5 text-sm text-muted-foreground underline-offset-4 hover:underline md:min-h-0">
+      <ArrowLeft className="size-4" aria-hidden="true" />
+      All orders
     </Link>
   );
 
@@ -935,7 +928,7 @@ export default function OrderDetailPage() {
     return (
       <div className="flex min-w-0 flex-col gap-6">
         {backLink}
-        <EmptyState title="Order not found" description="This order does not exist in this store." />
+        <EmptyState headingLevel={2} title="Order not found" description="This order does not exist in this store." />
       </div>
     );
   }
@@ -965,6 +958,8 @@ export default function OrderDetailPage() {
         </div>
         <RiskFlagChips flags={order.riskFlags} />
       </div>
+
+      <StatusSteps status={order.status} createdAt={order.createdAt} history={order.statusHistory} />
 
       {/* Sprint 5 EP-11.US01.T05: the phone confirmation, above the actions: a dispatch is refused until it is done. */}
       <ConfirmationPanel storeId={params.storeId} order={order} onChanged={() => fetchOrder(true)} />
@@ -1075,174 +1070,187 @@ export default function OrderDetailPage() {
         onConflict={handleChangedElsewhere}
       />
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Items</CardTitle>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-3 text-sm">
-          <ul className="flex flex-col divide-y">
-            {order.items.map((item, i) => (
-              <li key={i} className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1 py-2 first:pt-0">
-                <span className="min-w-0 flex-1">
-                  <span className="block break-words font-medium">{item.productTitle}</span>
-                  <span className="block break-words text-xs text-muted-foreground">
-                    {item.variantTitle !== "Default" ? item.variantTitle : null}
-                    {item.variantTitle !== "Default" && item.sku ? " · " : null}
-                    {item.sku ? `SKU ${item.sku}` : null}
-                  </span>
-                  <span className="block text-xs text-muted-foreground tabular-nums">
-                    {money(item.unitPrice)} × {item.quantity}
-                  </span>
-                </span>
-                <span className="tabular-nums font-medium">{money(item.lineTotal)}</span>
-              </li>
-            ))}
-          </ul>
-          <div className="flex flex-col gap-1 border-t pt-3">
-            <Row label="Subtotal">
-              <span className="tabular-nums">{money(order.subtotal)}</span>
-            </Row>
-            <Row label="Delivery">
-              <span className="tabular-nums">{order.deliveryCharges === 0 ? "Free" : money(order.deliveryCharges)}</span>
-            </Row>
-            {order.discountAmount > 0 ? (
-              <Row label={order.discountCode ? "Discount (" + order.discountCode + ")" : "Discount"}>
-                <span className="tabular-nums">-{money(order.discountAmount)}</span>
-              </Row>
-            ) : null}
-            {order.taxAmount && order.taxAmount > 0 ? (
-              <Row label={taxRowLabel(order.taxLabel, order.taxMode, order.taxRatePercent)}>
-                <span className="tabular-nums">{money(order.taxAmount)}</span>
-              </Row>
-            ) : null}
-            <Row label="Total">
-              <span className="tabular-nums font-semibold">{money(order.total)}</span>
-            </Row>
-          </div>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Customer</CardTitle>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-1 text-sm">
-          <p className="break-words font-medium">{order.customerName ?? "—"}</p>
-          {order.phone ? <p className="font-mono">{order.phone}</p> : null}
-          {order.address ? <p className="break-words">{order.address}</p> : null}
-          {order.city ? <p>{order.city}</p> : null}
-          {order.customerWhatsapp ? <p className="font-mono">WhatsApp: {order.customerWhatsapp}</p> : null}
-          {order.customerEmail ? <p className="break-all">{order.customerEmail}</p> : null}
-          <CustomerWhatsappButton order={order} />
-          <EarlierAddresses storeId={params.storeId} order={order} />
-          {order.customerNote ? (
-            <div className="mt-2 rounded-xl border bg-muted/40 p-3">
-              <p className="mb-1 text-xs font-medium text-muted-foreground">Note from the customer</p>
-              <p className="whitespace-pre-wrap break-words">{order.customerNote}</p>
-            </div>
-          ) : null}
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Payment</CardTitle>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-2 text-sm">
-          <Row label="Method">{order.paymentMethod ? PAYMENT_METHOD_LABEL[order.paymentMethod] : "—"}</Row>
-          <Row label="Status">
-            <PaymentStatusBadge
-              status={order.paymentStatus}
-              label={order.paymentMethod === "card" && order.paymentStatus === "unpaid" ? "Awaiting payment" : undefined}
-            />
-          </Row>
-          {order.paidAt ? <Row label="Paid">{dateTime(order.paidAt)}</Row> : null}
-          {order.stripeSessionId ? (
-            <Row label="Session">
-              <span className="font-mono text-xs break-all">{order.stripeSessionId}</span>
-            </Row>
-          ) : null}
-          {order.collectedAt ? <Row label="Collected">{dateTime(order.collectedAt)}</Row> : null}
-          {order.collectedAmount !== null ? (
-            <Row label="Amount collected">
-              <span className="tabular-nums">{money(order.collectedAmount)}</span>
-            </Row>
-          ) : null}
-          {paymentMessage ? (
-            <p role="alert" className="rounded-xl border border-destructive/20 bg-destructive/8 p-3">
-              {paymentMessage}
-            </p>
-          ) : null}
-          {order.canMarkCollected ? (
-            <div className="pt-1">
-              <MarkCollectedDialog
-                order={order}
-                onDone={async () => {
-                  setPaymentMessage(null);
-                  await fetchOrder(true);
-                }}
-                onConflict={async () => {
-                  setPaymentMessage(ORDER_CHANGED_MESSAGE);
-                  await fetchOrder(true);
-                }}
-              />
-            </div>
-          ) : null}
-        </CardContent>
-      </Card>
-
-      {order.courier || order.trackingNumber || order.trackingUrl || order.canEditTracking ? (
-        <Card>
-          <CardHeader>
-            <CardTitle>Courier and tracking</CardTitle>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-2 text-sm">
-            {order.canEditTracking && !order.courier && !order.trackingNumber ? (
-              <p className="text-muted-foreground">No courier or tracking number saved yet.</p>
-            ) : null}
-            {order.courier ? <Row label="Courier">{order.courier}</Row> : null}
-            {order.trackingNumber ? (
-              <Row label="Tracking number">
-                <span className="break-all font-mono">{order.trackingNumber}</span>
-              </Row>
-            ) : null}
-            {order.trackingUrl ? (
-              <Row label="Tracking link">
-                <a href={order.trackingUrl} target="_blank" rel="noopener noreferrer" className="break-all text-primary-ink underline-offset-4 hover:underline">
-                  Open tracking page
+      {/* Two columns from 1024 px. The customer comes first in the page, so on a phone the number to call is at the top; on a wide screen it sits on the right. */}
+      <div className="grid min-w-0 gap-6 lg:grid-cols-3 lg:items-start">
+        <div data-column="customer" className="flex min-w-0 flex-col gap-6 lg:order-2">
+          <Card>
+            <CardHeader>
+              <CardTitle><h2>Customer and delivery</h2></CardTitle>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-1 text-sm">
+              <p className="break-words font-medium">{order.customerName ?? "—"}</p>
+              {order.phone ? (
+                <a href={`tel:${order.phone.replace(/[^+\d]/g, "")}`} className="inline-flex min-h-11 w-fit items-center gap-2 font-mono text-primary-ink underline-offset-4 hover:underline md:min-h-8">
+                  <Phone className="size-4" aria-hidden="true" />
+                  {order.phone}
                 </a>
-              </Row>
-            ) : null}
-            {order.canEditTracking ? (
-              <div className="pt-1">
-                <EditTrackingDialog order={order} onDone={handleSaved} onConflict={handleChangedElsewhere} />
+              ) : null}
+              {order.customerWhatsapp ? <p className="font-mono">WhatsApp: {order.customerWhatsapp}</p> : null}
+              {order.customerEmail ? <p className="break-all">{order.customerEmail}</p> : null}
+              <h3 className="mt-2 text-xs font-semibold text-muted-foreground">Deliver to</h3>
+              {order.address ? <p className="break-words">{order.address}</p> : null}
+              {order.city ? <p>{order.city}</p> : null}
+              {!order.address && !order.city ? <p className="text-muted-foreground">No delivery address on this order.</p> : null}
+              <CustomerWhatsappButton order={order} />
+              <EarlierAddresses storeId={params.storeId} order={order} />
+              {order.customerNote ? (
+                <div className="mt-2 rounded-xl border bg-muted/40 p-3">
+                  <p className="mb-1 text-xs font-medium text-muted-foreground">Note from the customer</p>
+                  <p className="whitespace-pre-wrap break-words">{order.customerNote}</p>
+                </div>
+              ) : null}
+            </CardContent>
+          </Card>
+
+          {order.courier || order.trackingNumber || order.trackingUrl || order.canEditTracking ? (
+            <Card>
+              <CardHeader>
+                <CardTitle><h2>Courier and tracking</h2></CardTitle>
+              </CardHeader>
+              <CardContent className="flex flex-col gap-2 text-sm">
+                {order.canEditTracking && !order.courier && !order.trackingNumber ? (
+                  <p className="text-muted-foreground">No courier or tracking number saved yet.</p>
+                ) : null}
+                {order.courier ? <Row label="Courier">{order.courier}</Row> : null}
+                {order.trackingNumber ? (
+                  <Row label="Tracking number">
+                    <span className="break-all font-mono">{order.trackingNumber}</span>
+                  </Row>
+                ) : null}
+                {order.trackingUrl ? (
+                  <Row label="Tracking link">
+                    <a href={order.trackingUrl} target="_blank" rel="noopener noreferrer" className="break-all text-primary-ink underline-offset-4 hover:underline">
+                      Open tracking page
+                    </a>
+                  </Row>
+                ) : null}
+                {order.canEditTracking ? (
+                  <div className="pt-1">
+                    <EditTrackingDialog order={order} onDone={handleSaved} onConflict={handleChangedElsewhere} />
+                  </div>
+                ) : null}
+              </CardContent>
+            </Card>
+          ) : null}
+
+          {order.status === "cancelled" && (order.cancelledAt || order.cancelReason) ? (
+            <Card>
+              <CardHeader>
+                <CardTitle><h2>Cancellation</h2></CardTitle>
+              </CardHeader>
+              <CardContent className="flex flex-col gap-2 text-sm">
+                {order.cancelledAt ? <Row label="Cancelled">{dateTime(order.cancelledAt)}</Row> : null}
+                {order.cancelReason ? <Row label="Reason">{order.cancelReason}</Row> : null}
+              </CardContent>
+            </Card>
+          ) : null}
+        </div>
+        <div data-column="order" className="flex min-w-0 flex-col gap-6 lg:order-1 lg:col-span-2">
+          <Card>
+            <CardHeader>
+              <CardTitle><h2>Items</h2></CardTitle>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-3 text-sm">
+              <ul className="flex flex-col divide-y">
+                {order.items.map((item, i) => (
+                  <li key={i} className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1 py-2 first:pt-0">
+                    <span className="min-w-0 flex-1">
+                      <span className="block break-words font-medium">{item.productTitle}</span>
+                      <span className="block break-words text-xs text-muted-foreground">
+                        {item.variantTitle !== "Default" ? item.variantTitle : null}
+                        {item.variantTitle !== "Default" && item.sku ? " · " : null}
+                        {item.sku ? `SKU ${item.sku}` : null}
+                      </span>
+                      <span className="block text-xs text-muted-foreground tabular-nums">
+                        {money(item.unitPrice)} × {item.quantity}
+                      </span>
+                    </span>
+                    <span className="tabular-nums font-medium">{money(item.lineTotal)}</span>
+                  </li>
+                ))}
+              </ul>
+              <div className="flex flex-col gap-1 border-t pt-3">
+                <Row label="Subtotal">
+                  <span className="tabular-nums">{money(order.subtotal)}</span>
+                </Row>
+                <Row label="Delivery">
+                  <span className="tabular-nums">{order.deliveryCharges === 0 ? "Free" : money(order.deliveryCharges)}</span>
+                </Row>
+                {order.discountAmount > 0 ? (
+                  <Row label={order.discountCode ? "Discount (" + order.discountCode + ")" : "Discount"}>
+                    <span className="tabular-nums">-{money(order.discountAmount)}</span>
+                  </Row>
+                ) : null}
+                {order.taxAmount && order.taxAmount > 0 ? (
+                  <Row label={taxRowLabel(order.taxLabel, order.taxMode, order.taxRatePercent)}>
+                    <span className="tabular-nums">{money(order.taxAmount)}</span>
+                  </Row>
+                ) : null}
+                <Row label="Total">
+                  <span className="tabular-nums font-semibold">{money(order.total)}</span>
+                </Row>
               </div>
-            ) : null}
-          </CardContent>
-        </Card>
-      ) : null}
+            </CardContent>
+          </Card>
 
-      {order.status === "cancelled" && (order.cancelledAt || order.cancelReason) ? (
-        <Card>
-          <CardHeader>
-            <CardTitle>Cancellation</CardTitle>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-2 text-sm">
-            {order.cancelledAt ? <Row label="Cancelled">{dateTime(order.cancelledAt)}</Row> : null}
-            {order.cancelReason ? <Row label="Reason">{order.cancelReason}</Row> : null}
-          </CardContent>
-        </Card>
-      ) : null}
+          <Card>
+            <CardHeader>
+              <CardTitle><h2>Payment</h2></CardTitle>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-2 text-sm">
+              <Row label="Method">{order.paymentMethod ? PAYMENT_METHOD_LABEL[order.paymentMethod] : "—"}</Row>
+              <Row label="Status">
+                <PaymentStatusBadge
+                  status={order.paymentStatus}
+                  label={order.paymentMethod === "card" && order.paymentStatus === "unpaid" ? "Awaiting payment" : undefined}
+                />
+              </Row>
+              {order.paidAt ? <Row label="Paid">{dateTime(order.paidAt)}</Row> : null}
+              {order.stripeSessionId ? (
+                <Row label="Card payment reference">
+                  <span className="font-mono text-xs break-all">{order.stripeSessionId}</span>
+                </Row>
+              ) : null}
+              {order.collectedAt ? <Row label="Collected">{dateTime(order.collectedAt)}</Row> : null}
+              {order.collectedAmount !== null ? (
+                <Row label="Amount collected">
+                  <span className="tabular-nums">{money(order.collectedAmount)}</span>
+                </Row>
+              ) : null}
+              {paymentMessage ? (
+                <p role="alert" className="rounded-xl border border-destructive/20 bg-destructive/8 p-3">
+                  {paymentMessage}
+                </p>
+              ) : null}
+              {order.canMarkCollected ? (
+                <div className="pt-1">
+                  <MarkCollectedDialog
+                    order={order}
+                    onDone={async () => {
+                      setPaymentMessage(null);
+                      await fetchOrder(true);
+                    }}
+                    onConflict={async () => {
+                      setPaymentMessage(ORDER_CHANGED_MESSAGE);
+                      await fetchOrder(true);
+                    }}
+                  />
+                </div>
+              ) : null}
+            </CardContent>
+          </Card>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Timeline</CardTitle>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-4 text-sm">
-          <AddNoteBox orderId={order.id} onAdded={() => fetchOrder(true)} />
-          <OrderTimeline entries={order.timeline} />
-        </CardContent>
-      </Card>
+          <Card>
+            <CardHeader>
+              <CardTitle><h2>Timeline</h2></CardTitle>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-4 text-sm">
+              <AddNoteBox orderId={order.id} onAdded={() => fetchOrder(true)} />
+              <OrderTimeline entries={order.timeline} />
+            </CardContent>
+          </Card>
+        </div>
+      </div>
     </div>
   );
 }

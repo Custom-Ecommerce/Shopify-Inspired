@@ -41,13 +41,14 @@ const CHIP_TONE: Record<Chip["tone"], string> = {
  * links to the tab or page that fixes it, and "Go live" asks the server (which refuses a store that is not ready). The card
  * is not shown once the store is live.
  */
-export function OnboardingChecklist() {
+export function OnboardingChecklist({ initial = null }: { initial?: StoreReadiness | null }) {
   const storeId = useActiveStoreId();
   const href = useStoreHref();
   const storeFetch = useStoreFetch();
   // S8-B4: the checklist is for the owner and a manager (readiness is a settings read); Go live and the owner-only steps are the owner's.
   const role = useDashboard().activeStore.role;
-  const [readiness, setReadiness] = useState<StoreReadiness | null>(null);
+  // The home page reads this on the server, so the card does not push the page down after it has loaded.
+  const [readiness, setReadiness] = useState<StoreReadiness | null>(initial);
   const [waiting, setWaiting] = useState(false);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<{ error: boolean; text: string } | null>(null);
@@ -64,8 +65,8 @@ export function OnboardingChecklist() {
   }, [storeFetch, storeId]);
 
   useEffect(() => {
-    if (roleCan(role, "settings.read")) void load();
-  }, [load, role]);
+    if (initial === null && roleCan(role, "settings.read")) void load();
+  }, [load, role, initial]);
 
   if (!roleCan(role, "settings.read") || readiness === null || readiness.status === "active") return null;
 

@@ -106,7 +106,7 @@ export async function readOrderBody<T>(request: Request, schema: BodySchema<T>):
 // Query
 
 /** The new list parameters. When any of them is sent, the legacy ?where and ?sort are ignored. */
-const LIST_FILTER_PARAMS = ['status', 'from', 'to', 'q', 'confirmation'] as const;
+const LIST_FILTER_PARAMS = ['status', 'from', 'to', 'q', 'confirmation', 'channel'] as const;
 const LIST_PARAMS = [...LIST_FILTER_PARAMS, 'page', 'limit'] as const;
 
 export type OrderListRequest = { mode: 'legacy' } | { mode: 'list'; query: DashboardOrderListQuery };
@@ -218,6 +218,8 @@ export function orderListFilters(storeId: string, query: DashboardOrderListQuery
   if (range) counts.createdAt = range;
   const search = orderSearchFilter(query.q);
   if (search) Object.assign(counts, search);
+  // An order without a channel was made on the web store, so "online" is everything that is not a counter sale. The tab counts follow it, like the dates.
+  if (query.channel) counts.channel = query.channel === 'pos' ? 'pos' : { $ne: 'pos' };
   const list: Record<string, unknown> = query.status ? { ...counts, status: query.status } : { ...counts };
   // Sprint 5 EP-11.US01: only the orders still waiting for the seller's call. A cancelled order is no longer waiting for anything.
   if (query.confirmation === 'unconfirmed') {

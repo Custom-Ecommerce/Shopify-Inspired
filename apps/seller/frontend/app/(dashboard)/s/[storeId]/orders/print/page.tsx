@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
 import { useStoreFetch } from "@/lib/hooks/use-store-fetch";
 import { storeHref } from "@/lib/store-routes";
-import { formatRs as money } from "@/lib/format";
+import { formatDate, formatRs as money } from "@/lib/format";
 import { taxRowLabel } from "@/lib/tax-view";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -24,9 +24,6 @@ const SKIP_WORDS: Record<OrderPrintResponse["skipped"][number]["reason"], string
   cancelled: "cancelled",
   returned: "returned",
 };
-
-const shortDate = (iso: string): string =>
-  new Date(iso).toLocaleDateString("en-PK", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Karachi" });
 
 const totalQty = (order: OrderPrintSheet): number => order.items.reduce((sum, item) => sum + item.qty, 0);
 
@@ -92,7 +89,7 @@ function ShippingLabel({ order, storeName }: { order: OrderPrintSheet; storeName
         <div className="ps-store" dir="auto">{storeName}</div>
         <div className="ps-row ps-muted">
           <span className="ps-strong">{order.orderId}</span>
-          <span>{shortDate(order.createdAt)}</span>
+          <span>{formatDate(order.createdAt)}</span>
         </div>
       </div>
 
@@ -132,7 +129,7 @@ function PackingSlip({ order, storeName }: { order: OrderPrintSheet; storeName: 
         </div>
         <div style={{ textAlign: "right", flexShrink: 0 }}>
           <div className="ps-strong">{order.orderId}</div>
-          <div>{shortDate(order.createdAt)}</div>
+          <div>{formatDate(order.createdAt)}</div>
         </div>
       </div>
 

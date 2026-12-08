@@ -4,7 +4,7 @@
  * raw slug or an id.
  */
 export const LABELS: Record<string, string> = {
-  "": "Overview",
+  "": "Home",
   products: "Products",
   categories: "Categories",
   "online-store": "Online store",

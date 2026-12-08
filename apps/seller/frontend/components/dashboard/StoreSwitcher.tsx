@@ -58,8 +58,8 @@ export function StoreSwitcher() {
         render={
           <SidebarMenuButton
             size="lg"
-            aria-label="Switch store"
-            className="data-[popup-open]:bg-sidebar-accent"
+            aria-label={`Switch store, now in ${activeStore.name}`}
+            className="border border-sidebar-border group-data-[collapsible=icon]:border-0 data-[popup-open]:bg-sidebar-accent"
           />
         }
       >

@@ -9,6 +9,8 @@ interface EmptyStateProps {
   icon?: ReactNode;
   action?: ReactNode;
   className?: string;
+  /** 2 when the panel is the first thing under the page's h1, so no heading level is skipped. */
+  headingLevel?: 2 | 3;
 }
 
 /**
@@ -19,7 +21,8 @@ interface EmptyStateProps {
  *
  * Props are backward-compatible: (title, description, icon, action, className).
  */
-export function EmptyState({ title, description, icon, action, className }: EmptyStateProps) {
+export function EmptyState({ title, description, icon, action, className, headingLevel = 3 }: EmptyStateProps) {
+  const Heading = headingLevel === 2 ? "h2" : "h3";
   return (
     <div
       className={cn(
@@ -37,9 +40,9 @@ export function EmptyState({ title, description, icon, action, className }: Empt
 
       {/* Title */}
       <div className="max-w-xs">
-        <h3 className="font-heading text-lg font-semibold text-foreground">
+        <Heading className="font-heading text-lg font-semibold text-foreground">
           {title}
-        </h3>
+        </Heading>
         {description && (
           <p className="mt-1 text-sm text-muted-foreground">{description}</p>
         )}

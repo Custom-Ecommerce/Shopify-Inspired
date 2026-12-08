@@ -118,6 +118,8 @@ export const dashboardOrderListQuerySchema = z
       .optional(),
     /** Sprint 5 EP-11.US01: confirmation=unconfirmed keeps only the orders waiting for the seller's phone confirmation. */
     confirmation: z.enum(['unconfirmed']).optional(),
+    /** Sprint 15 phase 5: where the order was made. online is the web store (and orders from before channels were recorded), pos the counter. */
+    channel: z.enum(['online', 'pos']).optional(),
     page: z.coerce.number().int().min(1).max(ORDER_LIST_MAX_PAGE).default(1),
     limit: z.coerce
       .number()

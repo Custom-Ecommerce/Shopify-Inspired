@@ -20,6 +20,7 @@ export const dynamic = 'force-dynamic';
  * verified store, never from the query.
  *
  * The seller order list (EP-02 OB-1b): ?status=&from=&to=&q=&page=&limit=
+ *   channel  online or pos; online includes the orders from before channels were recorded
  *   status   one of the order statuses
  *   from,to  YYYY-MM-DD, inclusive, Pakistan time (UTC+05:00)
  *   confirmation  unconfirmed keeps only the orders waiting for the seller's phone confirmation (Sprint 5 EP-11.US01)

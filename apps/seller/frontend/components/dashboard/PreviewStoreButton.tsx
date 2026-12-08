@@ -45,7 +45,7 @@ export function PreviewStoreButton() {
   return (
     <>
       <div className="group-data-[collapsible=icon]:hidden">
-        <Button variant="clay-soft" size="sm" className="w-full justify-center" disabled={opening} onClick={openPreview}>
+        <Button variant="clay-soft" size="sm" className="w-full justify-center max-md:h-11" disabled={opening} onClick={openPreview}>
           Preview store <Eye className="size-3" />
         </Button>
       </div>

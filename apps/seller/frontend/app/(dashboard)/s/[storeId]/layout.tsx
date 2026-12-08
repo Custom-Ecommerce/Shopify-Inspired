@@ -17,6 +17,7 @@
  */
 
 import type { ReactNode } from "react";
+import { cookies } from "next/headers";
 import { AlertTriangle } from "lucide-react";
 import { getStoreFull } from "@/lib/dashboard-auth";
 import { resolveStorePage } from "@/lib/resolve-store-page";
@@ -24,6 +25,7 @@ import { authFailureView } from "@/components/dashboard/WorkspaceNotice";
 import { DashboardProvider } from "@/lib/dashboard-context";
 import { DashboardDataProvider } from "@/lib/dashboard-data-context";
 import { DashboardSidebar } from "@/components/dashboard/DashboardSidebar";
+import { NAV_COOKIE, parseOpenGroups } from "@/lib/nav-groups";
 import { DashboardBreadcrumb } from "@/components/dashboard/shared/DashboardBreadcrumb";
 import { ThemeToggle } from "@/components/shared/ThemeToggle";
 import { AlertBell } from "@/components/dashboard/AlertBell";
@@ -72,6 +74,8 @@ export default async function StoreDashboardLayout({
   // Status comes from the same verified workspace data the rest of the dashboard uses
   // (`activeStore` is membership-checked by `requireStoreContext`), never from the client.
   const isSuspended = user.accountStatus === "suspended" || activeStore.status === "suspended";
+  // The menu groups the seller left open, read here so the sidebar is drawn that way from the first paint.
+  const openGroups = parseOpenGroups((await cookies()).get(NAV_COOKIE)?.value);
 
   return (
     <DashboardProvider
@@ -96,7 +100,7 @@ export default async function StoreDashboardLayout({
           </div>
         )}
         <SidebarProvider className={isSuspended ? SUSPENSION_BANNER_OFFSET_CLASSES : undefined}>
-          <DashboardSidebar />
+          <DashboardSidebar initialOpenGroups={openGroups} />
 
           {/* SidebarInset: plain page background (flat Rose style) */}
           {/* min-w-0: without it this flex item cannot shrink below a wide child (the variant table), and pushes the page wider than the screen. */}
@@ -104,7 +108,7 @@ export default async function StoreDashboardLayout({
             {/* Sticky top bar — blueprint §4.4 */}
             <header className={`sticky ${isSuspended ? "top-10" : "top-0"} z-20 flex h-14 shrink-0 items-center gap-2 border-b border-border bg-background/85 backdrop-blur-sm`}>
               <div className="flex min-w-0 flex-1 items-center gap-2 px-4">
-                <SidebarTrigger className="-ml-1" />
+                <SidebarTrigger className="-ml-1 max-md:size-11" />
                 <Separator orientation="vertical" className="h-4" />
                 <DashboardBreadcrumb />
               </div>
