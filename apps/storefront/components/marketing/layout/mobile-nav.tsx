@@ -11,11 +11,11 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { BrandMark } from "@/components/shared/brand-mark";
-import { navLinks } from "@/content/marketing/nav";
+import { BrandMark, type BrandView } from "@/components/shared/brand-mark";
+import type { NavItem } from "@/content/marketing/nav";
 import { getSellerPortalUrl } from "@/lib/urls";
 
-export function MobileNav() {
+export function MobileNav({ brand, links }: { brand: BrandView; links: readonly NavItem[] }) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -28,10 +28,10 @@ export function MobileNav() {
           <SheetTitle>Navigation Menu</SheetTitle>
         </SheetHeader>
         <div className="mb-8">
-          <BrandMark onClick={() => setOpen(false)} />
+          <BrandMark brand={brand} onClick={() => setOpen(false)} />
         </div>
         <nav aria-label="Mobile navigation" className="flex flex-col">
-          {navLinks.map((link) => (
+          {links.map((link) => (
             <Link
               key={link.href}
               href={link.href}

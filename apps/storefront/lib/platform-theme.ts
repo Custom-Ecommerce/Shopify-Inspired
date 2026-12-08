@@ -1,7 +1,6 @@
 import "server-only";
 
-import { cookies } from "next/headers";
-import { DEFAULT_THEME_ID, THEME_COOKIE, isThemeId, themeHtmlAttributes, type ThemeId } from "@markaz/design-tokens";
+import { DEFAULT_THEME_ID, isThemeId, type ThemeId } from "@markaz/design-tokens";
 
 /** Cache tag of the platform theme read. A change by an admin is picked up within the TTL (the backend and this read both keep it a minute). */
 export const PLATFORM_THEME_TAG = "platform-theme";
@@ -25,13 +24,4 @@ export async function loadPlatformTheme(): Promise<ThemeId> {
   } catch {
     return DEFAULT_THEME_ID;
   }
-}
-
-/** What <html> gets (marketing routes only; a seller store never calls this): data-theme (user cookie > platform default > amber-minimal) and the dark class for an explicit dark choice. */
-export async function resolveHtmlTheme(): Promise<{ theme: ThemeId; dark: boolean }> {
-  const jar = await cookies();
-  const cookie = jar.get(THEME_COOKIE)?.value;
-  const platform = await loadPlatformTheme();
-  const attrs = themeHtmlAttributes({ cookie, platform });
-  return { theme: attrs["data-theme"], dark: attrs.darkClass };
 }

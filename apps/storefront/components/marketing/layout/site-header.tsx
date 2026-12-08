@@ -3,18 +3,25 @@ import { BrandMark } from "@/components/shared/brand-mark";
 import { MobileNav } from "./mobile-nav";
 import { Button } from "@/components/ui/button";
 import { navLinks } from "@/content/marketing/nav";
+import { BRAND } from "@/lib/brand";
+import type { SiteView } from "@/lib/site-content-chain";
+import { settingsModel } from "@/lib/site-view";
 import { getSellerPortalUrl } from "@/lib/urls";
 import { HeaderWrapper } from "./header-wrapper";
 import { ActiveLink } from "./active-link";
 
-export function SiteHeader() {
+export function SiteHeader({ site }: { site: SiteView }) {
+  const settings = settingsModel(site, BRAND.name);
+  const brand = { name: settings.brandName, logo: settings.logo };
+  // The FAQ link points at a block of the home page: when that block is hidden the link goes too (no link to nothing).
+  const links = navLinks.filter((link) => link.href !== "/#faq" || site.section("faq") !== null);
   return (
     <HeaderWrapper>
       <Container className="flex h-14 items-center justify-between">
         <div className="flex items-center gap-6">
-          <BrandMark />
+          <BrandMark brand={brand} />
           <nav aria-label="Main navigation" className="hidden items-center gap-1 lg:flex">
-            {navLinks.map((link) => (
+            {links.map((link) => (
               <ActiveLink
                 key={link.href}
                 href={link.href}
@@ -34,7 +41,7 @@ export function SiteHeader() {
               <a href={getSellerPortalUrl("signup")}>Start free</a>
             </Button>
           </div>
-          <MobileNav />
+          <MobileNav brand={brand} links={links} />
         </div>
       </Container>
     </HeaderWrapper>

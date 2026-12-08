@@ -223,7 +223,7 @@ test('me carries the level and the capability list for the console', async () =>
   const res = await me(await get('/me', FINANCE));
   const body = (await res.json()) as any;
   assert.equal(body.adminLevel, 'customer_support');
-  assert.deepEqual(body.capabilities, ['orders.read', 'sellers.read', 'tickets.read', 'tickets.reply', 'contact.read']);
+  assert.deepEqual(body.capabilities, ['orders.read', 'sellers.read', 'tickets.read', 'tickets.reply', 'contact.read', 'content.read', 'content.write']);
 });
 
 // -------------------------------------------------------------------------------------------------------------------- users

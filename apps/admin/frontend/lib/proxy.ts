@@ -82,6 +82,40 @@ export async function proxyToBackend(request: NextRequest, path: string, init: P
   return fail(status, error, Array.isArray(payload?.issues) ? { issues: payload.issues } : {});
 }
 
+/** What a picture upload can be answered with besides the usual statuses: too large, not a picture type, the image store refused it. */
+const UPLOAD_PASS_THROUGH = [...PASS_THROUGH, 413, 415, 502];
+
+/**
+ * Sprint 15 phase 3: a multipart upload (one picture for Site content). The form is passed on as it came, with no content type of ours, so the
+ * boundary stays the browser's. Same session and same-origin rules as every other write.
+ */
+export async function proxyUpload(request: NextRequest, path: string): Promise<Response> {
+  if (!isSameOrigin(request)) return fail(403, "Cross-site request refused");
+  const token = request.cookies.get(SESSION_COOKIE)?.value;
+  if (!token) return fail(401, "Authentication required");
+  let form: FormData;
+  try {
+    form = await request.formData();
+  } catch {
+    return fail(400, "Send the picture as a form with a file field");
+  }
+  let upstream: Response;
+  try {
+    upstream = await backendFetch(path, { method: "POST", headers: { authorization: "Bearer " + token, ...clientAddressHeaders(request.headers) }, body: form }, 60000);
+  } catch (err) {
+    return fail(503, err instanceof BackendUnavailableError ? err.message : "The admin backend is unavailable");
+  }
+  if (upstream.status === 401) {
+    const response = fail(401, "Invalid or expired session");
+    response.cookies.set(clearedSessionCookie(process.env.NODE_ENV === "production"));
+    return response;
+  }
+  const payload = (await upstream.json().catch(() => null)) as Record<string, unknown> | null;
+  if (upstream.ok && payload !== null) return NextResponse.json(payload, { status: 200, headers: NO_STORE });
+  const error = typeof payload?.error === "string" ? payload.error : "The picture could not be uploaded";
+  return fail(UPLOAD_PASS_THROUGH.includes(upstream.status) ? upstream.status : 502, error);
+}
+
 /**
  * Forwards a list call to the backend, passing on only the named query parameters. Anything else in the URL is
  * dropped, so the browser cannot add filters the backend did not ask for.

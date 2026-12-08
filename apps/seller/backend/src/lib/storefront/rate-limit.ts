@@ -67,6 +67,11 @@ export const PLATFORM_PLANS_LIMIT: RateLimitRule = { name: 'platform-plans', lim
 /** Sprint 15 phase 1: whether the platform takes card checkout, read by the marketing site (kept a minute there, so this is far above normal use). */
 export const PLATFORM_PAYMENTS_LIMIT: RateLimitRule = { name: 'platform-payments', limit: 300, windowMs: 60_000 };
 
+/** Sprint 15 phase 3: the marketing site's content. The marketing server keeps the answer for a minute (and a publish drops it), so this is far above normal use. */
+export const PLATFORM_SITE_CONTENT_LIMIT: RateLimitRule = { name: 'platform-site-content', limit: 300, windowMs: 60_000 };
+/** Sprint 15 phase 3: the DRAFT preview of the same content (an admin looking at a page; every page view asks once). */
+export const PLATFORM_SITE_PREVIEW_LIMIT: RateLimitRule = { name: 'platform-site-preview', limit: 120, windowMs: 60_000 };
+
 export interface RateLimitStore {
   /** Adds one to the key's counter, creating it if needed, and returns the new count. */
   hit(key: string, expiresAt: Date): Promise<number>;

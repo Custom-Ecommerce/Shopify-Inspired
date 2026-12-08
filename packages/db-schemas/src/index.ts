@@ -75,3 +75,4 @@ export * from './models/idempotency-record';
 export * from './models/pos-manager-pin';
 export * from './models/pos-shift';
 export * from './models/pos-receipt-counter';
+export * from './models/site-content';

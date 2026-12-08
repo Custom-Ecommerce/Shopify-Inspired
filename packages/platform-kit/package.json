@@ -14,6 +14,7 @@
     "./internal-signature": "./src/internal-signature.ts",
     "./commerce": "./src/commerce.ts",
     "./preview": "./src/preview.ts",
+    "./site-preview": "./src/site-preview.ts",
     "./reservation": "./src/reservation/index.ts",
     "./themes": "./src/themes/index.ts",
     "./content-markdown": "./src/content-markdown.ts",

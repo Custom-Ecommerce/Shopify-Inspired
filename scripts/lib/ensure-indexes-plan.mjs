@@ -37,6 +37,10 @@
 // model adds a unique PARTIAL {store, receiptNumber} and a PARTIAL {store, voidShift}; the Return model a PARTIAL {store, posShift} (cash refunds of a shift).
 // Declared on the models; ensure-indexes.test.ts pins them.
 //
+// Sprint 15 (phase 3): the SiteContent model (sitecontents) declares a unique {key} (key_unique: one document per section of the marketing site) and the
+// SiteContentVersion model (sitecontentversions) a unique {key, version} (key_version_unique: one row per published version of a section). Both are declared on
+// the models, so the plan picks them up like every other index; ensure-indexes.test.ts pins them. Run ensure-indexes before the first seed or publish.
+//
 // The seller backend connects with bufferCommands false, so Mongoose builds no index by itself at runtime. This plan compares the indexes every
 // model DECLARES (schema.indexes()) with the indexes a collection HAS (collection.indexes()) and says which are missing. The script then calls
 // createIndexes() for the models that miss one: it never calls syncIndexes and never drops anything, so an index nobody declares stays.

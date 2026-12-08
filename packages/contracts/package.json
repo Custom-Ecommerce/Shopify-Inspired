@@ -30,7 +30,10 @@
     "./platform-banner": "./src/platform-banner.ts",
     "./plans": "./src/plans.ts",
     "./sales-channel": "./src/sales-channel.ts",
-    "./pos": "./src/pos.ts"
+    "./pos": "./src/pos.ts",
+    "./claim-rules": "./src/claim-rules.ts",
+    "./site-content": "./src/site-content.ts",
+    "./site-content-seed": "./src/site-content-seed.ts"
   },
   "scripts": {
     "build": "tsc",

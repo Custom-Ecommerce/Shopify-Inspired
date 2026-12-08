@@ -50,6 +50,18 @@ import {
   type AdminSubscriptionPlanList,
 } from "@/lib/contracts";
 import { adminPlatformBannerResponseSchema } from "@/lib/contracts";
+import {
+  previewLinkParser,
+  sectionListParser,
+  sectionViewParser,
+  uploadedImageParser,
+  type Content,
+  type PreviewLink,
+  type SiteSectionList,
+  type SiteWriteResult,
+  type UploadedImage,
+} from "@/lib/site-content";
+import type { SiteSectionKey } from "@markaz/contracts";
 import type { AdminPlatformBannerResponse, PlatformBannerUpdateRequest } from "@markaz/contracts";
 import { auditStateToQuery, type AuditListState } from "@/lib/audit";
 import { sellerStateToQuery, type SellerListState } from "@/lib/sellers";
@@ -265,6 +277,60 @@ export function getPlatformBanner(signal?: AbortSignal): Promise<AdminPlatformBa
 /** Saves the whole banner with the version it was loaded at (a clash is 409) and a reason. */
 export function updatePlatformBanner(input: PlatformBannerUpdateRequest): Promise<AdminPlatformBannerResponse> {
   return call("/api/storefront-banner", adminPlatformBannerResponseSchema as Parser<AdminPlatformBannerResponse>, { method: "PUT", body: JSON.stringify(input) });
+}
+
+// ------------------------------------------------------------------------------------------------------------------------------ Sprint 15 phase 3: Site content
+
+const siteUrl = (key: SiteSectionKey, suffix = ""): string => "/api/site-content/" + encodeURIComponent(key) + suffix;
+
+export function listSiteSections(signal?: AbortSignal): Promise<SiteSectionList> {
+  return call("/api/site-content", sectionListParser, { signal });
+}
+
+export function getSiteSection(key: SiteSectionKey, signal?: AbortSignal): Promise<SiteWriteResult> {
+  return call(siteUrl(key), sectionViewParser, { signal });
+}
+
+/** Saves the draft. `revision` is the one the editor loaded: when someone else saved since, the answer is a 409. */
+export function saveSiteDraft(input: { key: SiteSectionKey; revision: number; content: Content }): Promise<SiteWriteResult> {
+  return call(siteUrl(input.key), sectionViewParser, { method: "PUT", body: JSON.stringify({ revision: input.revision, content: input.content }) });
+}
+
+/** Puts the saved draft live. A banned claim or a missing field is a 422 whose issues name the fields. */
+export function publishSiteSection(input: { key: SiteSectionKey; revision: number }): Promise<SiteWriteResult> {
+  return call(siteUrl(input.key, "/publish"), sectionViewParser, { method: "POST", body: JSON.stringify({ revision: input.revision }) });
+}
+
+/** Hides the section on the site again. The draft and the history stay. */
+export function unpublishSiteSection(input: { key: SiteSectionKey; revision: number }): Promise<SiteWriteResult> {
+  return call(siteUrl(input.key, "/unpublish"), sectionViewParser, { method: "POST", body: JSON.stringify({ revision: input.revision }) });
+}
+
+/** Copies an old published version into the draft. It goes live only when it is published again. */
+export function restoreSiteVersion(input: { key: SiteSectionKey; revision: number; version: number }): Promise<SiteWriteResult> {
+  return call(siteUrl(input.key, "/restore"), sectionViewParser, { method: "POST", body: JSON.stringify({ revision: input.revision, version: input.version }) });
+}
+
+/** A link to the real marketing page with the saved draft, good for 15 minutes. */
+export function createSitePreview(key: SiteSectionKey): Promise<PreviewLink> {
+  return call(siteUrl(key, "/preview"), previewLinkParser, { method: "POST", body: "{}" });
+}
+
+/** One picture to the image store. A multipart form, so the browser sets the content type. */
+export async function uploadSiteImage(file: File): Promise<UploadedImage> {
+  const form = new FormData();
+  form.append("file", file);
+  let response: Response;
+  try {
+    response = await fetch("/api/site-content/media", { method: "POST", body: form, cache: "no-store" });
+  } catch {
+    throw new ApiError(0, "Could not reach the console. Check your connection.");
+  }
+  const payload = (await response.json().catch(() => null)) as Record<string, unknown> | null;
+  if (!response.ok) throw new ApiError(response.status, typeof payload?.error === "string" ? payload.error : (FALLBACK[response.status] ?? "The picture could not be uploaded."));
+  const parsed = uploadedImageParser.safeParse(payload);
+  if (!parsed.success) throw new ApiError(502, "The admin service answered with an unexpected shape.");
+  return parsed.data;
 }
 
 /** Sprint 15a: the platform's default theme (Settings, Appearance). */

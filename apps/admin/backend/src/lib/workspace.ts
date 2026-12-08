@@ -62,3 +62,6 @@ export const {
   newRecoveryCodes,
   hashRecoveryCode,
 } = auth;
+
+// Sprint 15 phase 3: the marketing site's content (sections and their published versions), edited in the admin console.
+export const { SiteContent, SiteContentVersion } = db;

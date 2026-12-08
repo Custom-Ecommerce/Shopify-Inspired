@@ -21,6 +21,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
+import { CLAIM_RULES } from '../packages/contracts/src/claim-rules.ts';
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(path.join(repo, 'apps/seller/frontend/package.json'));
@@ -42,26 +43,15 @@ export const SCAN_ROOTS = [
   'apps/admin/backend/src',
   'packages/notifications/src',
   'scripts/lib',
+  // Sprint 15 phase 3: the verified copy the marketing site falls back to. The admin-managed content itself is checked when it is published (claim-rules in the admin backend).
+  'packages/contracts/src/site-content-seed.ts',
 ];
 const SKIP_DIRS = new Set(['node_modules', '.next', 'test', 'tests', '__tests__', 'REDESIGNSCRIPTS']);
 const EXTENSIONS = new Set(['.ts', '.tsx', '.mjs', '.js', '.jsx']);
 
-export const RULES = [
-  { id: 'wallet-names', pattern: /\b(jazz\s?cash|easy\s?paisa)\b/i, why: 'there is no JazzCash or EasyPaisa checkout' },
-  { id: 'courier-names', pattern: /\b(tcs|leopards|trax|postex|blue\s?ex|call\s?courier)\b|(^|[^A-Za-z0-9])M&P(?![A-Za-z0-9])/i, why: 'there is no courier integration or booking' },
-  { id: 'auto-whatsapp', pattern: /automatic(ally)?[^.]{0,60}whatsapp|whatsapp[^.]{0,40}automatic|whatsapp\s+(verification|verified|order\s+checks?|checks?)\b|auto[-\s]?confirm/i, why: 'WhatsApp is a link a person sends by hand, never automatic' },
-  { id: 'courier-booking', pattern: /courier\s+booking|\bbook(ing)?\s+(a\s+|your\s+)?(domestic\s+)?(shipments?|couriers?|parcels?)\b/i, why: 'there is no courier booking' },
-  { id: 'payment-gateway', pattern: /payment\s+gateways?|local\s+payments?\b/i, why: 'there is no payment gateway for local payments' },
-  { id: 'social-proof', pattern: /trusted\s+by\b|\bjoin(ed)?\s+(over\s+|more\s+than\s+)?\d|\b\d[\d,]*\+\s*(happy\s+)?(sellers|merchants|brands|stores|customers)\b/i, why: 'no counter or proof may be typed by hand' },
-  { id: 'placeholder-copy', pattern: /lorem\s+ipsum|\bjohn\s+doe\b|\bjane\s+doe\b/i, why: 'placeholder text' },
-  {
-    id: 'card-wording',
-    scope: /^apps\/storefront\/(app\/\(marketing\)|components\/marketing|content\/marketing)\//,
-    pattern: /\b(by|with|pay(ing)?)\s+(a\s+)?(credit\s+|debit\s+)?cards?\b|\bcards?\s+(payments?|checkout)\b|\b(credit|debit)\s+cards?\b|\bstripe\b/i,
-    why: 'card payment depends on the platform switch: marketing copy gets it only from lib/marketing-payments.ts, never typed by hand',
-  },
-  { id: 'fake-trend', pattern: /^\s*[+−-]\s?\d+(\.\d+)?%(\s+(vs|from)\b.*)?\s*$/i, why: 'a trend chip typed by hand instead of computed from real data' },
-];
+// Sprint 15 phase 3: the rules live in @markaz/contracts (src/claim-rules.ts), because the admin backend runs the same rules on the text an admin types into
+// "Site content" before it can be published. This script runs through tsx for that reason (see the check:claims script in package.json).
+export const RULES = CLAIM_RULES;
 
 /** The user-visible text pieces of one source file: string literals, template pieces and JSX text, each with its line. Comments are not nodes, so they are not read. */
 function textPieces(relPath, source) {
@@ -96,6 +86,10 @@ export function scanSource(relPath, source) {
 
 function walk(dir, out = []) {
   if (!fs.existsSync(dir)) return out;
+  if (fs.statSync(dir).isFile()) {
+    if (EXTENSIONS.has(path.extname(dir))) out.push(dir);
+    return out;
+  }
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) {

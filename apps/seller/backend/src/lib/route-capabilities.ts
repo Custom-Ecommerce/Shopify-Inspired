@@ -211,6 +211,9 @@ export const ROUTE_CAPABILITIES: Readonly<Record<string, RouteAccess>> = Object.
   // S8-B6: the anonymous counters; no session, no cookie.
   'storefront/v1/events POST': 'public',
   'storefront/v1/plans GET': 'public',
+  'storefront/v1/site-content GET': 'public',
+  // Public by path, but it answers only with a valid signed preview token (the admin console mints it); otherwise 404.
+  'storefront/v1/site-content/preview GET': 'public',
   'storefront/v1/platform-payments GET': 'public',
   'storefront/v1/platform-theme GET': 'public',
   'storefront/v1/stores/[id]/abandoned-cart PUT': 'public',

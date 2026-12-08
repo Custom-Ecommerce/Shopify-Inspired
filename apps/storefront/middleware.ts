@@ -15,6 +15,21 @@ export const config = {
   ],
 };
 
+/**
+ * Sprint 15 phase 3: the admin console's "Preview" of the marketing site opens /site-preview/... with a short token in the query (?t=). The marketing pages are static
+ * and cannot read the query, so the middleware hands a well-formed token to the preview pages as a request header. The seller backend is what checks it (signature and
+ * expiry); a malformed one is dropped here and the preview answers 404. This is the same shape as @markaz/platform-kit/site-preview isSitePreviewTokenShape, copied here
+ * because that file uses node:crypto and the middleware runs on the edge.
+ */
+const SITE_PREVIEW_TOKEN_HEADER = 'x-site-preview-token';
+const SITE_PREVIEW_TOKEN_SHAPE = /^[0-9]{9,12}\.[A-Za-z0-9_-]{16,32}\.[A-Za-z0-9_-]{43}$/;
+
+function passSitePreviewToken(requestHeaders: Headers, url: URL): void {
+  if (url.pathname !== '/site-preview' && !url.pathname.startsWith('/site-preview/')) return;
+  const token = url.searchParams.get('t');
+  if (token !== null && token.length <= 120 && SITE_PREVIEW_TOKEN_SHAPE.test(token)) requestHeaders.set(SITE_PREVIEW_TOKEN_HEADER, token);
+}
+
 /** A store's host label: the platform-kit slug limit, as a DNS label (no hyphen at either end). */
 const STORE_LABEL = new RegExp(`^[a-z0-9][a-z0-9-]{${STORE_SLUG_MIN_LENGTH - 2},${STORE_SLUG_MAX_LENGTH - 2}}[a-z0-9]$`);
 
@@ -79,6 +94,8 @@ export async function middleware(request: NextRequest) {
   requestHeaders.delete('x-markaz-tenant');
   requestHeaders.delete('x-markaz-theme');
   requestHeaders.delete('x-markaz-noindex');
+  // Only this middleware may set the preview token header (below, for the marketing host); a browser that sends it itself is not believed.
+  requestHeaders.delete(SITE_PREVIEW_TOKEN_HEADER);
   // S7-B6: the path of the request, for the tenant layout's redirect to a custom domain. Only this middleware writes it.
   requestHeaders.delete('x-markaz-path');
   // Only the cookie below may set this. A browser that sends the header itself is not believed.
@@ -88,6 +105,7 @@ export async function middleware(request: NextRequest) {
   if (classified.kind === 'platform') {
     requestHeaders.set('x-markaz-tier', 'T1');
     requestHeaders.set('x-markaz-kind', 'marketing');
+    passSitePreviewToken(requestHeaders, url);
     return NextResponse.next({ request: { headers: requestHeaders } });
   }
 
@@ -126,6 +144,7 @@ export async function middleware(request: NextRequest) {
       if (rootDomain.includes('localhost')) {
         requestHeaders.set('x-markaz-tier', 'T1');
         requestHeaders.set('x-markaz-kind', 'marketing');
+        passSitePreviewToken(requestHeaders, url);
         return NextResponse.next({ request: { headers: requestHeaders } });
       }
       return redirectTo(`${url.protocol}//${rootDomain}${url.pathname}${url.search}`, 308);

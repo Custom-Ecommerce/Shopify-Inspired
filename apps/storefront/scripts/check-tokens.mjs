@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 
 const root = path.resolve(fileURLToPath(new URL(".", import.meta.url)), "..");
 const targets = [
-  "app/(marketing)", "app/layout.tsx", "app/globals.css",
+  "app/(marketing)", "lib/root-metadata.ts", "app/globals.css",
   "components/marketing", "components/shared", "components/ui", "content/marketing",
 ];
 const exts = new Set([".ts", ".tsx", ".css", ".mjs"]);
@@ -34,7 +34,7 @@ for (const t of targets) {
     const lines = fs.readFileSync(file, "utf8").split(/\r?\n/);
     lines.forEach((line, i) => {
       // The viewport themeColor in the root layout is browser chrome metadata, not UI colour.
-      if (rel === "app/layout.tsx" && /color:\s*"#[0-9a-fA-F]{3,8}"/.test(line)) return;
+      if (rel === "lib/root-metadata.ts" && /color:\s*"#[0-9a-fA-F]{3,8}"/.test(line)) return;
       for (const [name, re] of rules) {
         if (re.test(line)) { fail++; console.log(`FAIL  ${rel}:${i + 1}  ${name}: ${line.trim().slice(0, 100)}`); }
       }

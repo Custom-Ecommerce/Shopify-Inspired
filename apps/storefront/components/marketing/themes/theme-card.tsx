@@ -18,10 +18,13 @@ export function ThemeCard({
   theme,
   index = 0,
   headingTag = "h3",
+  exampleLabel = "",
 }: {
   theme: ThemeItem;
   index?: number;
   headingTag?: "h2" | "h3";
+  /** The label under an uploaded picture ("Example store"): the admin's words, from the Themes showcase section. */
+  exampleLabel?: string;
 }) {
   const tierLabel = "Free";
   const Heading = headingTag;
@@ -35,8 +38,20 @@ export function ThemeCard({
         aria-labelledby={`theme-${theme.id}-title`}
         className="group/theme flex h-full w-full flex-col gap-5 p-4"
       >
-        <div aria-hidden="true" className="relative rounded-md border border-border bg-surface-2 p-6">
-          {theme.screenshot ? (
+        <div aria-hidden={theme.image ? undefined : "true"} className="relative rounded-md border border-border bg-surface-2 p-6">
+          {theme.image ? (
+            <>
+              <Image
+                src={theme.image.url}
+                alt={theme.image.alt}
+                width={1280}
+                height={800}
+                sizes="(min-width: 1024px) 30vw, 90vw"
+                className="aspect-[4/5] h-auto w-full rounded-lg border border-border object-cover object-top"
+              />
+              {exampleLabel ? <p className="mt-3 text-center text-xs text-muted-foreground">{exampleLabel}</p> : null}
+            </>
+          ) : theme.screenshot ? (
             <>
               <Image
                 src={theme.screenshot.desktop}

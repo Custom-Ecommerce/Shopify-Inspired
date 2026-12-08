@@ -3,9 +3,9 @@
  * decides. Where this matrix is silent the answer is deny. The server enforces; the console only follows (it hides what the level cannot use).
  *
  *   owner             everything, including admin users and the audit export
- *   finance           payments (read, confirm, reject), payouts, commission and reports, plans read, referrals read and export
- *   operations        sellers and stores (read, status, store limit), sync, plans read, settings read
- *   customer_support  orders view (read only), sellers read, tickets and the contact inbox (Sprint 7)
+ *   finance           payments (read, confirm, reject), payouts, commission and reports, plans read, referrals read and export, site content read only
+ *   operations        sellers and stores (read, status, store limit), sync, plans read, settings read, site content (edit and publish, not the legal documents)
+ *   customer_support  orders view (read only), sellers read, tickets and the contact inbox (Sprint 7), site content drafts of the FAQ and support sections only
  *
  * An admin with no level (an account from before S6-B6) is an OWNER, so nothing locks out on upgrade; the migration script writes it explicitly.
  */
@@ -47,10 +47,16 @@ export const ADMIN_CAPABILITIES = [
   'platform_banner.write',
   // Sprint 15a: which of the four platform themes the seller portal, the admin console and the marketing site use by default. Owner level only.
   'settings.appearance.write',
+  // Sprint 15 phase 3: the marketing site's content ("Site content"). read: the list and the editors; write: save a draft (customer support only the FAQ and
+  // support sections, enforced per section by the route); publish: put a section live, unpublish, restore; legal.publish: the same for the four legal documents, owner only.
+  'content.read',
+  'content.write',
+  'content.publish',
+  'legal.publish',
 ] as const;
 export type AdminCapability = (typeof ADMIN_CAPABILITIES)[number];
 
-const FINANCE: readonly AdminCapability[] = ['overview.read', 'payments.read', 'payments.decide', 'payouts.manage', 'commission.read', 'commission.write', 'plans.read', 'referrals.read'];
+const FINANCE: readonly AdminCapability[] = ['overview.read', 'payments.read', 'payments.decide', 'payouts.manage', 'commission.read', 'commission.write', 'plans.read', 'referrals.read', 'content.read'];
 const OPERATIONS: readonly AdminCapability[] = [
   'overview.read',
   'sellers.read',
@@ -62,8 +68,11 @@ const OPERATIONS: readonly AdminCapability[] = [
   'sync.manage',
   'plans.read',
   'settings.read',
+  'content.read',
+  'content.write',
+  'content.publish',
 ];
-const CUSTOMER_SUPPORT: readonly AdminCapability[] = ['orders.read', 'sellers.read', 'tickets.read', 'tickets.reply', 'contact.read'];
+const CUSTOMER_SUPPORT: readonly AdminCapability[] = ['orders.read', 'sellers.read', 'tickets.read', 'tickets.reply', 'contact.read', 'content.read', 'content.write'];
 
 /** The whole matrix, in one place. owner has every capability. */
 export const ADMIN_CAPABILITY_MATRIX: Readonly<Record<AdminLevel, readonly AdminCapability[]>> = Object.freeze({

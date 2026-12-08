@@ -674,3 +674,25 @@ Object.assign(POLICY_MATRIX, {
     delete: { actors: ['system'], fields: '*' },
   },
 });
+
+// Sprint 15 phase 3: the marketing site's content. A section (siteContent) is written by the admin console (the route decides which section a level may touch:
+// content.write, and only the FAQ and support sections for customer support; publishing needs content.publish, a legal document legal.publish) and by the
+// seed script (the system actor). The public reads the published copy only (the seller backend's public route). A section is never deleted. The published versions
+// (siteContentVersions) are written when a section is published or restored; the system actor prunes the old ones.
+export const SITE_CONTENT_PUBLIC_FIELDS = ['key', 'published', 'publishedAt'] as const;
+export const ADMIN_SITE_CONTENT_WRITABLE_FIELDS = ['key', 'draft', 'published', 'revision', 'publishedVersion', 'updatedBy', 'publishedBy', 'publishedAt'] as const;
+export const ADMIN_SITE_CONTENT_VERSION_FIELDS = ['key', 'version', 'content', 'publishedBy', 'publishedAt', 'restoredFrom'] as const;
+Object.assign(POLICY_MATRIX, {
+  siteContent: {
+    read: { actors: ['admin', 'system', 'public'], fields: { admin: '*', system: '*', public: [...SITE_CONTENT_PUBLIC_FIELDS] } },
+    create: { actors: ['admin', 'system'], fields: { admin: [...ADMIN_SITE_CONTENT_WRITABLE_FIELDS], system: '*' } },
+    update: { actors: ['admin', 'system'], fields: { admin: [...ADMIN_SITE_CONTENT_WRITABLE_FIELDS], system: '*' } },
+    delete: { actors: [], fields: '*' },
+  },
+  siteContentVersions: {
+    read: { actors: ['admin', 'system'], fields: { admin: '*', system: '*' } },
+    create: { actors: ['admin', 'system'], fields: { admin: [...ADMIN_SITE_CONTENT_VERSION_FIELDS], system: '*' } },
+    update: { actors: [], fields: '*' },
+    delete: { actors: ['system'], fields: '*' },
+  },
+});

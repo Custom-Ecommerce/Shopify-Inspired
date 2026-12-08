@@ -3,6 +3,13 @@ import { fileURLToPath } from "node:url";
 // S11-B9d1: stands in for a theme's own stylesheet import, so only the active theme's CSS is loaded (components/theme-stylesheet.tsx).
 const NO_CSS = fileURLToPath(new URL("./components/theme-css/none.css", import.meta.url));
 
+// Sprint 15 phase 3: pictures the admin uploads for the marketing site come from Cloudinary (res.cloudinary.com, above) or from a host the operator names here
+// (the same list the admin backend accepts at publish, SITE_CONTENT_IMAGE_HOSTS, comma separated). Anything else is refused by the image optimizer.
+const EXTRA_IMAGE_HOSTS = (process.env.SITE_CONTENT_IMAGE_HOSTS ?? "")
+  .split(",")
+  .map((host) => host.trim().toLowerCase())
+  .filter((host) => /^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$/.test(host) && host !== "res.cloudinary.com");
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   webpack(config, { webpack }) {
@@ -34,6 +41,7 @@ const nextConfig = {
         protocol: "https",
         hostname: "res.cloudinary.com",
       },
+      ...EXTRA_IMAGE_HOSTS.map((hostname) => ({ protocol: "https", hostname })),
     ],
   },
 };

@@ -148,3 +148,14 @@ describe("secretsMatch", () => {
     assert.equal(secretsMatch("", ""), false);
   });
 });
+
+describe("Sprint 15 phase 3: the marketing site content tags", () => {
+  it("accepts the whole tag and one tag per section, and nothing that only looks like them", () => {
+    for (const tag of ["site-content", "site-content:hero", "site-content:faq", "site-content:legal-privacy", "site-content:legal-cookies"]) {
+      assert.equal(isAllowedRevalidateTag(tag), true, tag);
+    }
+    for (const tag of ["site-content:", "site-content:HERO", "site-content:a", "site-content:hero:x", "site-contents", "site-content:legal-privacy-x-y", "site-content:../x", "other:site-content"]) {
+      assert.equal(isAllowedRevalidateTag(tag), false, tag);
+    }
+  });
+});

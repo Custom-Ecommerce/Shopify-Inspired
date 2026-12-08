@@ -16,11 +16,11 @@ function backendTimeoutMs(): number {
 }
 
 /** Calls the admin backend from the server. Never cached. Throws BackendUnavailableError if it cannot be reached. */
-export async function backendFetch(path: string, init: RequestInit = {}): Promise<Response> {
+export async function backendFetch(path: string, init: RequestInit = {}, timeoutMs?: number): Promise<Response> {
   const base = backendBaseUrl();
   if (base === null) throw new BackendUnavailableError("ADMIN_BACKEND_API_URL is not set");
   try {
-    return await fetch(base + path, { ...init, cache: "no-store", signal: AbortSignal.timeout(backendTimeoutMs()) });
+    return await fetch(base + path, { ...init, cache: "no-store", signal: AbortSignal.timeout(timeoutMs ?? backendTimeoutMs()) });
   } catch {
     throw new BackendUnavailableError("The admin backend did not answer");
   }

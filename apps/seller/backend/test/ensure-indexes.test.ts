@@ -512,3 +512,22 @@ test('Sprint 10 (S10-B3): the receipt counter {store, registerCode} unique, the 
   const returnMissing = (plan.planAll([{ model: 'Return', collection: 'returns', declared: ns.Return.schema.indexes() as Declared }], {}).models[0] as unknown as { missing: Missing }).missing;
   assert.ok(returnMissing.some((m) => m.name === 'store_posShift' && !m.unique && m.partial));
 });
+
+test('Sprint 15 (phase 3): the site content sections are unique by key and the published versions unique by {key, version}; a fresh database misses both, and once they exist nothing is missing', () => {
+  const ns = (dbSchemas as any).SiteContent ? (dbSchemas as any) : (dbSchemas as any).default;
+  type Missing = Array<{ name: string; unique: boolean; partial: boolean }>;
+  const sections = ns.SiteContent.schema.indexes() as Declared;
+  const versions = ns.SiteContentVersion.schema.indexes() as Declared;
+  const freshSections = plan.planAll([{ model: 'SiteContent', collection: 'sitecontents', declared: sections }], {});
+  assert.deepEqual(freshSections.toCreate, ['SiteContent']);
+  assert.deepEqual((freshSections.models[0] as unknown as { missing: Missing }).missing.map((m) => [m.name, m.unique, m.partial]), [['key_unique', true, false]]);
+  const freshVersions = plan.planAll([{ model: 'SiteContentVersion', collection: 'sitecontentversions', declared: versions }], {});
+  assert.deepEqual((freshVersions.models[0] as unknown as { missing: Missing }).missing.map((m) => [m.name, m.unique]), [['key_version_unique', true]]);
+
+  const haveSections: Existing = [{ name: 'key_unique', key: { key: 1 }, unique: true }];
+  const haveVersions: Existing = [{ name: 'key_version_unique', key: { key: 1, version: -1 }, unique: true }];
+  assert.equal(plan.planAll([{ model: 'SiteContent', collection: 'sitecontents', declared: sections }], { sitecontents: [ID, ...haveSections] }).totals.missing, 0);
+  assert.equal(plan.planAll([{ model: 'SiteContentVersion', collection: 'sitecontentversions', declared: versions }], { sitecontentversions: [ID, ...haveVersions] }).totals.missing, 0);
+  // A plain index on the same key does not stand in for the unique one.
+  assert.equal(plan.planAll([{ model: 'SiteContent', collection: 'sitecontents', declared: sections }], { sitecontents: [ID, { name: 'key_1', key: { key: 1 } }] }).totals.missing + plan.planAll([{ model: 'SiteContent', collection: 'sitecontents', declared: sections }], { sitecontents: [ID, { name: 'key_1', key: { key: 1 } }] }).totals.conflicts, 1);
+});

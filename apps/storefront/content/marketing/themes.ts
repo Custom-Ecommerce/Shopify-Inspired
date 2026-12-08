@@ -22,24 +22,29 @@ export interface ThemeItem {
   description: string;
   /** S11-B1 (owner decision 2026-11-28): every theme is on every plan, so every theme is free to use. */
   tier: "free";
+  /** The bundled screenshot, used when the admin has not uploaded a picture for the theme. */
   screenshot: ThemeScreenshot | null;
+  /** Sprint 15 phase 3: the picture the admin uploaded for this theme on the Themes showcase (with its alt text), or null. It wins over the bundled screenshot. */
+  image: { url: string; alt: string } | null;
 }
 
-/** Builds the marketing view of one manifest entry. Copy is limited to what the manifest states. A theme that is not finished is not built here: see THEMES. */
-export function toThemeItem(entry: { slug: string; label: string; tier: string; status?: string }): ThemeItem {
+/** Builds the marketing view of one manifest entry. Copy is limited to what the manifest states. A theme that is not finished is not built here: see galleryThemes. */
+export function toThemeItem(entry: { slug: string; label: string; tier: string; status?: string }, image: { url: string; alt: string } | null = null): ThemeItem {
   return {
     id: entry.slug,
     name: entry.label,
     description: "Included on every plan, the Free plan too.",
     tier: "free",
     screenshot: SCREENSHOTS[entry.slug] ?? null,
+    image,
   };
 }
 
 /**
- * Gallery entries for the home showcase and /themes. Derived from the platform manifest. Sprint 15 phase 1: a theme that is not finished (status
- * "coming_soon") is not listed at all: nothing that does not exist yet is shown as if it were on offer.
+ * The themes the marketing site can show: the platform manifest's gallery entries that are finished. Sprint 15 phase 1: a theme that is not finished (status
+ * "coming_soon") is not listed at all. Sprint 15 phase 3: WHICH of them are shown, in which order and with which picture is the "Themes showcase" section of the
+ * site content (lib/site-view.ts themesModel); this is only the list of themes that exist.
  */
-export const THEMES: ThemeItem[] = listGalleryThemes()
-  .filter((entry) => entry.status !== "coming_soon")
-  .map(toThemeItem);
+export function galleryThemes(): Array<{ slug: string; label: string; tier: string; status?: string }> {
+  return listGalleryThemes().filter((entry) => entry.status !== "coming_soon");
+}

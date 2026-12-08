@@ -5,11 +5,9 @@ import { SectionHeading } from "@/components/shared/section-heading";
 import { Card } from "@/components/shared/card";
 import { Reveal } from "@/components/shared/reveal";
 import { staggerDelay } from "@/components/shared/motion";
-import {
-  ORDER_FLOW_STATUSES,
-  PK_VALUE_ROWS,
-  type PkValueVisualKind,
-} from "@/content/marketing/features";
+import { ORDER_FLOW_STATUSES } from "@/content/marketing/features";
+import type { SiteView } from "@/lib/site-content-chain";
+import { highlightsModel, type HighlightRow } from "@/lib/site-view";
 import { cn } from "@/lib/utils";
 
 /** The message Markazify prepares, with the order's own values left as {names} (the same wording as the seller dashboard, English first). No order, name or amount is invented. */
@@ -84,25 +82,27 @@ function MobileStoreVisual() {
   );
 }
 
-function RowVisual({ kind }: { kind: PkValueVisualKind }) {
+/** The drawing that goes with a row (the "Picture" choice of the admin form). "none" draws nothing. */
+function RowVisual({ kind }: { kind: HighlightRow["visual"] }) {
   if (kind === "cod-whatsapp") return <CodWhatsappVisual />;
   if (kind === "order-flow") return <OrderFlowVisual />;
-  return <MobileStoreVisual />;
+  if (kind === "mobile-store") return <MobileStoreVisual />;
+  return null;
 }
 
-export function PkValueRows() {
+/** The feature rows under the hero: the "Home highlights" section of the site content. Not published (or no rows): not drawn, heading included. */
+export function PkValueRows({ site }: { site: SiteView }) {
+  const model = highlightsModel(site);
+  if (model === null) return null;
+  const { heading, rows } = model;
   return (
     <Section id="features" labelledBy="pk-features-heading">
-      <SectionHeading
-        id="pk-features-heading"
-        eyebrow="Built for Pakistan"
-        title="Everything a Pakistani online store needs on day one"
-        lead="No foreign plugins or complicated workarounds. Confirm Cash on Delivery orders, follow each order to delivery, and sell to shoppers on their phones."
-        align="center"
-      />
+      {heading.title ? (
+        <SectionHeading id="pk-features-heading" eyebrow={heading.eyebrow || undefined} title={heading.title} lead={heading.lead || undefined} align="center" />
+      ) : null}
 
       <div className="flex flex-col">
-        {PK_VALUE_ROWS.map((row, index) => {
+        {rows.map((row, index) => {
           const isReversed = index % 2 === 1;
           return (
             <Reveal
@@ -117,7 +117,7 @@ export function PkValueRows() {
                   isReversed ? "lg:col-start-8" : "lg:col-start-1"
                 )}
               >
-                <p className="text-xs font-medium uppercase tracking-widest text-muted-foreground">{row.eyebrow}</p>
+                {row.eyebrow ? <p className="text-xs font-medium uppercase tracking-widest text-muted-foreground">{row.eyebrow}</p> : null}
                 <h3 className="font-heading text-h2-sm font-semibold tracking-tight text-balance">{row.title}</h3>
               </div>
 
@@ -128,23 +128,27 @@ export function PkValueRows() {
                   isReversed ? "lg:col-start-1" : "lg:col-start-7"
                 )}
               >
-                <p className="text-body leading-relaxed text-muted-foreground">{row.description}</p>
-                <ul className="flex flex-col divide-y divide-border border-y border-border text-sm text-foreground">
-                  {row.bullets.map((bullet) => (
-                    <li key={bullet} className="py-3">
-                      {bullet}
-                    </li>
-                  ))}
-                </ul>
+                {row.description ? <p className="text-body leading-relaxed text-muted-foreground">{row.description}</p> : null}
+                {row.bullets.length > 0 ? (
+                  <ul className="flex flex-col divide-y divide-border border-y border-border text-sm text-foreground">
+                    {row.bullets.map((bullet) => (
+                      <li key={bullet} className="py-3">
+                        {bullet}
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
                 <Link
                   href="/features"
                   className="w-fit rounded-sm text-sm font-medium text-foreground underline decoration-border-strong underline-offset-4 outline-none transition-colors hover:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   Learn more
                 </Link>
-                <div aria-hidden="true">
-                  <RowVisual kind={row.visual} />
-                </div>
+                {row.visual !== "none" ? (
+                  <div aria-hidden="true">
+                    <RowVisual kind={row.visual} />
+                  </div>
+                ) : null}
               </div>
             </Reveal>
           );

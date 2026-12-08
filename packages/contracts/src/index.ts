@@ -119,3 +119,8 @@ export * from './platform-banner';
 // Sprint 9 (EP-31): the wire shapes of the phone apps.
 export * from './mobile';
 export * from './mobile-data';
+
+// Sprint 15 phase 3: the marketing site content an admin edits (sections, publish checks), its verified seed, and the banned-claim rules the publish check shares with check:claims.
+export * from "./claim-rules";
+export * from "./site-content";
+export * from "./site-content-seed";

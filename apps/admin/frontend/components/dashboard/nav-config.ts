@@ -1,4 +1,4 @@
-export type NavIconKey = "overview" | "stores" | "products" | "sellers" | "subscriptions" | "commission" | "sync" | "audit" | "settings" | "banner" | "appearance";
+export type NavIconKey = "overview" | "stores" | "products" | "sellers" | "subscriptions" | "commission" | "sync" | "audit" | "settings" | "banner" | "appearance" | "content";
 
 export interface NavItem {
   label: string;
@@ -28,6 +28,8 @@ export const NAV_GROUPS: NavGroup[] = [
       { label: "Sellers", href: "/sellers", icon: "sellers", status: "live", capability: "sellers.read" },
       { label: "Support", href: "/support", icon: "sellers", status: "live", capability: "tickets.read" },
       { label: "Contact", href: "/contact", icon: "stores", status: "live", capability: "contact.read" },
+      // Sprint 15 phase 3: the marketing site's words and pictures. Every level may read; who may edit and publish is decided per section by the server.
+      { label: "Site content", href: "/site-content", icon: "content", status: "live", capability: "content.read" },
     ],
   },
   {

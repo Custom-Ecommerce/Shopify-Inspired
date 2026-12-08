@@ -179,3 +179,7 @@ export const BlockedContact = db.BlockedContact;
 
 // Sprint 5 EP-28 (D-107): carts a shopper left behind after typing a phone and seeing the consent line (7 day TTL).
 export const AbandonedCart = db.AbandonedCart;
+
+// Sprint 15 phase 3: the marketing site's content (sections and their published versions).
+export const SiteContent = db.SiteContent;
+export const SiteContentVersion = db.SiteContentVersion;

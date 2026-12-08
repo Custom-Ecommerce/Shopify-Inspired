@@ -143,3 +143,21 @@ export const {
   PLATFORM_BANNER_LINK_MAX,
   PLATFORM_BANNER_REASON_MAX,
 } = contracts;
+
+// Sprint 15 phase 3: Site content (the marketing site's words and pictures).
+export const {
+  siteSaveRequestSchema,
+  siteRestoreRequestSchema,
+  siteRevisionRequestSchema,
+  isSiteSectionKey,
+  sameContent,
+  FEATURE_ICONS,
+  HIGHLIGHT_VISUALS,
+  INTEGRATION_STATUSES,
+  SITE_SECTION_KEYS,
+  SITE_SECTION_META,
+  SITE_CONTENT_SCHEMAS,
+  HISTORY_LIMIT,
+  STATE_LABELS,
+} = contracts;
+export type { SiteSectionKey, SiteSectionState, SiteSectionSummary } from "@markaz/contracts";

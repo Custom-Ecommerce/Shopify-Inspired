@@ -6,7 +6,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(fileURLToPath(new URL(".", import.meta.url)), "..");
-const targets = ["app/(marketing)", "app/layout.tsx", "components/marketing", "components/shared", "components/ui"];
+const targets = ["app/(marketing)", "lib/root-metadata.ts", "components/marketing", "components/shared", "components/ui"];
 const exts = new Set([".ts", ".tsx"]);
 
 function walk(p, out = []) {
