@@ -119,6 +119,20 @@
     "wallet-names"
    ],
    "reason": "Plan payment method choices the seller picks when they say \"I paid\". True: the seller pays outside the platform and an admin confirms by hand."
+  },
+  {
+   "file": "scripts/lib/example-stores-catalogue.mjs",
+   "rules": [
+    "courier-names"
+   ],
+   "reason": "Example-store seed data (Sprint 15 phase 5D): the courier a seller notes on a shipped order (the tracking numbers are invented, on the .test domain) and a seller support ticket that names the courier the seller uses. True: the courier is a name a seller records on an order; nothing claims a courier integration or booking."
+  },
+  {
+   "file": "scripts/lib/example-stores-plan.mjs",
+   "rules": [
+    "wallet-names"
+   ],
+   "reason": "Example-store seed data (Sprint 15 phase 5D): the payout method a seller records for being paid, and how a counter (POS) sale was paid. True: both are manual records of money that moved outside the platform; no wallet checkout is claimed."
   }
  ]
 }
